@@ -46,6 +46,7 @@ export const aiService = {
       let buffer = '';
 
       let isDone = false;
+      let receivedTerminalEvent = false;
       while (!isDone) {
         const { done, value } = await reader.read();
         if (done) {
@@ -75,13 +76,23 @@ export const aiService = {
               const parsed = JSON.parse(eventData);
               if (eventType === 'meta' && onMeta) onMeta(parsed);
               if (eventType === 'token' && onToken) onToken(parsed.token);
-              if (eventType === 'done' && onDone) onDone(parsed);
-              if (eventType === 'error' && onError) onError(new Error(parsed.message));
+              if (eventType === 'done') {
+                receivedTerminalEvent = true;
+                if (onDone) onDone(parsed);
+              }
+              if (eventType === 'error') {
+                receivedTerminalEvent = true;
+                if (onError) onError(new Error(parsed.message));
+              }
             } catch {
               // Parse error
             }
           }
         }
+      }
+
+      if (!receivedTerminalEvent && onDone) {
+        onDone({ status: 'completed' });
       }
     } catch (err) {
       if (onError) onError(err);
