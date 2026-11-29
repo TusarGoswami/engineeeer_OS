@@ -62,31 +62,25 @@ export class ProfileSnapshotService {
     const totalActiveDays = await DailyActivity.countDocuments({ userId, 'counts.total': { $gt: 0 } });
     const dates = new Set(activities.map((a) => a.date));
 
+    // Helper to step backward by exact calendar days (YYYY-MM-DD) without server-local DST drift
+    const prevCalendarDay = (ymd) => {
+      const [y, m, d] = ymd.split('-').map(Number);
+      const dt = new Date(Date.UTC(y, m - 1, d - 1));
+      return dt.toISOString().slice(0, 10);
+    };
+
     // Calculate current streak
     let currentStreak = 0;
-    const checkDate = new Date();
 
     // Check today, if not active today check yesterday
     let checkDateStr = this.getTodayInTimezone(timezone);
     if (!dates.has(checkDateStr)) {
-      checkDate.setDate(checkDate.getDate() - 1);
-      checkDateStr = new Intl.DateTimeFormat('en-CA', {
-        timeZone: timezone,
-        year: 'numeric',
-        month: '2-digit',
-        day: '2-digit',
-      }).format(checkDate);
+      checkDateStr = prevCalendarDay(checkDateStr);
     }
 
     while (dates.has(checkDateStr)) {
       currentStreak++;
-      checkDate.setDate(checkDate.getDate() - 1);
-      checkDateStr = new Intl.DateTimeFormat('en-CA', {
-        timeZone: timezone,
-        year: 'numeric',
-        month: '2-digit',
-        day: '2-digit',
-      }).format(checkDate);
+      checkDateStr = prevCalendarDay(checkDateStr);
     }
 
     // Calculate longest streak from sorted dates
