@@ -33,6 +33,7 @@ const createRateLimiter = (options = {}) => {
     max,
     standardHeaders: true,
     legacyHeaders: false,
+    passOnStoreError: true,
     store,
     keyGenerator: keyGenerator || (req => req.ip || req.headers['x-forwarded-for'] || 'unknown'),
     handler: (req, res) => {
