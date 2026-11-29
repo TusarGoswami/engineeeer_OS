@@ -44,6 +44,9 @@ export class OAuthService {
         grant_type: 'authorization_code',
       }),
     });
+    if (!tokenRes.ok) {
+      throw new BadRequestError('Google OAuth token exchange failed');
+    }
     const tokens = await tokenRes.json();
     if (tokens.error) {
       logger.warn({ error: tokens.error }, 'Google OAuth token exchange failed');
@@ -54,8 +57,13 @@ export class OAuthService {
     const profileRes = await fetch('https://www.googleapis.com/oauth2/v2/userinfo', {
       headers: { Authorization: `Bearer ${tokens.access_token}` },
     });
+    if (!profileRes.ok) {
+      throw new BadRequestError('Failed to fetch Google user profile');
+    }
     const profile = await profileRes.json();
-    if (!profile.email) throw new BadRequestError('Could not retrieve Google email');
+    if (!profile.email || profile.verified_email !== true) {
+      throw new BadRequestError('A verified Google email is required');
+    }
 
     return OAuthService._findOrCreateUser({
       provider: 'google',
@@ -101,6 +109,9 @@ export class OAuthService {
         redirect_uri: redirectUri,
       }),
     });
+    if (!tokenRes.ok) {
+      throw new BadRequestError('GitHub OAuth token exchange failed');
+    }
     const tokens = await tokenRes.json();
     if (tokens.error) {
       logger.warn({ error: tokens.error }, 'GitHub OAuth token exchange failed');
@@ -116,13 +127,15 @@ export class OAuthService {
         headers: { Authorization: `Bearer ${tokens.access_token}`, 'User-Agent': 'EngineerOS' },
       }),
     ]);
+    if (!profileRes.ok || !emailsRes.ok) {
+      throw new BadRequestError('Failed to fetch GitHub user profile or emails');
+    }
     const profile = await profileRes.json();
     const emails = await emailsRes.json();
-    const primaryEmail = Array.isArray(emails)
-      ? emails.find(e => e.primary && e.verified)?.email || emails[0]?.email
+    const email = Array.isArray(emails)
+      ? emails.find(e => e.primary && e.verified)?.email || emails.find(e => e.verified)?.email
       : null;
-    const email = primaryEmail || profile.email;
-    if (!email) throw new BadRequestError('Could not retrieve GitHub email. Ensure email is public or grant email scope.');
+    if (!email) throw new BadRequestError('A verified GitHub email is required. Please verify your email on GitHub.');
 
     return OAuthService._findOrCreateUser({
       provider: 'github',
@@ -146,14 +159,17 @@ export class OAuthService {
       user = await UserRepository.findByEmail(email);
 
       if (user) {
-        // Link OAuth to existing account
-        user = await UserRepository.updateById(user._id, {
-          oauthProvider: provider,
-          oauthId,
+        // Link OAuth to existing verified email account without overwriting a different provider
+        const updateFields = {
           isEmailVerified: true,
           ...(avatarUrl && !user.profile?.avatarUrl ? { 'profile.avatarUrl': avatarUrl } : {}),
           ...(githubHandle && !user.profile?.githubHandle ? { 'profile.githubHandle': githubHandle } : {}),
-        });
+        };
+        if (!user.oauthProvider) {
+          updateFields.oauthProvider = provider;
+          updateFields.oauthId = oauthId;
+        }
+        user = await UserRepository.updateById(user._id, updateFields);
       } else {
         // Create new OAuth user (no password needed)
         const { User } = await import('../users/user.model.js');
