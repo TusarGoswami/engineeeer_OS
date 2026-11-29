@@ -11,7 +11,8 @@ export class ProgressWorkerService {
    * Process a single progress aggregation job idempotently
    */
   static async processProgressJob(job) {
-    const { userId, module, action, payload } = job.data;
+    const { userId, module, action, payload, eventId: payloadEventId } = job.data;
+    const eventId = payloadEventId || job.id;
 
     try {
       // 1. Fetch user to retrieve timezone
@@ -22,6 +23,11 @@ export class ProgressWorkerService {
       let summary = await ProgressSummary.findOne({ userId });
       if (!summary) {
         summary = new ProgressSummary({ userId });
+      }
+
+      if (eventId && summary.processedEventIds?.includes(String(eventId))) {
+        logger.debug({ userId, eventId }, '[ProgressWorker] Duplicate event skipped');
+        return summary;
       }
 
       // 3. Module-specific aggregations
@@ -59,6 +65,10 @@ export class ProgressWorkerService {
       const streakInfo = await ProfileSnapshotService.calculateStreaks(userId, timezone);
       summary.overallStreak = streakInfo.currentStreak;
       summary.lastActiveDate = streakInfo.lastActiveDate;
+
+      if (eventId) {
+        summary.processedEventIds = [...(summary.processedEventIds || []), String(eventId)].slice(-200);
+      }
 
       await summary.save();
 
