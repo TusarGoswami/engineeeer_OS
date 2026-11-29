@@ -71,7 +71,11 @@ export class CodingService {
       throw new BadRequestError(`Unsupported language: ${language}`);
     }
 
-    const problem = await CodingProblem.findById(problemId).lean();
+    if (!sourceCode || Buffer.byteLength(sourceCode, 'utf8') > MAX_SOURCE_CODE_BYTES) {
+      throw new BadRequestError('Source code cannot be empty or exceed 64 KB');
+    }
+
+    const problem = await CodingProblem.findOne({ _id: problemId, isPublished: true }).lean();
     if (!problem) {
       throw new NotFoundError('Problem not found');
     }
@@ -91,7 +95,7 @@ export class CodingService {
 
       const actual = (res.stdout || '').trim();
       const expected = (sample.output || '').trim();
-      const passed = res.status?.id === 3 && (expected === '' || actual === expected);
+      const passed = res.status?.id === 3 && actual === expected;
 
       results.push({
         sampleIndex: i + 1,
@@ -127,7 +131,7 @@ export class CodingService {
       throw new BadRequestError('Source code cannot be empty or exceed 64 KB');
     }
 
-    const problem = await CodingProblem.findById(problemId).lean();
+    const problem = await CodingProblem.findOne({ _id: problemId, isPublished: true }).lean();
     if (!problem) {
       throw new NotFoundError('Problem not found');
     }
@@ -214,6 +218,7 @@ export class CodingService {
    * Get user's personal submission history (cursor paginated)
    */
   static async getUserSubmissions(userId, problemId = null, limit = 20, cursor = null) {
+    const safeLimit = Math.min(100, Math.max(1, Number(limit) || 20));
     const query = { userId };
     if (problemId) query.problemId = problemId;
     if (cursor) query._id = { $lt: cursor };
@@ -221,11 +226,11 @@ export class CodingService {
     const items = await CodingSubmission.find(query)
       .populate('problemId', 'title slug difficulty')
       .sort({ submittedAt: -1, _id: -1 })
-      .limit(limit + 1)
+      .limit(safeLimit + 1)
       .lean();
 
-    const hasMore = items.length > limit;
-    const data = hasMore ? items.slice(0, limit) : items;
+    const hasMore = items.length > safeLimit;
+    const data = hasMore ? items.slice(0, safeLimit) : items;
     const nextCursor = hasMore && data.length > 0 ? data[data.length - 1]._id : null;
 
     return {
@@ -233,7 +238,7 @@ export class CodingService {
       pagination: {
         hasMore,
         nextCursor,
-        limit,
+        limit: safeLimit,
       },
     };
   }
