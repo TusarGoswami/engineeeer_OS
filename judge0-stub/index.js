@@ -81,6 +81,7 @@ function runProcess(cmd, args, { cwd, stdin = '', timeoutMs = 3000 } = {}) {
       });
     });
 
+    child.stdin.on('error', () => {});
     if (stdin) {
       child.stdin.write(stdin);
     }
@@ -193,7 +194,8 @@ async function executeCode({ sourceCode, languageId, stdin, expectedOutput, cpuT
 
     const actualNorm = normalizeOutput(execRes.stdout);
     const expectedNorm = normalizeOutput(expectedOutput);
-    const isWrong = expectedOutput !== undefined && expectedOutput !== null && expectedNorm !== '' && actualNorm !== expectedNorm;
+    const isWrong =
+      expectedOutput !== undefined && expectedOutput !== null && actualNorm !== expectedNorm;
 
     return {
       status: isWrong
@@ -262,6 +264,10 @@ app.post('/submissions', async (req, res) => {
     status: execResult.status,
   };
 
+  if (submissions.size >= 500) {
+    const oldestKey = submissions.keys().next().value;
+    submissions.delete(oldestKey);
+  }
   submissions.set(token, responsePayload);
 
   if (req.query.wait === 'true') {
