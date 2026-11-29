@@ -225,6 +225,35 @@ export class UserService {
     if (!user) {
       throw new NotFoundError('User not found');
     }
+
+    if (user.avatarKey) {
+      await Promise.allSettled([
+        storageAdapter.delete({ key: user.avatarKey }),
+        storageAdapter.delete({ key: user.avatarKey.replace('avatar_', 'thumb_') }),
+      ]);
+    }
+
+    const { default: mongoose } = await import('mongoose');
+    const cleanupModels = [
+      'RefreshToken',
+      'ProfileSnapshot',
+      'UserBadge',
+      'ProgressSummary',
+      'DailyActivity',
+      'ActivityEvent',
+      'CodingSubmission',
+      'GateAttempt',
+      'AssessmentAttempt',
+      'Notification',
+      'AssistantConversation',
+      'InterviewSession',
+    ];
+    await Promise.allSettled(
+      cleanupModels
+        .filter(name => mongoose.models[name])
+        .map(name => mongoose.models[name].deleteMany({ userId }))
+    );
+
     return { success: true, message: 'Account and associated data deleted permanently' };
   }
 }
