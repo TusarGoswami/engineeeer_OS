@@ -49,6 +49,12 @@ export class UserRepository {
     const user = await User.findById(id);
     if (!user) return null;
 
+    // Reset expired lockout window so the user gets a fresh 5-attempt allowance
+    if (user.lockoutUntil && user.lockoutUntil <= new Date()) {
+      user.failedLoginAttempts = 0;
+      user.lockoutUntil = null;
+    }
+
     user.failedLoginAttempts = (user.failedLoginAttempts || 0) + 1;
     // Lockout after 5 attempts for 15 minutes
     if (user.failedLoginAttempts >= 5) {
