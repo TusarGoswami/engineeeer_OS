@@ -50,6 +50,10 @@ const progressSummarySchema = new mongoose.Schema(
       type: String, // YYYY-MM-DD
       default: '',
     },
+    processedEventIds: {
+      type: [String],
+      default: [],
+    },
     recentActivities: [
       {
         module: String,
