@@ -1,6 +1,7 @@
 import { Queue } from 'bullmq';
 import { env } from '../config/env.js';
 import { logger } from '../config/logger.js';
+import { isRedisMock } from '../config/redis.js';
 
 export const QUEUE_NAMES = {
   CODE_EXEC: 'code-exec',
@@ -35,8 +36,12 @@ export const getQueue = queueName => {
     return queues.get(queueName);
   }
 
-  // In test mode or when REDIS_URL is mock, provide an in-memory queue mock
-  if (env.REDIS_URL === 'mock' || (env.NODE_ENV === 'test' && !process.env.USE_REAL_REDIS)) {
+  // In test mode or when Redis is mock/unavailable, provide an in-memory queue mock
+  if (
+    env.REDIS_URL === 'mock' ||
+    isRedisMock() ||
+    (env.NODE_ENV === 'test' && !process.env.USE_REAL_REDIS)
+  ) {
     const mockQueue = {
       name: queueName,
       async add(jobName, data, _opts) {
