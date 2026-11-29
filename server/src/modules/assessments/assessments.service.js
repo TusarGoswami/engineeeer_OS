@@ -48,6 +48,19 @@ export class AssessmentsService {
       throw new NotFoundError('Assessment not found');
     }
 
+    if (
+      assessment.scheduledStartTime &&
+      Date.now() < new Date(assessment.scheduledStartTime).getTime()
+    ) {
+      throw new BadRequestError('Assessment has not started yet');
+    }
+    if (
+      assessment.scheduledEndTime &&
+      Date.now() > new Date(assessment.scheduledEndTime).getTime()
+    ) {
+      throw new BadRequestError('Assessment window has ended');
+    }
+
     // Check for existing active attempt
     let attempt = await AssessmentAttempt.findOne({
       assessmentId,
@@ -56,6 +69,11 @@ export class AssessmentsService {
     });
 
     if (attempt) {
+      if (assessment.rules?.allowResumption === false) {
+        attempt.status = 'expired';
+        await attempt.save();
+        throw new BadRequestError('Resumption is not allowed for this assessment');
+      }
       // Check if time expired on server
       if (Date.now() > attempt.expiresAt.getTime()) {
         attempt.status = 'expired';
@@ -110,6 +128,9 @@ export class AssessmentsService {
    * Periodic 30s autosave of student answers
    */
   static async autosaveAttempt({ attemptId, userId, answers = [] }) {
+    if (!Array.isArray(answers)) {
+      throw new BadRequestError('answers must be an array');
+    }
     const attempt = await AssessmentAttempt.findOne({ _id: attemptId, userId });
     if (!attempt) {
       throw new NotFoundError('Attempt not found');
@@ -196,8 +217,12 @@ export class AssessmentsService {
       .select('+questions.correctOptions +questions.explanation')
       .lean();
 
+    if (answers !== undefined && !Array.isArray(answers)) {
+      throw new BadRequestError('answers must be an array');
+    }
+
     const questionsMap = new Map((assessment?.questions || []).map(q => [q.questionId, q]));
-    const rawAnswers = answers.length > 0 ? answers : attempt.answers;
+    const rawAnswers = Array.isArray(answers) && answers.length > 0 ? answers : attempt.answers;
     // Deduplicate answers by questionId to prevent score multiplication
     const dedupedAnswersMap = new Map();
     for (const ans of rawAnswers) {
@@ -219,7 +244,9 @@ export class AssessmentsService {
       let marksAwarded = 0;
 
       if (q.type === 'mcq') {
-        isCorrect = ans.selectedOptions?.[0] === q.correctOptions?.[0];
+        const selected = ans.selectedOptions?.[0];
+        const correct = q.correctOptions?.[0];
+        isCorrect = selected !== undefined && selected === correct;
       } else if (q.type === 'msq') {
         const studentSet = new Set(ans.selectedOptions || []);
         const correctSet = new Set(q.correctOptions || []);
