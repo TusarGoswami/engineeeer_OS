@@ -265,9 +265,7 @@ export const PostDetailPage = () => {
   const postAuthor = getAuthor(post);
   const postAuthorId = postAuthor?._id || post?.authorId;
   const isAuthor = Boolean(
-    currentUserId &&
-      ((postAuthorId && String(postAuthorId) === String(currentUserId)) ||
-        (postAuthor?.name && user?.name && postAuthor.name === user.name))
+    currentUserId && postAuthorId && String(postAuthorId) === String(currentUserId)
   );
   const postUpvoteTotal = getUpvoteCount(post);
   const isPostSenior = postAuthor?.role === 'senior' || Boolean(postAuthor?.isAlumni);
