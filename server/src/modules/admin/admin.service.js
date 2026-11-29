@@ -73,13 +73,15 @@ export class AdminService {
       filter.difficulty = difficulty;
     }
 
-    const skip = (Number(page) - 1) * Number(limit);
+    const safePage = Math.max(1, Number(page) || 1);
+    const safeLimit = Math.min(100, Math.max(1, Number(limit) || 20));
+    const skip = (safePage - 1) * safeLimit;
     const [problems, total] = await Promise.all([
       CodingProblem.find(filter)
         // Sort newest problems first for faculty oversight
         .sort({ createdAt: -1 })
         .skip(skip)
-        .limit(Number(limit))
+        .limit(safeLimit)
         .lean(),
       CodingProblem.countDocuments(filter),
     ]);
@@ -179,13 +181,15 @@ export class AdminService {
       ];
     }
 
-    const skip = (Number(page) - 1) * Number(limit);
+    const safePage = Math.max(1, Number(page) || 1);
+    const safeLimit = Math.min(100, Math.max(1, Number(limit) || 20));
+    const skip = (safePage - 1) * safeLimit;
     const [assessments, total] = await Promise.all([
       Assessment.find(filter)
         .populate('subjectId', 'name code semester branch')
         .sort({ createdAt: -1 })
         .skip(skip)
-        .limit(Number(limit))
+        .limit(safeLimit)
         .lean(),
       Assessment.countDocuments(filter),
     ]);
@@ -267,14 +271,16 @@ export class AdminService {
       filter['facultyReview.verdict'] = verdict;
     }
 
-    const skip = (Number(page) - 1) * Number(limit);
+    const safePage = Math.max(1, Number(page) || 1);
+    const safeLimit = Math.min(100, Math.max(1, Number(limit) || 20));
+    const skip = (safePage - 1) * safeLimit;
     const [attempts, total] = await Promise.all([
       AssessmentAttempt.find(filter)
         .populate('userId', 'name email username university branch role avatarKey')
         .populate('assessmentId', 'title totalMarks durationMinutes')
         .sort({ reviewSignalsCount: -1, updatedAt: -1 })
         .skip(skip)
-        .limit(Number(limit))
+        .limit(safeLimit)
         .lean(),
       AssessmentAttempt.countDocuments(filter),
     ]);
@@ -358,13 +364,15 @@ export class AdminService {
       filter.isAlumni = isAlumni === true || isAlumni === 'true';
     }
 
-    const skip = (Number(page) - 1) * Number(limit);
+    const safePage = Math.max(1, Number(page) || 1);
+    const safeLimit = Math.min(100, Math.max(1, Number(limit) || 20));
+    const skip = (safePage - 1) * safeLimit;
     const [users, total] = await Promise.all([
       User.find(filter)
         .select('name email username role isAlumni university branch semester profile avatarKey createdAt')
         .sort({ createdAt: -1 })
         .skip(skip)
-        .limit(Number(limit))
+        .limit(safeLimit)
         .lean(),
       User.countDocuments(filter),
     ]);
@@ -372,10 +380,10 @@ export class AdminService {
     return {
       users,
       pagination: {
-        page: Number(page),
-        limit: Number(limit),
+        page: safePage,
+        limit: safeLimit,
         total,
-        totalPages: Math.ceil(total / Number(limit)) || 1,
+        totalPages: Math.ceil(total / safeLimit) || 1,
       },
     };
   }
