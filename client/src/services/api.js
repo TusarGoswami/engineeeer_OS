@@ -60,7 +60,8 @@ api.interceptors.response.use(
       originalRequest._retry ||
       originalRequest.url.includes('/auth/login') ||
       originalRequest.url.includes('/auth/register') ||
-      originalRequest.url.includes('/auth/refresh')
+      originalRequest.url.includes('/auth/refresh') ||
+      originalRequest.url.includes('/auth/oauth/')
     ) {
       return Promise.reject(error);
     }
