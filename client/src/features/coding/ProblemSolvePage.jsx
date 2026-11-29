@@ -145,6 +145,8 @@ export function ProblemSolvePage() {
   };
 
   const pollIntervalRef = useRef(null);
+  const runHandlerRef = useRef(null);
+  const submitHandlerRef = useRef(null);
 
   useEffect(() => {
     return () => {
@@ -160,14 +162,12 @@ export function ProblemSolvePage() {
     try {
       setConsoleOpen(true);
       setConsoleTab('result');
-      if (selectedCaseIdx !== 'custom') {
-        setSelectedCaseIdx(0);
-      }
+      const passedCustom =
+        selectedCaseIdx === 'custom' && customInput.trim() ? customInput.trim() : null;
+      setSelectedCaseIdx(0);
       setIsRunning(true);
       setRunResults(null);
       setSubmitVerdict(null);
-      const passedCustom =
-        selectedCaseIdx === 'custom' && customInput.trim() ? customInput.trim() : null;
       const res = await codingService.runSampleTest(problem._id, sourceCode, language, passedCustom);
       setRunResults(res);
       if (res.passedSamples === res.totalSamples) {
@@ -261,6 +261,9 @@ export function ProblemSolvePage() {
       setIsSubmitting(false);
     }
   };
+
+  runHandlerRef.current = handleRunSampleTests;
+  submitHandlerRef.current = handleSubmitSolution;
 
   // Keyboard shortcuts (Ctrl+Enter to Run, Ctrl+Shift+Enter to Submit, Ctrl+' to Toggle Console)
   useEffect(() => {
@@ -627,12 +630,12 @@ export function ProblemSolvePage() {
                 onMount={(editor, monaco) => {
                   editorRef.current = editor;
                   editor.addCommand(monaco.KeyMod.CtrlCmd | monaco.KeyCode.Enter, () => {
-                    handleRunSampleTests();
+                    runHandlerRef.current?.();
                   });
                   editor.addCommand(
                     monaco.KeyMod.CtrlCmd | monaco.KeyMod.Shift | monaco.KeyCode.Enter,
                     () => {
-                      handleSubmitSolution();
+                      submitHandlerRef.current?.();
                     }
                   );
                 }}
