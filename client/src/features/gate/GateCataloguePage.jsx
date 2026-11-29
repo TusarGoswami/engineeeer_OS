@@ -1,5 +1,5 @@
 import { useState, useEffect, useMemo } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import {
   BookOpen,
   Clock,
@@ -74,17 +74,21 @@ function findMatchingRevisionNote(topicName = '') {
  */
 export function GateCataloguePage() {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const initialTopic = searchParams.get('topic') || '';
   const [tests, setTests] = useState([]);
   const [attempts, setAttempts] = useState([]);
   const [loading, setLoading] = useState(true);
 
   const [activeHubTab, setActiveHubTab] = useState('tests'); // 'tests' | 'notes'
-  const [testSearch, setTestSearch] = useState('');
+  const [testSearch, setTestSearch] = useState(initialTopic);
   const [selectedTestSubject, setSelectedTestSubject] = useState('all');
 
-  const [notesSearch, setNotesSearch] = useState('');
+  const [notesSearch, setNotesSearch] = useState(initialTopic);
   const [selectedTag, setSelectedTag] = useState('all');
-  const [selectedNote, setSelectedNote] = useState(null);
+  const [selectedNote, setSelectedNote] = useState(() =>
+    initialTopic ? findMatchingRevisionNote(initialTopic) : null
+  );
 
   useEffect(() => {
     fetchData();
