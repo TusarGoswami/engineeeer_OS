@@ -96,6 +96,10 @@ export class InterviewService {
       throw new NotFoundError('Interview session not found');
     }
 
+    if (session.status === 'completed' || session.status === 'evaluated') {
+      return session;
+    }
+
     session.status = 'completed';
     session.completedAt = new Date();
     await session.save();
