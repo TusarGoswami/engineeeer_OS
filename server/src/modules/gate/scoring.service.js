@@ -4,8 +4,9 @@ export class GateScoringService {
    * @param {Array} testQuestions - Full questions array with correct answers & marks
    * @param {Array} studentAnswers - Student's submitted answers
    */
-  static evaluateAttempt(testQuestions, studentAnswers) {
-    const answerMap = new Map(studentAnswers.map(a => [a.questionId, a]));
+  static evaluateAttempt(testQuestions, studentAnswers = []) {
+    const safeAnswers = Array.isArray(studentAnswers) ? studentAnswers : [];
+    const answerMap = new Map(safeAnswers.map(a => [a?.questionId, a]));
     const topicStats = new Map(); // topic -> { total, correct, score }
 
     let totalScore = 0;
@@ -51,10 +52,10 @@ export class GateScoringService {
 
       // Evaluation by Question Type
       if (q.type === 'mcq') {
-        const studentChoice = subAnswer.selectedOptions[0];
-        const correctChoice = q.correctOptions[0];
+        const studentChoice = subAnswer.selectedOptions?.[0];
+        const correctChoice = q.correctOptions?.[0];
 
-        if (studentChoice === correctChoice) {
+        if (studentChoice !== undefined && studentChoice === correctChoice) {
           isCorrect = true;
           marksAwarded = q.marks;
         } else {
