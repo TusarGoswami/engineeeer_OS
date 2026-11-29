@@ -42,8 +42,12 @@ export class GateService {
    * Submit student answers, evaluate score, and save attempt
    */
   static async submitAttempt({ testId, answers = [], timeTakenSeconds = 0, userId }) {
+    if (!Array.isArray(answers)) {
+      throw new BadRequestError('answers must be an array');
+    }
+
     // 1. Fetch test with hidden answer keys and explanations
-    const test = await GateTest.findById(testId)
+    const test = await GateTest.findOne({ _id: testId, isPublished: true })
       .select('+questions.correctOptions +questions.explanation')
       .lean();
 
