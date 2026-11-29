@@ -1,7 +1,7 @@
 // EngineerOS BullMQ Background Worker Entry Point
 import { Worker } from 'bullmq';
-import { connectDB } from './config/db.js';
-import { checkRedisHealth, isRedisMock } from './config/redis.js';
+import { connectDB, disconnectDB } from './config/db.js';
+import { checkRedisHealth, isRedisMock, disconnectRedis } from './config/redis.js';
 import { QUEUE_NAMES, getRedisConnectionOptions } from './jobs/queues.js';
 import { CodeExecWorkerService } from './jobs/workers/codeExec.worker.js';
 import { AiFeedbackWorkerService } from './jobs/workers/aiFeedback.worker.js';
@@ -101,6 +101,8 @@ const shutdown = async signal => {
   for (const w of activeWorkers) {
     await w.close();
   }
+  await disconnectDB().catch(() => {});
+  await disconnectRedis().catch(() => {});
   process.exit(0);
 };
 
