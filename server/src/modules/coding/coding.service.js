@@ -91,7 +91,7 @@ export class CodingService {
 
       const actual = (res.stdout || '').trim();
       const expected = (sample.output || '').trim();
-      const passed = actual === expected || res.status?.id === 3;
+      const passed = res.status?.id === 3 && (expected === '' || actual === expected);
 
       results.push({
         sampleIndex: i + 1,
