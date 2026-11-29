@@ -15,9 +15,10 @@ export class AcademicsService {
    */
   static async getSubjects(filters = {}, pagination = {}) {
     const { university, branch, semester, search } = filters;
-    const { limit = 20, cursor } = pagination;
+    const safeLimit = Math.min(100, Math.max(1, Number(pagination.limit) || 20));
+    const { cursor } = pagination;
 
-    const cacheKey = `cache:academics:subjects:${university || 'all'}:${branch || 'all'}:${semester || 'all'}:${search || 'none'}:${limit}:${cursor || 'start'}`;
+    const cacheKey = `cache:academics:subjects:${university || 'all'}:${branch || 'all'}:${semester || 'all'}:${search || 'none'}:${safeLimit}:${cursor || 'start'}`;
     const redis = getRedisClient();
 
     try {
@@ -42,11 +43,11 @@ export class AcademicsService {
 
     const subjects = await Subject.find(query)
       .sort({ _id: 1 })
-      .limit(limit + 1)
+      .limit(safeLimit + 1)
       .lean();
 
-    const hasMore = subjects.length > limit;
-    const data = hasMore ? subjects.slice(0, limit) : subjects;
+    const hasMore = subjects.length > safeLimit;
+    const data = hasMore ? subjects.slice(0, safeLimit) : subjects;
     const nextCursor = hasMore && data.length > 0 ? data[data.length - 1]._id : null;
 
     const result = {
@@ -54,7 +55,7 @@ export class AcademicsService {
       pagination: {
         hasMore,
         nextCursor,
-        limit,
+        limit: safeLimit,
       },
     };
 
