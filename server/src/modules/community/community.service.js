@@ -9,7 +9,8 @@ export class CommunityService {
    */
   static async getPosts(filters = {}, pagination = {}) {
     const { category, isAskSenior, tag, search } = filters;
-    const { limit = 20, cursor } = pagination;
+    const safeLimit = Math.min(100, Math.max(1, Number(pagination.limit) || 20));
+    const { cursor } = pagination;
 
     const query = {};
     if (category) query.category = category;
@@ -23,11 +24,11 @@ export class CommunityService {
     const items = await CommunityPost.find(query)
       .populate('authorId', 'name role isAlumni university branch profile')
       .sort({ createdAt: -1, _id: -1 })
-      .limit(limit + 1)
+      .limit(safeLimit + 1)
       .lean();
 
-    const hasMore = items.length > limit;
-    const data = hasMore ? items.slice(0, limit) : items;
+    const hasMore = items.length > safeLimit;
+    const data = hasMore ? items.slice(0, safeLimit) : items;
     const nextCursor = hasMore && data.length > 0 ? data[data.length - 1]._id : null;
 
     return {
@@ -35,7 +36,7 @@ export class CommunityService {
       pagination: {
         hasMore,
         nextCursor,
-        limit,
+        limit: safeLimit,
       },
     };
   }
@@ -150,26 +151,37 @@ export class CommunityService {
    * Toggle upvote on post
    */
   static async upvotePost({ postId, userId }) {
-    const post = await CommunityPost.findById(postId);
+    // Atomic toggle avoids lost updates under concurrent upvotes
+    let post = await CommunityPost.findOneAndUpdate(
+      { _id: postId, upvotes: userId },
+      { $pull: { upvotes: userId } },
+      { new: true }
+    );
+    let hasUpvoted = false;
+
+    if (!post) {
+      post = await CommunityPost.findOneAndUpdate(
+        { _id: postId },
+        { $addToSet: { upvotes: userId } },
+        { new: true }
+      );
+      hasUpvoted = true;
+    }
+
     if (!post) {
       const { NotFoundError } = await import('../../middleware/error.js');
       throw new NotFoundError('Post not found');
     }
 
-    const index = post.upvotes.findIndex(id => id.toString() === userId.toString());
-    if (index > -1) {
-      post.upvotes.splice(index, 1);
-    } else {
-      post.upvotes.push(userId);
+    const upvoteCount = post.upvotes.length;
+    if (post.upvoteCount !== upvoteCount) {
+      await CommunityPost.updateOne({ _id: postId }, { $set: { upvoteCount } });
     }
-
-    post.upvoteCount = post.upvotes.length;
-    await post.save();
 
     return {
       postId: post._id,
-      upvoteCount: post.upvoteCount,
-      hasUpvoted: index === -1,
+      upvoteCount,
+      hasUpvoted,
     };
   }
 
@@ -177,26 +189,36 @@ export class CommunityService {
    * Toggle upvote on reply
    */
   static async upvoteReply({ replyId, userId }) {
-    const reply = await CommunityReply.findById(replyId);
+    let reply = await CommunityReply.findOneAndUpdate(
+      { _id: replyId, upvotes: userId },
+      { $pull: { upvotes: userId } },
+      { new: true }
+    );
+    let hasUpvoted = false;
+
+    if (!reply) {
+      reply = await CommunityReply.findOneAndUpdate(
+        { _id: replyId },
+        { $addToSet: { upvotes: userId } },
+        { new: true }
+      );
+      hasUpvoted = true;
+    }
+
     if (!reply) {
       const { NotFoundError } = await import('../../middleware/error.js');
       throw new NotFoundError('Reply not found');
     }
 
-    const index = reply.upvotes.findIndex(id => id.toString() === userId.toString());
-    if (index > -1) {
-      reply.upvotes.splice(index, 1);
-    } else {
-      reply.upvotes.push(userId);
+    const upvoteCount = reply.upvotes.length;
+    if (reply.upvoteCount !== upvoteCount) {
+      await CommunityReply.updateOne({ _id: replyId }, { $set: { upvoteCount } });
     }
-
-    reply.upvoteCount = reply.upvotes.length;
-    await reply.save();
 
     return {
       replyId: reply._id,
-      upvoteCount: reply.upvoteCount,
-      hasUpvoted: index === -1,
+      upvoteCount,
+      hasUpvoted,
     };
   }
 
