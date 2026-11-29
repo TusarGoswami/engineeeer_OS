@@ -33,6 +33,10 @@ export class AiFeedbackWorkerService {
       return;
     }
 
+    if (session.status === 'evaluated') {
+      return session.evaluation;
+    }
+
     try {
       const transcript = session.turns
         .map(t => `${t.role.toUpperCase()}: ${t.message}`)
