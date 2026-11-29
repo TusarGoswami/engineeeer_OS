@@ -111,7 +111,7 @@ export class CodeExecWorkerService {
         const actual = (result.stdout || '').trim();
         const expected = (tc.expectedOutput || '').trim();
 
-        if (result.status?.id === JUDGE0_STATUS.ACCEPTED && (expected === '' || actual === expected)) {
+        if (result.status?.id === JUDGE0_STATUS.ACCEPTED && actual === expected) {
           passedCount++;
         } else {
           finalStatus = 'wrong_answer';
