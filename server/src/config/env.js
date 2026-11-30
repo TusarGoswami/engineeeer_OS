@@ -45,8 +45,10 @@ const envSchema = z.object({
   JUDGE0_API_URL: z.string().default('http://localhost:2358'),
   JUDGE0_API_KEY: z.string().optional().default(''),
 
-  LLM_PROVIDER: z.enum(['mock', 'anthropic']).default('mock'),
+  LLM_PROVIDER: z.enum(['mock', 'anthropic', 'groq', 'openai_compatible']).default('mock'),
   ANTHROPIC_API_KEY: z.string().optional().default(''),
+  LLM_API_KEY: z.string().optional().default(''),
+  LLM_BASE_URL: z.string().default('https://api.groq.com/openai/v1'),
   LLM_MODEL: z.string().default('claude-3-5-sonnet-20241022'),
 
   STORAGE_PROVIDER: z.enum(['local', 's3', 'cloudinary']).default('local'),
