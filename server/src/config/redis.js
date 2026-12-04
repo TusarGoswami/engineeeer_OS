@@ -111,12 +111,17 @@ export const getRedisClient = () => {
 
 export const checkRedisHealth = async () => {
   try {
-    if (isMock) return true;
+    if (isMock) {
+      return env.NODE_ENV !== 'production';
+    }
     const client = getRedisClient();
+    if (isMock) {
+      return env.NODE_ENV !== 'production';
+    }
     const pong = await client.ping();
     return pong === 'PONG';
   } catch {
-    return isMock;
+    return env.NODE_ENV !== 'production' && isMock;
   }
 };
 

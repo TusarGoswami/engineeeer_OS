@@ -15,6 +15,12 @@ services:
     depends_on:
       api:
         condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q --spider http://127.0.0.1/healthz || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
     networks:
       - engineeros-net
 
@@ -96,6 +102,18 @@ services:
         condition: service_completed_successfully
       redis:
         condition: service_healthy
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "import('ioredis').then(async ({ default: Redis }) => { const r = new Redis(process.env.REDIS_URL, { connectTimeout: 3000, maxRetriesPerRequest: 1, retryStrategy: null }); const res = await r.ping(); await r.quit(); process.exit(res === 'PONG' ? 0 : 1); }).catch(() => process.exit(1));",
+        ]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
     networks:
       - engineeros-net
       - sandbox-net
