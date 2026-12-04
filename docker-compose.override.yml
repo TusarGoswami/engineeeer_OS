@@ -1,0 +1,21 @@
+# Local development overrides (auto-loaded by `docker compose up`).
+# Exposes internal service ports to localhost for local debugging.
+# For locked-down/production-like runs exposing only Nginx (:80), run:
+#   docker compose -f docker-compose.yml up -d --build
+
+services:
+  api:
+    ports:
+      - "5000:5000"
+
+  mongo:
+    ports:
+      - "27017:27017"
+
+  redis:
+    ports:
+      - "6379:6379"
+
+  judge0-stub:
+    ports:
+      - "2358:2358"

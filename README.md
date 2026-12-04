@@ -12,7 +12,7 @@
 [![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker&logoColor=white)](docker-compose.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-*Academics · DSA Coding Sandbox · GATE CBT · Proctored Exams · AI Assistant · Mock Interviews · Engineer Card*
+_Academics · DSA Coding Sandbox · GATE CBT · Proctored Exams · AI Assistant · Mock Interviews · Engineer Card_
 
 </div>
 
@@ -20,14 +20,14 @@
 
 ## What's Inside
 
-| Module | Key Capabilities |
-| :--- | :--- |
-| **Coding Platform** | Monaco Editor (`Ctrl+Enter` Run / `Ctrl+Shift+Enter` Submit), custom stdin, BullMQ grading, and real multi-language execution (**Python 3, Node.js 20, C++17, Java 17**) in `judge0-stub` |
-| **GATE CBT Hub** | Timed MCQ/MSQ/NAT mocks, Virtual Scientific Calculator, revision notes, isolated exam mode, and **3-strike fullscreen/tab violation auto-submit** |
-| **Proctored Assessments** | Webcam + screen-share pre-flight, server-enforced schedules & 30s autosave, locked exam shell (no sidebar escape), and **3-strike auto-submit** |
-| **Academics & AI Assistant** | Branch/semester syllabus tracker, PDF/notes uploads (Local or Cloudinary), and SSE-streaming curriculum AI chat |
-| **Mock Interviews & Community** | Voice-enabled AI interviews with rubric scorecards, plus senior/alumni Q&A with atomic upvotes and accepted answers |
-| **EngineerOS Card & Admin** | 365-day heatmap, timezone streaks, deterministic badges, shareable `/u/:username` PNG card, and Faculty/Admin Studio |
+| Module                          | Key Capabilities                                                                                                                                                                          |
+| :------------------------------ | :---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Coding Platform**             | Monaco Editor (`Ctrl+Enter` Run / `Ctrl+Shift+Enter` Submit), custom stdin, BullMQ grading, and real multi-language execution (**Python 3, Node.js 20, C++17, Java 17**) in `judge0-stub` |
+| **GATE CBT Hub**                | Timed MCQ/MSQ/NAT mocks, Virtual Scientific Calculator, revision notes, isolated exam mode, and **3-strike fullscreen/tab violation auto-submit**                                         |
+| **Proctored Assessments**       | Webcam + screen-share pre-flight, server-enforced schedules & 30s autosave, locked exam shell (no sidebar escape), and **3-strike auto-submit**                                           |
+| **Academics & AI Assistant**    | Branch/semester syllabus tracker, PDF/notes uploads (Local or Cloudinary), and SSE-streaming curriculum AI chat                                                                           |
+| **Mock Interviews & Community** | Voice-enabled AI interviews with rubric scorecards, plus senior/alumni Q&A with atomic upvotes and accepted answers                                                                       |
+| **EngineerOS Card & Admin**     | 365-day heatmap, timezone streaks, deterministic badges, shareable `/u/:username` PNG card, and Faculty/Admin Studio                                                                      |
 
 ---
 
@@ -45,17 +45,35 @@
 
 ```bash
 git clone https://github.com/TusarGoswami/engineeeer_OS.git
-cd Engineer_OS
+cd engineeeer_OS
 
 cp .env.example .env
 cp server/.env.example server/.env
 cp client/.env.example client/.env
-
-docker compose up -d --build
-docker compose exec api node src/utils/seed.js
 ```
 
-Open **`http://localhost`** (API health check: `http://localhost:5000/healthz`).
+Before starting containers, update `.env` with strong random values (>= 32 characters) for `JWT_ACCESS_SECRET`, `JWT_REFRESH_SECRET`, and `COOKIE_SECRET` (required in production Compose mode).
+
+```bash
+# Local dev (auto-loads docker-compose.override.yml to expose ports 5000, 27017, 6379, 2358)
+docker compose up -d --build
+docker compose exec api node src/utils/seed.js
+
+# Locked-down mode (exposes ONLY Nginx on port 80; internal services stay private)
+docker compose -f docker-compose.yml up -d --build
+```
+
+Open **`http://localhost`** (API health check via Nginx: `http://localhost/healthz`, or `http://localhost:5000/healthz` when `docker-compose.override.yml` is active).
+
+#### Optional: Temporary External Demo via `ngrok`
+
+To share a running local Docker stack externally during a capstone demo:
+
+```bash
+ngrok http 80
+```
+
+If testing CORS-sensitive routes or OAuth callbacks over the tunnel, temporarily set `CLIENT_URL` in `.env` to your `https://<id>.ngrok-free.app` URL and recreate `api` (`docker compose up -d api`).
 
 ### 2. Local Development
 
