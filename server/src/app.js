@@ -2,12 +2,14 @@ import express from 'express';
 import helmet from 'helmet';
 import cors from 'cors';
 import cookieParser from 'cookie-parser';
+import pinoHttp from 'pino-http';
 import { requestIdMiddleware } from './middleware/requestId.js';
 import { errorHandler, NotFoundError } from './middleware/error.js';
 import { globalLimiter } from './middleware/rateLimit.js';
 import { checkDBHealth } from './config/db.js';
 import { checkRedisHealth } from './config/redis.js';
 import { env } from './config/env.js';
+import { logger } from './config/logger.js';
 
 // Import domain routes
 import authRoutes from './modules/auth/auth.routes.js';
@@ -31,6 +33,17 @@ export const createApp = () => {
 
   // Request ID tracing
   app.use(requestIdMiddleware);
+
+  // Structured HTTP access logging correlated with X-Request-Id
+  app.use(
+    pinoHttp({
+      logger,
+      genReqId: req => req.id,
+      autoLogging: {
+        ignore: req => req.url === '/healthz' || req.url === '/readyz',
+      },
+    })
+  );
 
   // Security Headers
   app.use(
