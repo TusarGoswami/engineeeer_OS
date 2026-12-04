@@ -1,4 +1,4 @@
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useRef, useEffect } from 'react';
 import { clsx } from 'clsx';
 import { twMerge } from 'tailwind-merge';
 
@@ -26,6 +26,7 @@ export const Heatmap = ({
   longestStreak,
 }) => {
   const [hoveredCell, setHoveredCell] = useState(null);
+  const scrollContainerRef = useRef(null);
 
   // Normalize data map: { 'YYYY-MM-DD': count }
   const countMap = useMemo(() => {
@@ -68,10 +69,25 @@ export const Heatmap = ({
     return cols;
   }, [countMap, weeks]);
 
+  useEffect(() => {
+    const syncToLatest = () => {
+      const el = scrollContainerRef.current;
+      if (el) {
+        el.scrollLeft = el.scrollWidth;
+      }
+    };
+    syncToLatest();
+    if (typeof window !== 'undefined') {
+      window.addEventListener('resize', syncToLatest);
+      return () => window.removeEventListener('resize', syncToLatest);
+    }
+    return undefined;
+  }, [calendarGrid]);
+
   return (
     <div className={cn('hm-scope space-y-3', className)}>
-      <div className="flex flex-wrap items-center justify-between gap-3 text-xs">
-        <div className="flex flex-wrap items-center gap-4 text-[var(--hm-text-secondary)]">
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2.5 text-xs">
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[var(--hm-text-secondary)]">
           {totalActiveDays !== undefined && (
             <span>
               Active Days:{' '}
@@ -112,8 +128,11 @@ export const Heatmap = ({
       </div>
 
       {/* Heatmap Grid */}
-      <div className="hm-inner rounded-xl p-3 sm:p-3.5 overflow-x-auto relative scrollbar-thin">
-        <div className="inline-flex gap-1">
+      <div
+        ref={scrollContainerRef}
+        className="hm-inner rounded-xl p-3 sm:p-3.5 overflow-x-auto relative scrollbar-thin"
+      >
+        <div className="inline-flex md:flex md:w-full md:justify-between gap-1">
           {calendarGrid.map((week, colIdx) => (
             <div key={colIdx} className="flex flex-col gap-1">
               {week.map((cell) => {
@@ -125,9 +144,11 @@ export const Heatmap = ({
                     onClick={() => onSelectDay && onSelectDay(cell)}
                     onMouseEnter={() => setHoveredCell(cell)}
                     onMouseLeave={() => setHoveredCell(null)}
+                    onFocus={() => setHoveredCell(cell)}
+                    onBlur={() => setHoveredCell(null)}
                     aria-label={`${cell.date}: ${cell.count} activities`}
                     className={cn(
-                      'w-3 h-3 rounded-[3px] hm-cell hm-cell-btn transition-transform hover:scale-125 focus:scale-125 focus:outline-none',
+                      'w-3 h-3 rounded-[3px] hm-cell hm-cell-btn transition-transform hover:scale-125 focus:scale-125 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-1',
                       `hm-level-${level}`
                     )}
                   />

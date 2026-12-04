@@ -105,6 +105,28 @@ export const errorHandler = (err, req, res, _next) => {
     });
   }
 
+  // Handle malformed JSON request bodies
+  if (err instanceof SyntaxError && err.type === 'entity.parse.failed') {
+    return res.status(400).json({
+      error: {
+        code: 'INVALID_JSON',
+        message: 'Malformed JSON request payload.',
+        requestId,
+      },
+    });
+  }
+
+  // Handle Mongoose ObjectId / schema type CastError cleanly
+  if (err.name === 'CastError') {
+    return res.status(400).json({
+      error: {
+        code: 'INVALID_ID',
+        message: `Invalid identifier supplied for '${err.path || 'parameter'}'.`,
+        requestId,
+      },
+    });
+  }
+
   // Handle custom AppErrors
   if (err instanceof AppError) {
     if (err.statusCode >= 500) {

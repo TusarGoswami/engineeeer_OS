@@ -365,7 +365,7 @@ export function InterviewSessionPage() {
 
   if (loading) {
     return (
-      <div className="min-h-[calc(100vh-10rem)] flex items-center justify-center">
+      <div className="min-h-[calc(100dvh-10rem)] flex items-center justify-center">
         <div className="flex flex-col items-center gap-3 text-surface-400">
           <div className="w-8 h-8 rounded-full border-2 border-brand-500 border-t-transparent animate-spin" />
           <span className="text-sm font-mono">Initializing interview room...</span>
@@ -396,7 +396,7 @@ export function InterviewSessionPage() {
   // latestInterviewerId and latestInterviewerPrompt are derived above alongside speech lifecycle hooks
 
   return (
-    <div className="flex flex-col min-h-[calc(100vh-9rem)] lg:h-[calc(100vh-6.25rem)] space-y-4 pb-2 max-w-7xl mx-auto w-full animate-fade-in">
+    <div className="flex flex-col min-h-[calc(100dvh-9rem)] lg:h-[calc(100dvh-6.25rem)] space-y-4 pb-2 max-w-7xl mx-auto w-full animate-fade-in">
       {/* Studio Control Header */}
       <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 rounded-xl border border-surface-700 bg-card shadow-[var(--shadow-card)] shrink-0">
         <div className="flex flex-wrap items-center gap-2.5 sm:gap-3 min-w-0">
@@ -649,6 +649,9 @@ export function InterviewSessionPage() {
                 <span>Live Technical Session</span>
                 <span className="text-surface-500">·</span>
                 <span>{turns.length} {turns.length === 1 ? 'Exchange' : 'Exchanges'}</span>
+                <span className="lg:hidden inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-card border border-surface-700 text-[10px] uppercase">
+                  Host: {speech.isSpeaking ? 'Speaking' : speech.isPaused ? 'Paused' : 'Standby'}
+                </span>
               </div>
 
               {latestInterviewerPrompt && (
@@ -810,6 +813,9 @@ export function InterviewSessionPage() {
 
               <form onSubmit={handleSendTurn} className="space-y-2">
                 <textarea
+                  id="interview-reply-input"
+                  name="candidateMessage"
+                  aria-label="Your interview response"
                   placeholder="Articulate your structured engineering answer... (Press Enter to send, Shift+Enter for new line)"
                   value={candidateMessage}
                   onChange={(e) => setCandidateMessage(e.target.value)}
@@ -879,8 +885,8 @@ export function InterviewSessionPage() {
                 </span>
               </div>
 
-              <div className="relative flex flex-col items-center justify-end rounded-xl border border-surface-700/75 bg-elevated/60 pt-3 px-4 overflow-hidden">
-                <div className="w-44 h-40 sm:w-48 sm:h-44">
+              <div className="relative flex flex-col items-center justify-center rounded-xl border border-surface-700/75 bg-white dark:bg-[#16202A] p-3 overflow-hidden">
+                <div className="w-44 h-40 sm:w-48 sm:h-44 rounded-lg overflow-hidden">
                   <InterviewDogPlayer isSpeaking={speech.isSpeaking} />
                 </div>
               </div>

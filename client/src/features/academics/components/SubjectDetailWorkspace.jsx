@@ -477,7 +477,7 @@ export function SubjectDetailWorkspace({
                               <button
                                 type="button"
                                 onClick={() => setSelectedTopicId(topic.topicId)}
-                                className="flex-1 min-w-0 text-left focus:outline-none"
+                                className="flex-1 min-w-0 text-left rounded-md focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/50 focus-visible:ring-offset-1"
                               >
                                 <div className="flex flex-wrap items-center justify-between gap-2">
                                   <div className="flex items-center gap-2 min-w-0">
@@ -495,7 +495,7 @@ export function SubjectDetailWorkspace({
 
                                   <div className="flex items-center gap-2 shrink-0">
                                     {linkedCount > 0 && (
-                                      <span className="px-2 py-0.5 rounded-md bg-brand-500/10 text-brand-700 border border-brand-500/20 font-mono text-[10px] font-medium">
+                                      <span className="px-2 py-0.5 rounded-md bg-brand-500/10 text-brand-700 dark:text-brand-400 border border-brand-500/20 font-mono text-[10px] font-medium">
                                         {linkedCount} {linkedCount === 1 ? 'Doc' : 'Docs'}
                                       </span>
                                     )}
@@ -505,7 +505,7 @@ export function SubjectDetailWorkspace({
                                     </span>
                                     <ChevronRight
                                       className={`w-4 h-4 transition-colors ${
-                                        isInspected ? 'text-brand-700' : 'text-surface-400'
+                                        isInspected ? 'text-brand-700 dark:text-brand-400' : 'text-surface-400'
                                       }`}
                                     />
                                   </div>
@@ -629,7 +629,7 @@ export function SubjectDetailWorkspace({
                                       </span>
                                     )}
                                   </div>
-                                  <p className="text-xs font-semibold text-surface-100 truncate">
+                                  <p className="text-xs font-semibold text-surface-100 line-clamp-2 leading-snug">
                                     {res.title}
                                   </p>
                                 </div>

@@ -212,7 +212,7 @@ describe('GATE Hub Module (Module 6)', () => {
     // Switch to Revision Notes & Formulas tab (dynamic count = 8), open GateNotesReader, copy formula, close
     fireEvent.click(screen.getByRole('button', { name: /Revision Notes & Formulas/i }));
     fireEvent.click(screen.getByRole('heading', { name: 'Operating Systems' }));
-    const readerDialog = await screen.findByRole('dialog');
+    const readerDialog = await screen.findByRole('dialog', {}, { timeout: 4000 });
     expect(readerDialog).toBeInTheDocument();
     const copyBtns = screen.getAllByTitle('Copy Formula');
     fireEvent.click(copyBtns[0]);

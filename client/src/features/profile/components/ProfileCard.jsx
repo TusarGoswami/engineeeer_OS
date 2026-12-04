@@ -481,7 +481,7 @@ export const ProfileCard = forwardRef(
       );
     };
 
-    const telemetryMetrics = [
+    const _telemetryMetrics = [
       {
         key: 'coding',
         label: 'Coding',
@@ -1055,7 +1055,9 @@ export const ProfileCard = forwardRef(
                       detail:
                         stats.gate.testsTaken > 0 || stats.gate.bestScore > 0
                           ? [
-                              stats.gate.testsTaken > 0 ? `${stats.gate.testsTaken} mocks` : null,
+                              stats.gate.testsTaken > 0
+                                ? `${stats.gate.testsTaken} ${stats.gate.testsTaken === 1 ? 'mock' : 'mocks'}`
+                                : null,
                               stats.gate.bestScore > 0 ? `Score ${stats.gate.bestScore}` : null,
                               stats.gate.topSubject || null,
                             ]
@@ -1072,7 +1074,7 @@ export const ProfileCard = forwardRef(
                       detail:
                         stats.interviews.completed > 0
                           ? [
-                              `${stats.interviews.completed} mocks`,
+                              `${stats.interviews.completed} ${stats.interviews.completed === 1 ? 'mock' : 'mocks'}`,
                               stats.interviews.level || null,
                             ]
                               .filter(Boolean)
@@ -1553,7 +1555,7 @@ export const ProfileCard = forwardRef(
                       style={{ color: 'var(--pc-text-muted)' }}
                     >
                       {stats.interviews?.completed > 0
-                        ? `${stats.interviews.completed} Mocks · ${stats.interviews.level || 'AI Evaluated'}`
+                        ? `${stats.interviews.completed} ${stats.interviews.completed === 1 ? 'Mock' : 'Mocks'} · ${stats.interviews.level || 'AI Evaluated'}`
                         : 'AI Evaluated'}
                     </div>
                   </div>

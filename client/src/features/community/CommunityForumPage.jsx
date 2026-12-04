@@ -35,6 +35,18 @@ import { useAuth } from '../auth/AuthContext.jsx';
 import { communityService } from '../../services/community.service.js';
 import { MarkdownMessageRenderer } from '../ai-assistant/components/MarkdownMessageRenderer.jsx';
 
+function stripMarkdownExcerpt(text = '') {
+  if (!text || typeof text !== 'string') return '';
+  return text
+    .replace(/```[\s\S]*?```/g, ' [code] ')
+    .replace(/`([^`]+)`/g, '$1')
+    .replace(/(\*\*|__)(.*?)\1/g, '$2')
+    .replace(/(\*|_)(.*?)\1/g, '$2')
+    .replace(/^#{1,6}\s+/gm, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
 const CATEGORIES = [
   'All',
   'Ask a Senior',
@@ -406,7 +418,7 @@ export const CommunityForumPage = () => {
         </div>
 
         {/* Category Filter Strip */}
-        <div className="flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-none pt-3 border-t border-surface-700">
+        <div className="flex flex-wrap items-center gap-1.5 pt-3 border-t border-surface-700">
           {CATEGORIES.map((cat) => {
             const isActive = selectedCategory === cat;
             return (
@@ -509,10 +521,10 @@ export const CommunityForumPage = () => {
                       aria-label={`Upvote ${post.title}`}
                       aria-pressed={Boolean(upvotedByMe)}
                       onClick={(e) => handleUpvote(e, post._id)}
-                      className={`flex flex-col items-center justify-center w-12 py-2 rounded-xl border transition-colors shrink-0 ${
+                      className={`flex flex-col items-center justify-center w-12 py-2 rounded-xl border transition-colors shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/40 ${
                         upvotedByMe
-                          ? 'bg-brand-500/12 border-brand-500/40 text-brand-700'
-                          : 'bg-elevated/65 border-surface-700 text-surface-300 hover:text-brand-700 hover:border-brand-500/40'
+                          ? 'bg-brand-500/12 border-brand-500/40 text-brand-700 dark:text-brand-400'
+                          : 'bg-elevated/65 border-surface-700 text-surface-300 hover:text-brand-700 dark:hover:text-brand-400 hover:border-brand-500/40'
                       }`}
                     >
                       <ThumbsUp className="w-4 h-4" />
@@ -569,11 +581,17 @@ export const CommunityForumPage = () => {
                       </div>
 
                       <div>
-                        <h3 className="font-display text-base font-bold text-surface-100 group-hover:text-brand-700 transition-colors line-clamp-2 leading-snug">
-                          {post.title}
-                        </h3>
+                        <Link
+                          to={`/community/${post._id}`}
+                          onClick={(e) => e.stopPropagation()}
+                          className="block focus:outline-none focus-visible:underline focus-visible:text-brand-500 rounded"
+                        >
+                          <h3 className="font-display text-base font-bold text-surface-100 group-hover:text-brand-700 dark:group-hover:text-brand-400 transition-colors line-clamp-2 leading-snug">
+                            {post.title}
+                          </h3>
+                        </Link>
                         <p className="text-xs sm:text-sm text-surface-400 line-clamp-2 mt-1 leading-relaxed">
-                          {post.content}
+                          {stripMarkdownExcerpt(post.content)}
                         </p>
                       </div>
 
@@ -744,7 +762,7 @@ export const CommunityForumPage = () => {
           <Input
             id="post-title"
             label="Discussion Title"
-            placeholder="e.g. Recommended resources for concurrency and synchronization?"
+            placeholder="e.g. Concurrency and synchronization study resources?"
             value={newTitle}
             onChange={(e) => setNewTitle(e.target.value)}
             required
@@ -771,12 +789,17 @@ export const CommunityForumPage = () => {
 
           <div className="space-y-1.5">
             <div className="flex items-center justify-between">
-              <label
-                htmlFor="post-content"
-                className="text-[13px] font-medium text-surface-100"
-              >
-                Description / Question Details
-              </label>
+              <div className="flex items-center gap-0.5">
+                <label
+                  htmlFor="post-content"
+                  className="text-[13px] font-medium text-surface-100"
+                >
+                  Description / Question Details
+                </label>
+                <span className="text-rose-600 dark:text-rose-400 text-[13px] font-medium" aria-hidden="true">
+                  *
+                </span>
+              </div>
               <div className="flex items-center gap-1 bg-elevated p-0.5 rounded-lg border border-surface-700 text-[11px]">
                 <button
                   type="button"
@@ -811,7 +834,7 @@ export const CommunityForumPage = () => {
                 value={newContent}
                 onChange={(e) => setNewContent(e.target.value)}
                 required
-                className="w-full rounded-lg bg-auth-input border border-surface-600 p-3 text-surface-100 placeholder:text-surface-500 text-xs sm:text-sm focus:outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-500/15 font-mono leading-relaxed resize-y"
+                className="w-full rounded-lg bg-auth-input border border-surface-600 p-3 text-surface-100 placeholder:text-surface-500 text-xs sm:text-sm focus:outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-500/15 font-mono leading-relaxed resize-none"
               />
             ) : (
               <div className="min-h-[120px] p-3.5 rounded-lg bg-elevated/55 border border-surface-700 text-xs sm:text-sm">

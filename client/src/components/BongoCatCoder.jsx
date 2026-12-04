@@ -614,21 +614,21 @@ export const BongoCatCoder = ({ className = '' }) => {
             fill="#FF6500"
           />
 
-          {/* Mini Live Status Pill */}
+          {/* Mini Live Status Pill positioned in top-right screen bar clear of paws */}
           <rect
-            x="308"
-            y="273"
-            width="50"
-            height="11"
+            x="306"
+            y="218"
+            width="54"
+            height="10.5"
             rx="3.5"
             fill="#121620"
             stroke="#202634"
             strokeWidth="0.8"
           />
-          <circle cx="315" cy="278.5" r="2" fill="#10B981" />
+          <circle cx="313" cy="223.2" r="2" fill="#10B981" />
           <text
-            x="320"
-            y="280.5"
+            x="318"
+            y="225"
             fontSize="5"
             fontFamily="monospace"
             fontWeight="bold"

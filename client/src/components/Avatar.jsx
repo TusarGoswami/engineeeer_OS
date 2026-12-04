@@ -36,10 +36,10 @@ export const Avatar = ({
       hash = str.charCodeAt(i) + ((hash << 5) - hash);
     }
     const colors = [
-      'bg-brand-500 text-white',
-      'bg-compiler-500 text-white',
-      'bg-sky-600 text-white',
-      'bg-amber-600 text-white',
+      'bg-brand-cta text-white',
+      'bg-[#047857] text-white',
+      'bg-[#0369A1] text-white',
+      'bg-[#B45309] text-white',
       'bg-rose-600 text-white',
       'bg-violet-600 text-white',
     ];

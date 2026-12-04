@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, Suspense } from 'react';
 import { NavLink, Link, Outlet, useNavigate } from 'react-router-dom';
 import {
   LayoutDashboard,
@@ -25,6 +25,9 @@ import { Avatar } from '../components/Avatar.jsx';
 import { CommandPalette } from '../components/CommandPalette.jsx';
 import { ThemeToggle } from '../components/ThemeToggle.jsx';
 import { BrandLogo } from '../components/BrandLogo.jsx';
+import { ErrorBoundary } from '../components/ErrorBoundary.jsx';
+import { RouteFallback } from '../components/RouteFallback.jsx';
+import { useFocusTrap } from '../hooks/useFocusTrap.js';
 import { notificationService } from '../services/notification.service.js';
 import { clsx } from 'clsx';
 import { twMerge } from 'tailwind-merge';
@@ -38,11 +41,19 @@ export const DashboardLayout = () => {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
   const notifContainerRef = useRef(null);
+  const notifTriggerRef = useRef(null);
+  const mobileDrawerRef = useRef(null);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isCommandPaletteOpen, setIsCommandPaletteOpen] = useState(false);
   const [notifications, setNotifications] = useState([]);
   const [unreadCount, setUnreadCount] = useState(0);
   const [isNotifOpen, setIsNotifOpen] = useState(false);
+
+  useFocusTrap({
+    isOpen: isMobileMenuOpen,
+    containerRef: mobileDrawerRef,
+    onClose: () => setIsMobileMenuOpen(false),
+  });
 
   // Global Ctrl+K / Cmd+K Command Palette listener
   useEffect(() => {
@@ -65,7 +76,10 @@ export const DashboardLayout = () => {
       }
     };
     const handleEsc = (e) => {
-      if (e.key === 'Escape') setIsNotifOpen(false);
+      if (e.key === 'Escape') {
+        setIsNotifOpen(false);
+        notifTriggerRef.current?.focus();
+      }
     };
     document.addEventListener('mousedown', handlePointerDown);
     window.addEventListener('keydown', handleEsc);
@@ -177,7 +191,7 @@ export const DashboardLayout = () => {
                 cn(
                   'group relative flex items-center justify-between px-3 py-2 rounded-lg text-[13px] font-medium transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/40',
                   isActive
-                    ? 'bg-brand-500/10 text-brand-700 font-semibold border border-brand-500/20'
+                    ? 'bg-brand-500/10 text-brand-700 dark:text-brand-400 font-semibold border border-brand-500/20'
                     : 'text-surface-300 hover:text-surface-100 hover:bg-elevated border border-transparent'
                 )
               }
@@ -229,10 +243,10 @@ export const DashboardLayout = () => {
   };
 
   return (
-    <div className="flex min-h-screen w-full overflow-x-hidden bg-canvas text-surface-100 font-sans bg-grid-cyber">
+    <div className="flex min-h-dvh w-full overflow-x-hidden bg-canvas text-surface-100 font-sans bg-grid-cyber">
       <a
         href="#main-content"
-        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[60] focus:px-3.5 focus:py-2 focus:rounded-lg focus:bg-brand-500 focus:text-white focus:text-xs focus:font-semibold focus:shadow-md"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[60] focus:px-3.5 focus:py-2 focus:rounded-lg focus:bg-brand-cta focus:text-white focus:text-xs focus:font-semibold focus:shadow-md"
       >
         Skip to main content
       </a>
@@ -284,7 +298,10 @@ export const DashboardLayout = () => {
             onClick={() => setIsMobileMenuOpen(false)}
             aria-hidden="true"
           />
-          <div className="fixed inset-y-0 left-0 w-72 max-w-[85vw] bg-sidebar border-r border-surface-700 p-4 flex flex-col shadow-[var(--shadow-elevated)] animate-in slide-in-from-left">
+          <div
+            ref={mobileDrawerRef}
+            className="fixed inset-y-0 left-0 w-72 max-w-[85vw] bg-sidebar border-r border-surface-700 p-4 flex flex-col shadow-[var(--shadow-elevated)] animate-in slide-in-from-left"
+          >
             <div className="flex items-center justify-between pb-3.5 border-b border-surface-700 mb-4">
               <BrandLogo asLink={false} size="sm" />
               <div className="flex items-center gap-1.5">
@@ -293,7 +310,7 @@ export const DashboardLayout = () => {
                   type="button"
                   onClick={() => setIsMobileMenuOpen(false)}
                   aria-label="Close navigation menu"
-                  className="p-1.5 rounded-lg text-surface-400 hover:text-surface-100 hover:bg-elevated transition-colors"
+                  className="p-2 rounded-lg text-surface-400 hover:text-surface-100 hover:bg-elevated transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/40"
                 >
                   <X className="w-4 h-4" />
                 </button>
@@ -325,7 +342,7 @@ export const DashboardLayout = () => {
               type="button"
               onClick={() => setIsMobileMenuOpen(true)}
               aria-label="Open navigation menu"
-              className="lg:hidden p-2 rounded-lg text-surface-300 hover:text-surface-100 hover:bg-elevated transition-colors"
+              className="lg:hidden p-2 rounded-lg text-surface-300 hover:text-surface-100 hover:bg-elevated transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/40"
             >
               <Menu className="w-5 h-5" />
             </button>
@@ -343,10 +360,13 @@ export const DashboardLayout = () => {
           <button
             type="button"
             onClick={() => setIsCommandPaletteOpen(true)}
-            className="flex items-center gap-2.5 h-8 px-2.5 sm:px-3 rounded-lg bg-elevated/75 hover:bg-elevated border border-surface-700 hover:border-surface-600 text-surface-400 hover:text-surface-100 text-xs transition-colors"
+            aria-label="Open command palette"
+            className="flex items-center justify-between gap-2.5 sm:min-w-[220px] md:min-w-[250px] h-8 px-2.5 sm:px-3 rounded-lg bg-elevated/75 hover:bg-elevated border border-surface-700 hover:border-surface-600 text-surface-400 hover:text-surface-100 text-xs transition-colors shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/40"
           >
-            <Search className="w-3.5 h-3.5 shrink-0" />
-            <span className="hidden md:inline">Search platform or jump...</span>
+            <span className="inline-flex items-center gap-2 whitespace-nowrap">
+              <Search className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+              <span className="hidden md:inline">Quick jump &amp; search…</span>
+            </span>
             <kbd className="font-mono text-[10px] bg-card text-surface-300 px-1.5 py-0.5 rounded border border-surface-700 shrink-0">
               Ctrl K
             </kbd>
@@ -358,6 +378,7 @@ export const DashboardLayout = () => {
             {/* Notification Center */}
             <div className="relative" ref={notifContainerRef}>
               <button
+                ref={notifTriggerRef}
                 type="button"
                 onClick={() => setIsNotifOpen((prev) => !prev)}
                 aria-expanded={isNotifOpen}
@@ -367,7 +388,7 @@ export const DashboardLayout = () => {
               >
                 <Bell className="w-4 h-4" />
                 {unreadCount > 0 && (
-                  <span className="absolute top-1 right-1 flex h-4 min-w-[16px] px-1 items-center justify-center rounded-full bg-brand-500 text-[10px] font-mono font-bold text-white ring-2 ring-navbar">
+                  <span className="absolute top-1 right-1 flex h-4 min-w-[16px] px-1 items-center justify-center rounded-full bg-brand-cta text-[10px] font-mono font-bold text-white ring-2 ring-navbar">
                     {unreadCount > 9 ? '9+' : unreadCount}
                   </span>
                 )}
@@ -445,13 +466,18 @@ export const DashboardLayout = () => {
             {user?.role && (
               <Link
                 to="/profile"
-                className="hidden sm:inline-flex items-center focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/40 rounded-md"
+                className="hidden sm:inline-flex items-center gap-2 pl-2 pr-1.5 py-1 rounded-lg bg-elevated/60 hover:bg-elevated border border-surface-700/80 hover:border-surface-600 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/40"
                 title="Open profile & card"
               >
+                {user?.name && (
+                  <span className="text-xs font-medium text-surface-200 max-w-[160px] truncate">
+                    {user.name}
+                  </span>
+                )}
                 <Badge
                   variant={user.role === 'student' ? 'brand' : 'purple'}
                   size="sm"
-                  className="capitalize hover:opacity-85 transition-opacity"
+                  className="capitalize"
                 >
                   {user.role}
                 </Badge>
@@ -464,15 +490,19 @@ export const DashboardLayout = () => {
         <main
           id="main-content"
           tabIndex={-1}
-          className="flex-1 px-4 py-6 sm:px-8 sm:py-7 pb-20 lg:pb-8 max-w-7xl mx-auto w-full min-w-0 focus:outline-none"
+          className="flex-1 px-4 py-6 sm:px-8 sm:py-7 pb-24 lg:pb-8 max-w-7xl mx-auto w-full min-w-0 focus:outline-none"
         >
-          <Outlet />
+          <ErrorBoundary>
+            <Suspense fallback={<RouteFallback />}>
+              <Outlet />
+            </Suspense>
+          </ErrorBoundary>
         </main>
 
         {/* Mobile Bottom Navigation Bar */}
         <nav
           aria-label="Mobile quick navigation"
-          className="lg:hidden fixed bottom-0 left-0 right-0 z-30 bg-navbar/95 backdrop-blur-sm border-t border-surface-700 px-2 py-1.5 flex items-center justify-around"
+          className="lg:hidden fixed bottom-0 left-0 right-0 z-30 bg-navbar/95 backdrop-blur-sm border-t border-surface-700 px-2 pt-1.5 pb-[max(0.375rem,env(safe-area-inset-bottom))] flex items-center justify-around"
         >
           {[
             { name: 'Dashboard', path: '/dashboard', icon: LayoutDashboard },
@@ -488,8 +518,8 @@ export const DashboardLayout = () => {
                 to={tab.path}
                 className={({ isActive }) =>
                   cn(
-                    'flex flex-col items-center justify-center px-2 py-1 rounded-lg text-[10px] font-medium transition-colors',
-                    isActive ? 'text-brand-700 font-semibold' : 'text-surface-400 hover:text-surface-100'
+                    'flex flex-col items-center justify-center min-h-[44px] min-w-[52px] px-2 py-1 rounded-lg text-[10px] font-medium transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/40',
+                    isActive ? 'text-brand-700 dark:text-brand-400 font-semibold' : 'text-surface-400 hover:text-surface-100'
                   )
                 }
               >

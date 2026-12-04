@@ -20,21 +20,21 @@ export const Button = ({
   ...props
 }) => {
   const baseStyles =
-    'inline-flex items-center justify-center font-medium tracking-[-0.01em] transition-all duration-150 rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-canvas disabled:opacity-50 disabled:cursor-not-allowed select-none active:scale-[0.985]';
+    'inline-flex items-center justify-center font-medium tracking-[-0.01em] transition-all duration-150 rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-canvas disabled:cursor-not-allowed select-none active:scale-[0.985]';
 
   const variants = {
     primary:
-      'bg-brand-500 hover:bg-brand-600 text-white shadow-xs focus-visible:ring-brand-500/50',
+      'bg-brand-cta hover:bg-brand-800 text-white shadow-xs focus-visible:ring-brand-500/50 disabled:bg-surface-200 disabled:text-surface-700 disabled:border disabled:border-surface-300 disabled:shadow-none dark:disabled:bg-surface-700 dark:disabled:text-surface-200 dark:disabled:border-surface-600',
     secondary:
-      'bg-card hover:bg-elevated text-surface-100 border border-surface-700 hover:border-surface-600 shadow-[var(--shadow-card)] focus-visible:ring-brand-500/40',
+      'bg-card hover:bg-elevated text-surface-100 border border-surface-700 hover:border-surface-600 shadow-[var(--shadow-card)] focus-visible:ring-brand-500/40 disabled:opacity-55',
     outline:
-      'bg-transparent border border-surface-600 hover:border-brand-500/70 hover:bg-brand-500/10 text-surface-200 hover:text-brand-700 focus-visible:ring-brand-500/45',
+      'bg-transparent border border-surface-600 hover:border-brand-500/70 hover:bg-brand-500/10 text-surface-200 hover:text-brand-700 focus-visible:ring-brand-500/45 disabled:opacity-55',
     ghost:
-      'bg-transparent hover:bg-elevated text-surface-400 hover:text-surface-100 focus-visible:ring-surface-600',
+      'bg-transparent hover:bg-elevated text-surface-400 hover:text-surface-100 focus-visible:ring-surface-600 disabled:opacity-55',
     danger:
-      'bg-rose-600 hover:bg-rose-700 text-white shadow-xs focus-visible:ring-rose-500/50',
+      'bg-rose-600 hover:bg-rose-700 text-white shadow-xs focus-visible:ring-rose-500/50 disabled:opacity-60',
     success:
-      'bg-compiler-500 hover:opacity-90 text-white shadow-xs focus-visible:ring-compiler-500/50',
+      'bg-[#047857] hover:bg-[#065F46] text-white shadow-xs focus-visible:ring-compiler-500/50 disabled:opacity-60',
   };
 
   const sizes = {

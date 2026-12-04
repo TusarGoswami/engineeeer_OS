@@ -39,6 +39,20 @@ const DEFAULT_BRANCHES = [
   'Mechanical Engineering',
 ];
 
+const BRANCH_SHORT_CODES = {
+  'Computer Science and Engineering': 'CSE',
+  'Information Technology': 'IT',
+  'Electronics and Communication': 'ECE',
+  'Mechanical Engineering': 'ME',
+};
+
+function getBranchShortCode(branch = '') {
+  if (!branch) return 'CSE';
+  if (BRANCH_SHORT_CODES[branch]) return BRANCH_SHORT_CODES[branch];
+  const words = branch.trim().split(/\s+/).filter((w) => w.length > 2 && w.toLowerCase() !== 'and');
+  return words.length > 1 ? words.map((w) => w[0].toUpperCase()).join('') : branch.split(' ')[0];
+}
+
 /**
  * Splits syllabusOutline into compact unit preview pills for subject overview cards.
  */
@@ -212,8 +226,9 @@ export const AcademicsPage = () => {
                     Jump to Sem {user.semester}
                   </Button>
                 )}
-                <div className="w-full sm:w-64">
+                <div className="w-full sm:w-80 shrink-0">
                   <Select
+                    id="academics-branch-select"
                     aria-label="Engineering branch"
                     value={selectedBranch}
                     onChange={(e) => setSelectedBranch(e.target.value)}
@@ -242,7 +257,7 @@ export const AcademicsPage = () => {
             />
             <MetricItem
               label="Academic Branch"
-              value={selectedBranch.split(' ')[0]}
+              value={getBranchShortCode(selectedBranch)}
               subvalue={selectedBranch}
               icon={Layers}
             />
@@ -276,7 +291,7 @@ export const AcademicsPage = () => {
               )}
             </div>
 
-            <div className="flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-none">
+            <div className="flex flex-wrap sm:flex-nowrap items-center gap-1.5 sm:overflow-x-auto pb-1 scrollbar-none">
               {[1, 2, 3, 4, 5, 6, 7, 8].map((sem) => {
                 const isSelected = selectedSemester === sem;
                 const isCurrentUserSem = sem === user?.semester;
@@ -289,7 +304,7 @@ export const AcademicsPage = () => {
                     onClick={() => setSelectedSemester(sem)}
                     className={`px-3.5 py-2 rounded-lg text-xs font-medium transition-colors select-none whitespace-nowrap inline-flex items-center gap-1.5 border shrink-0 ${
                       isSelected
-                        ? 'bg-brand-500 border-brand-500 text-white font-semibold shadow-2xs'
+                        ? 'bg-brand-cta border-brand-cta text-white font-semibold shadow-2xs'
                         : 'bg-elevated/60 border-surface-700 text-surface-300 hover:bg-elevated hover:text-surface-100'
                     }`}
                   >

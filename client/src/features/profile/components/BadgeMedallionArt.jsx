@@ -414,8 +414,8 @@ const MedallionSymbol = ({ badgeId, symbolGradId, accentGradId, shadowFilterId, 
                 <polygon points="26,44 43,44 50,72" fill="#000000" fillOpacity="0.16" />
                 <polygon points="57,44 74,44 50,72" fill="#000000" fillOpacity="0.28" />
                 <polygon points="43,44 57,44 50,72" fill={accentFill} fillOpacity="0.45" />
-                <polyline
-                  points="26,44 74,44 M36,30 43,44 50,30 57,44 64,30"
+                <path
+                  d="M26,44 L74,44 M36,30 L43,44 L50,30 L57,44 L64,30"
                   fill="none"
                   stroke="#FFFFFF"
                   strokeOpacity="0.45"

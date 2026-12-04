@@ -13,7 +13,7 @@ export const Badge = ({ children, variant = 'surface', size = 'sm', className = 
     success:
       'bg-compiler-500/10 badge-compiler border-compiler-500/25',
     compiler:
-      'bg-compiler-500/10 text-[#0B9C72] dark:text-emerald-400 badge-compiler border-compiler-500/25',
+      'bg-compiler-500/10 text-emerald-700 dark:text-emerald-400 border-compiler-500/25',
     warning:
       'bg-amber-500/10 text-amber-800 dark:text-amber-400 border-amber-600/25 dark:border-amber-500/30',
     signal:

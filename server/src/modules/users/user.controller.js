@@ -44,12 +44,13 @@ export class UserController {
   static async getAvatar(req, res, next) {
     try {
       const { key } = req.params;
-      if (!key || key.startsWith('academic_')) {
+      if (!key || (!key.startsWith('avatar_') && !key.startsWith('thumb_'))) {
         return res.status(404).json({ error: { code: 'NOT_FOUND', message: 'Avatar not found' } });
       }
       const buffer = await UserService.getAvatarBuffer(key);
       res.set({
         'Content-Type': 'image/webp',
+        'X-Content-Type-Options': 'nosniff',
         'Cache-Control': 'public, max-age=31536000, immutable',
       });
       res.end(buffer);

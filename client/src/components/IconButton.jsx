@@ -23,7 +23,7 @@ export const IconButton = ({
 
   const variants = {
     primary:
-      'bg-brand-500 hover:bg-brand-600 text-white shadow-xs focus-visible:ring-brand-500/50',
+      'bg-brand-cta hover:bg-brand-800 text-white shadow-xs focus-visible:ring-brand-500/50',
     secondary:
       'bg-card hover:bg-elevated text-surface-200 hover:text-surface-100 border border-surface-700 hover:border-surface-600 shadow-2xs focus-visible:ring-brand-500/35',
     outline:

@@ -1,6 +1,7 @@
 import { createContext, useContext, useState, useEffect, useCallback } from 'react';
 import { authService } from '../../services/auth.service.js';
 import { userService } from '../../services/user.service.js';
+import { AUTH_SESSION_EXPIRED_EVENT } from '../../services/api.js';
 
 const AuthContext = createContext(null);
 
@@ -29,8 +30,21 @@ export const AuthProvider = ({ children }) => {
 
     restoreSession();
 
+    const handleSessionExpired = () => {
+      if (isMounted) {
+        setUser(null);
+      }
+    };
+
+    if (typeof window !== 'undefined') {
+      window.addEventListener(AUTH_SESSION_EXPIRED_EVENT, handleSessionExpired);
+    }
+
     return () => {
       isMounted = false;
+      if (typeof window !== 'undefined') {
+        window.removeEventListener(AUTH_SESSION_EXPIRED_EVENT, handleSessionExpired);
+      }
     };
   }, []);
 

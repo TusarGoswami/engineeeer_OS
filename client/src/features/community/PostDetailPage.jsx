@@ -11,6 +11,9 @@ import {
   Tag,
   Share2,
   Bookmark,
+  Lightbulb,
+  Rocket,
+  Heart,
 } from 'lucide-react';
 import {
   Card,
@@ -487,21 +490,30 @@ export const PostDetailPage = () => {
 
                       {/* Reaction Pills */}
                       <div className="flex items-center gap-1">
-                        {['💡', '🚀', '❤️'].map((emoji) => {
+                        {[
+                          { emoji: '💡', label: 'Insightful', Icon: Lightbulb },
+                          { emoji: '🚀', label: 'Awesome', Icon: Rocket },
+                          { emoji: '❤️', label: 'Helpful', Icon: Heart },
+                        ].map(({ emoji, label, Icon }) => {
                           const count = reactionCounts[`${reply._id}_${emoji}`] || 0;
                           return (
                             <button
                               key={emoji}
                               type="button"
+                              title={label}
                               aria-label={`React ${emoji} to reply`}
+                              aria-pressed={count > 0}
                               onClick={() => handleToggleReaction(reply._id, emoji)}
-                              className={`inline-flex items-center gap-1 px-2 py-1 rounded-lg border text-[11px] transition-colors ${
+                              className={`inline-flex items-center gap-1 px-2 py-1 rounded-lg border text-[11px] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/40 ${
                                 count > 0
-                                  ? 'bg-brand-500/12 border-brand-500/35 text-brand-700'
-                                  : 'bg-elevated/60 border-surface-700 text-surface-300 hover:bg-elevated'
+                                  ? 'bg-brand-500/12 border-brand-500/35 text-brand-700 dark:text-brand-400'
+                                  : 'bg-elevated/60 border-surface-700 text-surface-300 hover:bg-elevated hover:text-surface-100'
                               }`}
                             >
-                              <span>{emoji}</span>
+                              <Icon
+                                className={`w-3.5 h-3.5 ${emoji === '❤️' && count > 0 ? 'fill-current' : ''}`}
+                                aria-hidden="true"
+                              />
                               {count > 0 && (
                                 <span className="font-mono text-[10px] font-bold">{count}</span>
                               )}
@@ -573,12 +585,13 @@ export const PostDetailPage = () => {
             {composerTab === 'write' ? (
               <textarea
                 id="reply-composer"
+                name="replyContent"
                 rows={4}
                 placeholder="Share your structured insights, code references (use ```code```), or interview guidance..."
                 value={replyContent}
                 onChange={(e) => setReplyContent(e.target.value)}
                 required
-                className="w-full rounded-lg bg-auth-input border border-surface-600 p-3.5 text-xs sm:text-sm text-surface-100 placeholder:text-surface-500 focus:outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-500/15 font-mono leading-relaxed resize-y"
+                className="w-full rounded-lg bg-auth-input border border-surface-600 p-3.5 text-xs sm:text-sm text-surface-100 placeholder:text-surface-500 focus:outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-500/15 font-mono leading-relaxed resize-none"
               />
             ) : (
               <div className="w-full min-h-[112px] p-4 rounded-lg bg-elevated/55 border border-surface-700 text-xs sm:text-sm">

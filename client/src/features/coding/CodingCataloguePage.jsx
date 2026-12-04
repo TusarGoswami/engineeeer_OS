@@ -1,5 +1,5 @@
 import { useState, useEffect, useMemo } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, Link } from 'react-router-dom';
 import {
   Search,
   Filter,
@@ -22,6 +22,7 @@ import {
   Input,
   Select,
   EmptyState,
+  ErrorState,
   Skeleton,
 } from '../../components/index.js';
 
@@ -47,6 +48,7 @@ export function CodingCataloguePage() {
   const navigate = useNavigate();
   const [problems, setProblems] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(null);
   const [difficulty, setDifficulty] = useState('');
   const [selectedTag, setSelectedTag] = useState('');
   const [search, setSearch] = useState('');
@@ -55,6 +57,7 @@ export function CodingCataloguePage() {
   const fetchProblems = async (overrides = {}) => {
     try {
       setLoading(true);
+      setLoadError(null);
       const nextDifficulty = overrides.difficulty !== undefined ? overrides.difficulty : difficulty;
       const nextTag = overrides.tag !== undefined ? overrides.tag : selectedTag;
       const nextSearch = overrides.search !== undefined ? overrides.search : search;
@@ -64,10 +67,24 @@ export function CodingCataloguePage() {
       if (nextTag) params.tag = nextTag;
       if (nextSearch) params.search = nextSearch;
 
-      const res = await codingService.getProblems(params);
-      setProblems(res.data || []);
-    } catch {
-      // Handled silently
+      let res = await codingService.getProblems(params);
+      let allProblems = res?.data || [];
+      let pagesFetched = 0;
+      const getPageInfo = (payload) => payload?.pagination || payload?.meta || {};
+      let pageInfo = getPageInfo(res);
+      while (pageInfo.hasMore && pageInfo.nextCursor && pagesFetched < 5) {
+        pagesFetched += 1;
+        res = await codingService.getProblems({ ...params, cursor: pageInfo.nextCursor });
+        if (Array.isArray(res?.data) && res.data.length > 0) {
+          allProblems = [...allProblems, ...res.data];
+          pageInfo = getPageInfo(res);
+        } else {
+          break;
+        }
+      }
+      setProblems(allProblems);
+    } catch (err) {
+      setLoadError(err?.response?.data?.message || 'Unable to load coding catalogue right now.');
     } finally {
       setLoading(false);
     }
@@ -182,7 +199,7 @@ export function CodingCataloguePage() {
             />
           </div>
 
-          <div className="w-full md:w-48 shrink-0">
+          <div className="w-full md:w-56 shrink-0">
             <Select
               aria-label="Sort problems"
               value={sortBy}
@@ -229,10 +246,11 @@ export function CodingCataloguePage() {
               <button
                 key={d.id}
                 type="button"
+                aria-pressed={difficulty === d.id}
                 onClick={() => setDifficulty(d.id)}
-                className={`px-3 py-1 rounded-lg text-xs font-medium transition-colors border ${
+                className={`px-3 py-1 rounded-lg text-xs font-medium transition-colors border focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/40 ${
                   difficulty === d.id
-                    ? 'bg-brand-500 border-brand-500 text-white font-semibold'
+                    ? 'bg-brand-cta border-brand-cta text-white font-semibold'
                     : 'bg-elevated/70 border-surface-700 text-surface-300 hover:bg-elevated hover:text-surface-100'
                 }`}
               >
@@ -249,8 +267,9 @@ export function CodingCataloguePage() {
             <button
               key={tag}
               type="button"
+              aria-pressed={selectedTag === tag}
               onClick={() => setSelectedTag(selectedTag === tag ? '' : tag)}
-              className={`px-2.5 py-1 rounded-md text-[11px] font-mono transition-colors border ${
+              className={`px-2.5 py-1 rounded-md text-[11px] font-mono transition-colors border focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/40 ${
                 selectedTag === tag
                   ? 'bg-compiler-500/12 badge-compiler border-compiler-500/35 font-semibold'
                   : 'bg-elevated/55 text-surface-300 border-surface-700 hover:border-surface-600 hover:text-surface-100'
@@ -270,6 +289,12 @@ export function CodingCataloguePage() {
               <Skeleton key={i} className="h-16 w-full rounded-xl" />
             ))}
           </div>
+        ) : loadError ? (
+          <ErrorState
+            title="Could not load coding problems"
+            message={loadError}
+            onRetry={() => fetchProblems()}
+          />
         ) : sortedProblems.length === 0 ? (
           <EmptyState
             icon={Code2}
@@ -292,6 +317,7 @@ export function CodingCataloguePage() {
               {sortedProblems.map((prob, idx) => {
                 const isSolved = Boolean(prob.isSolved || prob.solved || prob.status === 'solved');
                 const hasRate = prob.acceptanceRate !== undefined && prob.acceptanceRate !== null;
+                const sampleCount = prob.sampleTestCases?.length || 0;
 
                 return (
                   <div
@@ -312,9 +338,15 @@ export function CodingCataloguePage() {
                               aria-label="Solved"
                             />
                           )}
-                          <h3 className="font-display text-sm font-semibold text-surface-100 group-hover:text-brand-700 transition-colors truncate">
-                            {prob.title}
-                          </h3>
+                          <Link
+                            to={`/coding/solve/${prob.slug}`}
+                            onClick={(e) => e.stopPropagation()}
+                            className="focus:outline-none focus-visible:underline focus-visible:text-brand-500 rounded min-w-0"
+                          >
+                            <h3 className="font-display text-sm font-semibold text-surface-100 group-hover:text-brand-700 dark:group-hover:text-brand-400 transition-colors truncate">
+                              {prob.title}
+                            </h3>
+                          </Link>
                         </div>
                         {prob.tags?.length > 0 && (
                           <div className="flex items-center gap-1.5 flex-wrap">
@@ -342,7 +374,7 @@ export function CodingCataloguePage() {
                       <span>
                         {hasRate
                           ? `${prob.acceptanceRate}% Acc`
-                          : `${prob.sampleTestCases?.length || 0} Samples`}
+                          : `${sampleCount} ${sampleCount === 1 ? 'Sample' : 'Samples'}`}
                       </span>
                     </div>
 

@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, lazy, Suspense } from 'react';
 import { useForm } from 'react-hook-form';
 import {
   User,
@@ -38,9 +38,10 @@ import {
 } from '../../components/index.js';
 import ProfileCard from './components/ProfileCard.jsx';
 import CardCustomizerDrawer from './components/CardCustomizerDrawer.jsx';
-import AvatarCropperModal from './components/AvatarCropperModal.jsx';
 import CardExportModal from './components/CardExportModal.jsx';
 import { AchievementGallery } from './components/AchievementGallery.jsx';
+
+const AvatarCropperModal = lazy(() => import('./components/AvatarCropperModal.jsx'));
 
 /**
  * Profile & Settings workspace for managing visual EngineerOS card, academic profile metadata,
@@ -296,8 +297,10 @@ export const ProfilePage = () => {
             <CardContent>
               <form onSubmit={handleSubmit(onPersonalSubmit)} className="space-y-4">
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <Input label="Full Name" leftIcon={User} {...register('name')} />
+                  <Input id="profile-name" autoComplete="name" label="Full Name" leftIcon={User} {...register('name')} />
                   <Input
+                    id="profile-university"
+                    autoComplete="organization"
                     label="University / College"
                     leftIcon={GraduationCap}
                     {...register('university')}
@@ -305,8 +308,8 @@ export const ProfilePage = () => {
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <Input label="Branch / Major" {...register('branch')} />
-                  <Select label="Current Semester" {...register('semester')}>
+                  <Input id="profile-branch" label="Branch / Major" {...register('branch')} />
+                  <Select id="profile-semester" label="Current Semester" {...register('semester')}>
                     {[1, 2, 3, 4, 5, 6, 7, 8].map((s) => (
                       <option key={s} value={s}>
                         Semester {s}
@@ -317,12 +320,16 @@ export const ProfilePage = () => {
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <Input
+                    id="profile-company"
+                    autoComplete="organization"
                     label="Current Company / Dream Target"
                     placeholder="Google / Atlassian / Microsoft"
                     leftIcon={Building2}
                     {...register('currentCompany')}
                   />
                   <Input
+                    id="profile-github"
+                    autoComplete="username"
                     label="GitHub Handle"
                     placeholder="octocat"
                     {...register('githubHandle')}
@@ -330,9 +337,11 @@ export const ProfilePage = () => {
                 </div>
 
                 <Textarea
+                  id="profile-bio"
                   label="Headline / Bio (Max 120 chars)"
                   rows={2}
                   maxLength={120}
+                  className="resize-none"
                   placeholder="Distributed Systems Enthusiast • 300+ LeetCode Solved"
                   {...register('bio')}
                 />
@@ -382,13 +391,18 @@ export const ProfilePage = () => {
                   </CardDescription>
                 </div>
                 <div className="text-left sm:text-right">
-                  <div className="text-lg font-bold font-mono tabular-nums text-[var(--hm-accent-strong)]">
-                    {heatmapMeta?.currentStreak ??
+                  {(() => {
+                    const streakDays =
+                      heatmapMeta?.currentStreak ??
                       (profileData?.profile || profileData)?.stats?.streaks?.current ??
                       (profileData?.profile || profileData)?.stats?.streaks?.currentStreak ??
-                      0}{' '}
-                    Days
-                  </div>
+                      0;
+                    return (
+                      <div className="text-lg font-bold font-mono tabular-nums text-[var(--hm-accent-strong)]">
+                        {streakDays} {streakDays === 1 ? 'Day' : 'Days'}
+                      </div>
+                    );
+                  })()}
                   <div className="text-xs text-[var(--hm-text-secondary)]">Current Streak</div>
                 </div>
               </div>
@@ -433,11 +447,15 @@ export const ProfilePage = () => {
         }}
       />
 
-      <AvatarCropperModal
-        isOpen={isCropperOpen}
-        onClose={() => setIsCropperOpen(false)}
-        onAvatarUpdated={handleAvatarUpdated}
-      />
+      {isCropperOpen && (
+        <Suspense fallback={null}>
+          <AvatarCropperModal
+            isOpen={isCropperOpen}
+            onClose={() => setIsCropperOpen(false)}
+            onAvatarUpdated={handleAvatarUpdated}
+          />
+        </Suspense>
+      )}
 
       <CardExportModal
         isOpen={isExportOpen}

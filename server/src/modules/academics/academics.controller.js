@@ -111,10 +111,15 @@ export class AcademicsController {
     try {
       const { key } = req.params;
       const { buffer, contentType } = await AcademicsService.getResourceFile(key);
-      res.set({
+      const headers = {
         'Content-Type': contentType,
+        'X-Content-Type-Options': 'nosniff',
         'Cache-Control': 'public, max-age=31536000, immutable',
-      });
+      };
+      if (contentType === 'application/octet-stream') {
+        headers['Content-Disposition'] = 'attachment';
+      }
+      res.set(headers);
       res.end(buffer);
     } catch (error) {
       next(error);

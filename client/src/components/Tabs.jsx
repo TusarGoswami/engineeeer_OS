@@ -1,4 +1,4 @@
-import { createContext, useContext, useState } from 'react';
+import { createContext, useContext, useState, useRef, useEffect } from 'react';
 import { clsx } from 'clsx';
 import { twMerge } from 'tailwind-merge';
 
@@ -33,12 +33,13 @@ export const Tabs = ({
   );
 };
 
-export const TabsList = ({ children, className = '' }) => {
+export const TabsList = ({ children, wrap = false, className = '' }) => {
   return (
     <div
       role="tablist"
       className={cn(
-        'inline-flex max-w-full overflow-x-auto scrollbar-none items-center gap-1 rounded-xl bg-elevated p-1 border border-surface-700 text-surface-400',
+        'inline-flex max-w-full items-center gap-1 rounded-xl bg-elevated p-1 border border-surface-700 text-surface-400',
+        wrap ? 'flex-wrap' : 'overflow-x-auto scrollbar-none',
         className
       )}
     >
@@ -53,9 +54,17 @@ export const TabsTrigger = ({ value, children, disabled = false, className = '' 
 
   const { activeValue, handleValueChange } = context;
   const isSelected = activeValue === value;
+  const triggerRef = useRef(null);
+
+  useEffect(() => {
+    if (isSelected) {
+      triggerRef.current?.scrollIntoView?.({ inline: 'nearest', block: 'nearest' });
+    }
+  }, [isSelected]);
 
   return (
     <button
+      ref={triggerRef}
       type="button"
       role="tab"
       aria-selected={isSelected}

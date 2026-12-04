@@ -34,6 +34,32 @@ const LANGUAGE_LABELS = {
   javascript: 'JavaScript (Node)',
 };
 
+const INLINE_STATEMENT_RE = /(`[^`]+`|\*\*[^*]+\*\*)/g;
+
+function renderProblemStatement(text) {
+  if (!text) return null;
+  return text.split(INLINE_STATEMENT_RE).map((part, idx) => {
+    if (part.startsWith('`') && part.endsWith('`') && part.length >= 2) {
+      return (
+        <code
+          key={idx}
+          className="px-1.5 py-0.5 mx-0.5 rounded bg-elevated border border-surface-700 font-mono text-[11px] sm:text-xs text-brand-700 dark:text-brand-400"
+        >
+          {part.slice(1, -1)}
+        </code>
+      );
+    }
+    if (part.startsWith('**') && part.endsWith('**') && part.length >= 4) {
+      return (
+        <strong key={idx} className="font-semibold text-surface-100">
+          {part.slice(2, -2)}
+        </strong>
+      );
+    }
+    return <span key={idx}>{part}</span>;
+  });
+}
+
 /**
  * Full-featured Coding IDE workspace with problem description, Monaco editor,
  * custom stdin/sample testcases, live Judge0 execution & polling verdict console.
@@ -294,7 +320,7 @@ export function ProblemSolvePage() {
 
   if (loading) {
     return (
-      <div className="min-h-[calc(100vh-10rem)] flex items-center justify-center">
+      <div className="min-h-[calc(100dvh-10rem)] flex items-center justify-center">
         <div className="flex flex-col items-center gap-3 text-surface-400">
           <div className="w-8 h-8 rounded-full border-2 border-brand-500 border-t-transparent animate-spin" />
           <span className="font-mono text-sm">Loading Judge0 coding workspace...</span>
@@ -309,7 +335,7 @@ export function ProblemSolvePage() {
     problem?.constraints && !Array.isArray(problem.constraints) && typeof problem.constraints === 'object';
 
   return (
-    <div className="flex flex-col min-h-[calc(100vh-9rem)] lg:h-[calc(100vh-6rem)] space-y-3 pb-2 w-full">
+    <div className="flex flex-col min-h-[calc(100dvh-9rem)] lg:h-[calc(100dvh-6rem)] space-y-3 pb-2 w-full">
       {/* Top IDE Workspace Header Bar */}
       <div className="flex flex-wrap items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl border border-surface-700 bg-card shadow-[var(--shadow-card)] shrink-0">
         <div className="flex flex-wrap items-center gap-2.5 min-w-0">
@@ -421,7 +447,7 @@ export function ProblemSolvePage() {
             {activeTab === 'description' ? (
               <>
                 <div className="whitespace-pre-line text-xs sm:text-sm text-surface-200 leading-relaxed">
-                  {problemStatement}
+                  {renderProblemStatement(problemStatement)}
                 </div>
 
                 {/* Sample Test Cases */}
@@ -567,10 +593,12 @@ export function ProblemSolvePage() {
               <div className="flex items-center gap-2">
                 <Code2 className="w-4 h-4 text-brand-500 shrink-0" />
                 <select
+                  id="coding-language-select"
+                  name="language"
                   aria-label="Programming language"
                   value={language}
                   onChange={(e) => handleLanguageChange(e.target.value)}
-                  className="rounded-lg bg-card border border-surface-600 text-xs text-surface-100 px-2.5 py-1 focus:outline-none focus:border-brand-500 font-mono cursor-pointer"
+                  className="rounded-lg bg-card border border-surface-600 text-xs text-surface-100 px-2.5 py-1 focus:outline-none focus:border-brand-500 focus-visible:ring-2 focus-visible:ring-brand-500/40 font-mono cursor-pointer"
                 >
                   <option value="python">Python 3</option>
                   <option value="cpp">C++ (GCC)</option>
@@ -579,13 +607,15 @@ export function ProblemSolvePage() {
                 </select>
 
                 <select
+                  id="coding-editor-theme"
+                  name="editorTheme"
                   aria-label="Editor theme"
                   value={editorTheme || (isDark ? 'vs-dark' : 'vs')}
                   onChange={(e) => {
                     setEditorTheme(e.target.value);
                     localStorage.setItem('engineeros_editor_theme', e.target.value);
                   }}
-                  className="rounded-lg bg-card border border-surface-600 text-xs text-surface-200 px-2 py-1 focus:outline-none focus:border-brand-500 font-mono hidden sm:inline-block cursor-pointer"
+                  className="rounded-lg bg-card border border-surface-600 text-xs text-surface-200 px-2 py-1 focus:outline-none focus:border-brand-500 focus-visible:ring-2 focus-visible:ring-brand-500/40 font-mono hidden sm:inline-block cursor-pointer"
                 >
                   <option value="vs-dark">Dark Theme</option>
                   <option value="hc-black">High Contrast</option>
@@ -805,6 +835,9 @@ export function ProblemSolvePage() {
                           </span>
                         </div>
                         <textarea
+                          id="coding-custom-stdin"
+                          name="customInput"
+                          aria-label="Custom standard input"
                           value={customInput}
                           onChange={(e) => setCustomInput(e.target.value)}
                           rows={4}

@@ -620,7 +620,7 @@ export const AssessmentTakePage = () => {
 
   if (loading) {
     return (
-      <div className="h-[calc(100vh-8rem)] flex items-center justify-center">
+      <div className="h-[calc(100dvh-8rem)] flex items-center justify-center">
         <div className="flex flex-col items-center gap-3 text-surface-400">
           <div className="w-8 h-8 rounded-full border-2 border-brand-500 border-t-transparent animate-spin" />
           <span className="text-sm font-mono">Loading proctored examination environment...</span>

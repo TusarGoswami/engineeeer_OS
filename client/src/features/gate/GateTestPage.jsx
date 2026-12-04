@@ -18,7 +18,7 @@ import {
   Delete,
 } from 'lucide-react';
 import { gateService } from '../../services/gate.service.js';
-import { Badge, Button, Modal, Drawer, useToast } from '../../components/index.js';
+import { Badge, Button, Modal, Drawer, ThemeToggle, useToast } from '../../components/index.js';
 import { invalidateProgressQueries } from '../../utils/queryInvalidation.js';
 
 /**
@@ -601,7 +601,7 @@ export function GateTestPage() {
 
   if (loading) {
     return (
-      <div className="h-[calc(100vh-8rem)] flex items-center justify-center">
+      <div className="h-[calc(100dvh-8rem)] flex items-center justify-center">
         <div className="flex flex-col items-center gap-3 text-surface-400">
           <div className="w-8 h-8 rounded-full border-2 border-brand-500 border-t-transparent animate-spin" />
           <span className="text-sm font-mono">Initializing GATE CBT examination workspace...</span>
@@ -624,7 +624,7 @@ export function GateTestPage() {
       : 'Enter exact numeric value';
 
   return (
-    <div className="flex flex-col min-h-[calc(100vh-7.5rem)] lg:h-[calc(100vh-6rem)] space-y-3 pb-2 max-w-7xl mx-auto w-full">
+    <div className="flex flex-col min-h-[calc(100dvh-7.5rem)] lg:h-[calc(100dvh-6rem)] space-y-3 pb-2 max-w-7xl mx-auto w-full">
       {/* Top CBT Exam Control Bar */}
       <header className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 rounded-xl border border-surface-700 bg-card shadow-[var(--shadow-card)] shrink-0">
         <div className="min-w-0">
@@ -644,6 +644,7 @@ export function GateTestPage() {
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
+          <ThemeToggle size="sm" />
           {/* Proctoring Integrity Indicator */}
           <Badge
             variant={violations === 0 ? 'compiler' : 'fault'}
@@ -891,30 +892,30 @@ export function GateTestPage() {
           )}
 
           {/* Question Footer Navigation Bar */}
-          <div className="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-surface-700">
-            <div className="flex items-center gap-2">
-              <Button
-                type="button"
-                size="sm"
-                variant="ghost"
-                onClick={handleClearResponse}
-                leftIcon={RotateCcw}
-                disabled={!isQuestionAnswered(currentQ?.questionId)}
-              >
-                Clear Response
-              </Button>
-              <Button
-                type="button"
-                size="sm"
-                variant="secondary"
-                onClick={handleMarkAndNext}
-                disabled={currentIdx >= totalQuestions - 1}
-              >
-                Mark &amp; Next
-              </Button>
-            </div>
+          <div className="grid grid-cols-2 sm:flex sm:flex-wrap sm:items-center sm:justify-between gap-2.5 sm:gap-3 pt-4 border-t border-surface-700">
+            <Button
+              type="button"
+              size="sm"
+              variant="ghost"
+              onClick={handleClearResponse}
+              leftIcon={RotateCcw}
+              disabled={!isQuestionAnswered(currentQ?.questionId)}
+              className="w-full sm:w-auto justify-center"
+            >
+              Clear Response
+            </Button>
+            <Button
+              type="button"
+              size="sm"
+              variant="secondary"
+              onClick={handleMarkAndNext}
+              disabled={currentIdx >= totalQuestions - 1}
+              className="w-full sm:w-auto justify-center"
+            >
+              Mark &amp; Next
+            </Button>
 
-            <div className="flex items-center gap-2 ml-auto">
+            <div className="col-span-2 sm:col-span-1 flex items-center gap-2 sm:ml-auto">
               <Button
                 type="button"
                 size="sm"
@@ -922,6 +923,7 @@ export function GateTestPage() {
                 onClick={() => handleQuestionNavigate(Math.max(0, currentIdx - 1))}
                 disabled={currentIdx === 0}
                 leftIcon={ArrowLeft}
+                className="flex-1 sm:flex-initial justify-center"
               >
                 Previous
               </Button>
@@ -934,6 +936,7 @@ export function GateTestPage() {
                 }
                 disabled={currentIdx >= totalQuestions - 1}
                 rightIcon={ArrowRight}
+                className="flex-1 sm:flex-initial justify-center"
               >
                 Save &amp; Next
               </Button>
@@ -1062,6 +1065,7 @@ export function GateTestPage() {
               <button
                 key={key}
                 type="button"
+                aria-label={key === 'DEL' ? 'Backspace' : undefined}
                 onClick={() => handleCalcPress(key)}
                 className={`h-10 rounded-lg text-xs sm:text-sm font-bold flex items-center justify-center transition-colors border ${
                   key === '='

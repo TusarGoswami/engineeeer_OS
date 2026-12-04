@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import { toPng, toBlob } from 'html-to-image';
 import {
   Download,
   Copy,
@@ -56,6 +55,7 @@ export const CardExportModal = ({
     }
     try {
       setIsExportingPng(true);
+      const { toPng } = await import('html-to-image');
       const dataUrl = await toPng(cardElementRef.current, {
         cacheBust: true,
         pixelRatio: 2,
@@ -77,6 +77,7 @@ export const CardExportModal = ({
     if (!cardElementRef.current) return;
     try {
       setIsCopyingImage(true);
+      const { toBlob } = await import('html-to-image');
       const blob = await toBlob(cardElementRef.current, {
         cacheBust: true,
         pixelRatio: 2,

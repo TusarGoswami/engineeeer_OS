@@ -1,4 +1,4 @@
-import { api, getAccessToken, setAccessToken } from './api';
+import { api, getAccessToken, refreshSession } from './api';
 
 export const aiService = {
   /**
@@ -23,17 +23,13 @@ export const aiService = {
       let response = await doFetch(token);
 
       if (response.status === 401) {
-        const refreshRes = await fetch(`${baseURL}/auth/refresh`, {
-          method: 'POST',
-          credentials: 'include',
-        });
-        if (refreshRes.ok) {
-          const refreshJson = await refreshRes.json();
-          const newToken = refreshJson?.data?.accessToken;
+        try {
+          const newToken = await refreshSession();
           if (newToken) {
-            setAccessToken(newToken);
             response = await doFetch(newToken);
           }
+        } catch {
+          // Session expiration already handled by refreshSession()
         }
       }
 

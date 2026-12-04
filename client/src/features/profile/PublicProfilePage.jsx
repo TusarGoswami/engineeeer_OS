@@ -68,7 +68,7 @@ export const PublicProfilePage = () => {
   }, [username, token]);
 
   return (
-    <div className="min-h-screen bg-canvas text-surface-100 flex flex-col justify-between selection:bg-brand-500 selection:text-white bg-grid-cyber">
+    <div className="min-h-dvh bg-canvas text-surface-100 flex flex-col justify-between selection:bg-brand-500 selection:text-white bg-grid-cyber">
       {/* Top Navbar */}
       <header className="border-b border-surface-700 bg-navbar/95 backdrop-blur-sm sticky top-0 z-40">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-3">
@@ -76,10 +76,12 @@ export const PublicProfilePage = () => {
 
           <div className="flex items-center gap-2.5 sm:gap-3">
             <ThemeToggle size="sm" />
-            <Link to="/register">
-              <Button size="sm" variant="primary" leftIcon={Sparkles}>
-                Create Your Card
-              </Button>
+            <Link
+              to="/register"
+              className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-brand-cta hover:bg-brand-800 text-white text-xs font-medium px-3 py-2 shadow-xs transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/50 focus-visible:ring-offset-2 focus-visible:ring-offset-canvas"
+            >
+              <Sparkles className="w-4 h-4 shrink-0" aria-hidden="true" />
+              <span>Create Your Card</span>
             </Link>
           </div>
         </div>
@@ -99,16 +101,18 @@ export const PublicProfilePage = () => {
             <h2 className="font-display text-lg font-bold text-surface-100">Profile Restricted</h2>
             <p className="text-sm text-surface-400 leading-relaxed">{error}</p>
             <div className="pt-2">
-              <Link to="/">
-                <Button variant="secondary" size="sm" leftIcon={ArrowLeft}>
-                  Back to EngineerOS
-                </Button>
+              <Link
+                to="/"
+                className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-card hover:bg-elevated text-surface-100 border border-surface-700 hover:border-surface-600 shadow-[var(--shadow-card)] text-xs font-medium px-3 py-2 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/40"
+              >
+                <ArrowLeft className="w-4 h-4 shrink-0" aria-hidden="true" />
+                <span>Back to EngineerOS</span>
               </Link>
             </div>
           </Card>
         ) : profile ? (
-          <div className="w-full max-w-3xl space-y-4">
-            <div className="flex flex-wrap items-center justify-between gap-2 px-1">
+          <div className="w-full max-w-md mx-auto space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-2 px-0.5">
               <span className="text-xs text-surface-400">
                 Viewing public profile of{' '}
                 <strong className="font-mono text-surface-200">@{username}</strong>
@@ -144,8 +148,8 @@ export const PublicProfilePage = () => {
       </main>
 
       {/* Footer */}
-      <footer className="border-t border-surface-700 bg-navbar/70 py-5 text-center font-mono text-xs text-surface-400">
-        <p>EngineerOS — The Complete Operating System for Engineering Students</p>
+      <footer className="border-t border-surface-700 bg-navbar/70 px-4 sm:px-6 py-5 text-center font-mono text-xs text-surface-400">
+        <p className="leading-relaxed">EngineerOS — The Complete Operating System for Engineering Students</p>
       </footer>
     </div>
   );

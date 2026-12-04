@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect, useMemo, lazy, Suspense } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import {
   ArrowLeft,
@@ -25,7 +25,12 @@ import {
   EmptyState,
 } from '../../components/index.js';
 import { GATE_NOTES } from './gateNotesData.js';
-import { GateNotesReader } from './components/GateNotesReader.jsx';
+
+const GateNotesReader = lazy(() =>
+  import('./components/GateNotesReader.jsx').then((mod) => ({
+    default: mod.GateNotesReader || mod.default,
+  }))
+);
 
 /**
  * Matches a GATE syllabus topic string against curated GATE_NOTES for revision links.
@@ -511,12 +516,14 @@ export function GateResultPage() {
 
       {/* Inline Revision Reader triggered from Weak Topics */}
       {selectedRevisionNote && (
-        <GateNotesReader
-          note={selectedRevisionNote}
-          allNotes={GATE_NOTES}
-          onClose={() => setSelectedRevisionNote(null)}
-          onSelectNote={setSelectedRevisionNote}
-        />
+        <Suspense fallback={null}>
+          <GateNotesReader
+            note={selectedRevisionNote}
+            allNotes={GATE_NOTES}
+            onClose={() => setSelectedRevisionNote(null)}
+            onSelectNote={setSelectedRevisionNote}
+          />
+        </Suspense>
       )}
     </div>
   );

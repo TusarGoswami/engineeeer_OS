@@ -1,7 +1,10 @@
 import axios from 'axios';
 
+export const AUTH_SESSION_EXPIRED_EVENT = 'engineeros:session-expired';
+
 // In-memory token storage (XSS resilient)
 let inMemoryAccessToken = null;
+let activeRefreshPromise = null;
 
 export const setAccessToken = token => {
   inMemoryAccessToken = token;
@@ -17,6 +20,42 @@ export const api = axios.create({
   },
 });
 
+/**
+ * Coalesces concurrent 401 refresh attempts into a single in-flight /auth/refresh request
+ * to prevent server refresh-token reuse detection races across axios and fetch SSE callers.
+ */
+export const refreshSession = async () => {
+  if (activeRefreshPromise) {
+    return activeRefreshPromise;
+  }
+
+  activeRefreshPromise = (async () => {
+    try {
+      const response = await axios.post(
+        `${api.defaults.baseURL}/auth/refresh`,
+        {},
+        { withCredentials: true }
+      );
+      const newAccessToken = response.data?.data?.accessToken;
+      if (!newAccessToken) {
+        throw new Error('Missing access token in refresh response');
+      }
+      setAccessToken(newAccessToken);
+      return newAccessToken;
+    } catch (refreshError) {
+      setAccessToken(null);
+      if (typeof window !== 'undefined') {
+        window.dispatchEvent(new CustomEvent(AUTH_SESSION_EXPIRED_EVENT));
+      }
+      throw refreshError;
+    } finally {
+      activeRefreshPromise = null;
+    }
+  })();
+
+  return activeRefreshPromise;
+};
+
 // Request Interceptor: Attach in-memory access token
 api.interceptors.request.use(
   config => {
@@ -29,20 +68,6 @@ api.interceptors.request.use(
 );
 
 // Response Interceptor: Auto-refresh on 401
-let isRefreshing = false;
-let failedQueue = [];
-
-const processQueue = (error, token = null) => {
-  failedQueue.forEach(prom => {
-    if (error) {
-      prom.reject(error);
-    } else {
-      prom.resolve(token);
-    }
-  });
-  failedQueue = [];
-};
-
 api.interceptors.response.use(
   response => response,
   async error => {
@@ -66,40 +91,10 @@ api.interceptors.response.use(
       return Promise.reject(error);
     }
 
-    if (isRefreshing) {
-      return new Promise((resolve, reject) => {
-        failedQueue.push({ resolve, reject });
-      })
-        .then(token => {
-          originalRequest.headers.Authorization = `Bearer ${token}`;
-          return api(originalRequest);
-        })
-        .catch(err => Promise.reject(err));
-    }
-
     originalRequest._retry = true;
-    isRefreshing = true;
-
-    try {
-      const response = await axios.post(
-        `${api.defaults.baseURL}/auth/refresh`,
-        {},
-        { withCredentials: true }
-      );
-
-      const newAccessToken = response.data.data.accessToken;
-      setAccessToken(newAccessToken);
-      processQueue(null, newAccessToken);
-
-      originalRequest.headers.Authorization = `Bearer ${newAccessToken}`;
-      return api(originalRequest);
-    } catch (refreshError) {
-      processQueue(refreshError, null);
-      setAccessToken(null);
-      return Promise.reject(refreshError);
-    } finally {
-      isRefreshing = false;
-    }
+    const newAccessToken = await refreshSession();
+    originalRequest.headers.Authorization = `Bearer ${newAccessToken}`;
+    return api(originalRequest);
   }
 );
 

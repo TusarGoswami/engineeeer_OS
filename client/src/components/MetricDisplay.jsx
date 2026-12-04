@@ -37,11 +37,11 @@ export const MetricItem = ({
 
   return (
     <div className={cn('px-4 py-3.5 sm:px-5 flex flex-col justify-between gap-1', className)}>
-      <div className="flex items-center justify-between gap-2">
-        <span className="text-[11px] font-semibold uppercase tracking-wider text-surface-400 truncate">
+      <div className="flex items-start justify-between gap-2">
+        <span className="text-[11px] font-semibold uppercase tracking-wider text-surface-400 leading-tight">
           {label}
         </span>
-        {Icon && <Icon className="w-3.5 h-3.5 text-surface-400 shrink-0" />}
+        {Icon && <Icon className="w-3.5 h-3.5 text-surface-400 shrink-0 mt-0.5" />}
       </div>
       <div className="flex items-baseline gap-2 flex-wrap">
         <span

@@ -38,12 +38,14 @@ export {
 } from './Skeleton.jsx';
 export { default as EmptyState } from './EmptyState.jsx';
 export { default as ErrorState } from './ErrorState.jsx';
+export { default as ErrorBoundary } from './ErrorBoundary.jsx';
 export { default as Input } from './Input.jsx';
 export { default as Select } from './Select.jsx';
 export { default as Textarea } from './Textarea.jsx';
 export { default as Tooltip } from './Tooltip.jsx';
 export { default as CommandPalette } from './CommandPalette.jsx';
 export { default as ProtectedRoute } from './ProtectedRoute.jsx';
+export { default as PublicOnlyRoute } from './PublicOnlyRoute.jsx';
 export { default as ThemeToggle } from './ThemeToggle.jsx';
 export { default as MetricStrip, MetricItem } from './MetricDisplay.jsx';
 export { default as ChartContainer, ChartTooltip, CHART_PALETTE } from './Chart.jsx';

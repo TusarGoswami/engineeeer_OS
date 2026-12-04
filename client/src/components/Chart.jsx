@@ -29,6 +29,8 @@ export const ChartContainer = ({
 }) => {
   return (
     <div
+      role="figure"
+      aria-label={title ? `${title} chart` : 'Analytics chart'}
       className={cn(
         'rounded-xl border border-surface-700 bg-card p-5 shadow-[var(--shadow-card)] flex flex-col gap-4',
         className

@@ -11,7 +11,7 @@ export const ProtectedRoute = ({ children, allowedRoles }) => {
       <div
         role="status"
         aria-label="Loading workspace session"
-        className="flex min-h-screen items-center justify-center p-8 bg-canvas"
+        className="flex min-h-dvh items-center justify-center p-8 bg-canvas"
       >
         <div className="w-full max-w-md space-y-4">
           <Skeleton className="h-10 w-full" />

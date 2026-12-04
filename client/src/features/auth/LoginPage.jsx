@@ -1,4 +1,4 @@
-import { useState, forwardRef, useId } from 'react';
+import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -6,64 +6,13 @@ import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { Mail, Lock, AlertCircle, Eye, EyeOff, Loader2 } from 'lucide-react';
 import { useAuth } from './AuthContext.jsx';
 import { OAuthButtons } from './OAuthButtons.jsx';
+import { Input } from '../../components/index.js';
 
 // ─── Validation schema (100% UNTOUCHED) ───────────────────────────────────────
 const loginSchema = z.object({
   email: z.string().email('Please enter a valid email address'),
   password: z.string().min(1, 'Password is required'),
 });
-
-// ─── Accessible AuthInput with Ref Forwarding & Id Pairing ───────────────────
-const AuthInput = forwardRef(
-  ({ label, error, leftIcon: LeftIcon, rightIcon: RightIcon, id, className = '', ...props }, ref) => {
-    const generatedId = useId();
-    const inputId = id || props.name || generatedId;
-
-    return (
-      <div className="flex flex-col gap-1.5">
-        {label && (
-          <label htmlFor={inputId} className="text-[13px] font-medium text-surface-100">
-            {label}
-          </label>
-        )}
-        <div className="relative flex items-center">
-          {LeftIcon && (
-            <div className="pointer-events-none absolute left-3.5 text-surface-400">
-              <LeftIcon className="h-4 w-4" />
-            </div>
-          )}
-          <input
-            id={inputId}
-            ref={ref}
-            aria-invalid={error ? 'true' : undefined}
-            className={[
-              'w-full rounded-lg border bg-auth-input px-3.5 py-2.5 text-sm text-surface-100',
-              'placeholder-surface-500 transition-colors duration-150 outline-none',
-              'focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20',
-              'disabled:opacity-55 disabled:cursor-not-allowed',
-              LeftIcon ? 'pl-10' : '',
-              RightIcon ? 'pr-10' : '',
-              error
-                ? 'border-rose-500 focus:border-rose-500 focus:ring-rose-500/30'
-                : 'border-surface-600 dark:border-surface-700',
-              className,
-            ]
-              .filter(Boolean)
-              .join(' ')}
-            {...props}
-          />
-          {RightIcon && (
-            <div className="absolute right-3.5 flex items-center">{RightIcon}</div>
-          )}
-        </div>
-        {error && (
-          <p className="text-[12px] font-medium text-rose-600 dark:text-rose-400">{error}</p>
-        )}
-      </div>
-    );
-  }
-);
-AuthInput.displayName = 'AuthInput';
 
 // ─── Login Page ───────────────────────────────────────────────────────────────
 export const LoginPage = () => {
@@ -112,9 +61,6 @@ export const LoginPage = () => {
     setServerError('');
   };
 
-  // Password ref extraction for React Hook Form + custom element composition
-  const { ref: passwordRef, ...passwordRest } = register('password');
-
   return (
     <div className="relative w-full max-w-[430px]">
       {/* Subtle ambient accent illumination behind login card */}
@@ -140,8 +86,11 @@ export const LoginPage = () => {
 
         {/* Server error banner — original error state logic preserved */}
         {serverError && (
-          <div className="mb-5 flex items-start gap-2.5 rounded-xl border border-rose-500/25 bg-rose-500/10 p-3.5 text-sm text-rose-700 dark:text-rose-400">
-            <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+          <div
+            role="alert"
+            className="mb-5 flex items-start gap-2.5 rounded-xl border border-rose-500/25 bg-rose-500/10 p-3.5 text-sm text-rose-700 dark:text-rose-400"
+          >
+            <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
             <span className="leading-snug">{serverError}</span>
           </div>
         )}
@@ -161,71 +110,51 @@ export const LoginPage = () => {
         {/* ── Form — original onSubmit handler preserved ───────────────── */}
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4" noValidate>
           {/* Email Address with connected label/id */}
-          <AuthInput
+          <Input
             id="email"
             label="Email Address"
             type="email"
+            autoComplete="email"
             placeholder="student@university.edu"
             leftIcon={Mail}
+            className="py-2.5 pl-10"
             error={errors.email?.message}
             {...register('email')}
           />
 
           {/* Password with connected label/id and visibility toggle */}
-          <div className="flex flex-col gap-1.5">
-            <label htmlFor="password" className="text-[13px] font-medium text-surface-100">
-              Password
-            </label>
-            <div className="relative flex items-center">
-              <div className="pointer-events-none absolute left-3.5 text-surface-400">
-                <Lock className="h-4 w-4" />
-              </div>
-              <input
-                id="password"
-                type={showPassword ? 'text' : 'password'}
-                placeholder="••••••••"
-                aria-invalid={errors.password ? 'true' : undefined}
-                className={[
-                  'w-full rounded-lg border bg-auth-input px-3.5 py-2.5 pl-10 pr-10 text-sm text-surface-100',
-                  'placeholder-surface-500 transition-colors duration-150 outline-none',
-                  'focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20',
-                  'disabled:opacity-55 disabled:cursor-not-allowed',
-                  errors.password
-                    ? 'border-rose-500 focus:border-rose-500 focus:ring-rose-500/30'
-                    : 'border-surface-600 dark:border-surface-700',
-                ]
-                  .filter(Boolean)
-                  .join(' ')}
-                ref={passwordRef}
-                {...passwordRest}
-              />
-              {/* Password visibility toggle */}
+          <Input
+            id="password"
+            label="Password"
+            type={showPassword ? 'text' : 'password'}
+            autoComplete="current-password"
+            placeholder="••••••••"
+            leftIcon={Lock}
+            className="py-2.5 pl-10 pr-10"
+            error={errors.password?.message}
+            rightIcon={
               <button
                 type="button"
                 onClick={() => setShowPassword((v) => !v)}
-                className="absolute right-3.5 text-surface-400 transition-colors duration-150 hover:text-surface-100 rounded p-0.5"
-                aria-label={showPassword ? 'Hide text' : 'Show text'}
-                tabIndex={0}
+                className="min-w-[28px] min-h-[28px] inline-flex items-center justify-center text-surface-400 transition-colors duration-150 hover:text-surface-100 rounded-md focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/40"
+                aria-label={showPassword ? 'Hide characters' : 'Show characters'}
+                aria-pressed={showPassword}
               >
                 {showPassword ? (
-                  <EyeOff className="h-4 w-4" />
+                  <EyeOff className="h-4 w-4" aria-hidden="true" />
                 ) : (
-                  <Eye className="h-4 w-4" />
+                  <Eye className="h-4 w-4" aria-hidden="true" />
                 )}
               </button>
-            </div>
-            {errors.password && (
-              <p className="text-[12px] font-medium text-rose-600 dark:text-rose-400">
-                {errors.password.message}
-              </p>
-            )}
-          </div>
+            }
+            {...register('password')}
+          />
 
           {/* Sign In submit button — original submit type and loading state */}
           <button
             type="submit"
             disabled={isSubmitting}
-            className="mt-1 flex w-full items-center justify-center gap-2 rounded-lg bg-brand-500 py-2.5 text-sm font-semibold text-white shadow-xs transition-colors duration-150 hover:bg-brand-600 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60"
+            className="mt-1 flex w-full items-center justify-center gap-2 rounded-lg bg-brand-cta py-2.5 text-sm font-semibold text-white shadow-xs transition-colors duration-150 hover:bg-brand-800 active:scale-[0.99] focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/50 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
           >
             {isSubmitting ? (
               <>
@@ -277,7 +206,7 @@ export const LoginPage = () => {
             <p className="mt-3 rounded-lg border border-surface-700 bg-elevated/60 p-2.5 text-[11px] text-surface-400">
               <span className="font-semibold text-surface-200">New machine or fresh clone?</span>{' '}
               Run{' '}
-              <code className="font-mono text-brand-700">npm run seed</code> in the terminal to
+              <code className="font-mono text-brand-700 dark:text-brand-400">npm run seed</code> in the terminal to
               load demo accounts.
             </p>
           )}
@@ -288,7 +217,7 @@ export const LoginPage = () => {
           Don&apos;t have an account?{' '}
           <Link
             to="/register"
-            className="font-semibold text-brand-700 transition-colors duration-150 hover:underline"
+            className="font-semibold text-brand-700 dark:text-brand-400 transition-colors duration-150 hover:underline rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/40"
           >
             Create an account
           </Link>

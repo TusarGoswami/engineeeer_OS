@@ -71,7 +71,11 @@ export class CodingService {
       throw new BadRequestError(`Unsupported language: ${language}`);
     }
 
-    if (!sourceCode || Buffer.byteLength(sourceCode, 'utf8') > MAX_SOURCE_CODE_BYTES) {
+    if (
+      typeof sourceCode !== 'string' ||
+      sourceCode.trim().length === 0 ||
+      Buffer.byteLength(sourceCode, 'utf8') > MAX_SOURCE_CODE_BYTES
+    ) {
       throw new BadRequestError('Source code cannot be empty or exceed 64 KB');
     }
 
@@ -127,7 +131,11 @@ export class CodingService {
       throw new BadRequestError(`Unsupported language: ${language}`);
     }
 
-    if (!sourceCode || Buffer.byteLength(sourceCode, 'utf8') > MAX_SOURCE_CODE_BYTES) {
+    if (
+      typeof sourceCode !== 'string' ||
+      sourceCode.trim().length === 0 ||
+      Buffer.byteLength(sourceCode, 'utf8') > MAX_SOURCE_CODE_BYTES
+    ) {
       throw new BadRequestError('Source code cannot be empty or exceed 64 KB');
     }
 

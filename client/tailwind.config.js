@@ -14,6 +14,7 @@ export default {
           500: 'rgb(var(--color-brand-rgb) / <alpha-value>)', // Primary Brand Orange (#EF6B22)
           600: 'rgb(var(--color-brand-hover-rgb) / <alpha-value>)', // Hover Accent
           700: 'rgb(var(--color-brand-text-rgb) / <alpha-value>)', // Accessible Brand Text
+          cta: 'rgb(var(--color-brand-cta-rgb) / <alpha-value>)', // WCAG AA >=4.5:1 solid CTA fill with white text
           800: '#9c3c0e',
           900: '#7c300f',
           950: '#431605',

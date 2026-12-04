@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect, useMemo, lazy, Suspense } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import {
   BookOpen,
@@ -31,6 +31,7 @@ import {
   Input,
   Skeleton,
   EmptyState,
+  ErrorState,
   Table,
   TableHeader,
   TableBody,
@@ -39,7 +40,12 @@ import {
   TableCell,
 } from '../../components/index.js';
 import { GATE_NOTES } from './gateNotesData.js';
-import { GateNotesReader } from './components/GateNotesReader.jsx';
+
+const GateNotesReader = lazy(() =>
+  import('./components/GateNotesReader.jsx').then((mod) => ({
+    default: mod.GateNotesReader || mod.default,
+  }))
+);
 
 const iconMap = {
   Cpu,
@@ -79,6 +85,7 @@ export function GateCataloguePage() {
   const [tests, setTests] = useState([]);
   const [attempts, setAttempts] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(null);
 
   const [activeHubTab, setActiveHubTab] = useState('tests'); // 'tests' | 'notes'
   const [testSearch, setTestSearch] = useState(initialTopic);
@@ -86,6 +93,7 @@ export function GateCataloguePage() {
 
   const [notesSearch, setNotesSearch] = useState(initialTopic);
   const [selectedTag, setSelectedTag] = useState('all');
+  const [showAllTags, setShowAllTags] = useState(false);
   const [selectedNote, setSelectedNote] = useState(() =>
     initialTopic ? findMatchingRevisionNote(initialTopic) : null
   );
@@ -97,14 +105,15 @@ export function GateCataloguePage() {
   const fetchData = async () => {
     try {
       setLoading(true);
+      setLoadError(null);
       const [testsData, attemptsData] = await Promise.all([
         gateService.getTests(),
         gateService.getMyAttempts(),
       ]);
       setTests(testsData || []);
       setAttempts(attemptsData || []);
-    } catch {
-      // Handled gracefully with empty lists
+    } catch (err) {
+      setLoadError(err?.response?.data?.message || 'Unable to load GATE mock tests right now.');
     } finally {
       setLoading(false);
     }
@@ -219,7 +228,7 @@ export function GateCataloguePage() {
               onClick={() => setActiveHubTab('tests')}
               className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-semibold transition-colors ${
                 activeHubTab === 'tests'
-                  ? 'bg-brand-500 text-white shadow-2xs'
+                  ? 'bg-brand-cta text-white shadow-2xs'
                   : 'text-surface-300 hover:text-surface-100'
               }`}
             >
@@ -237,10 +246,13 @@ export function GateCataloguePage() {
             </button>
             <button
               type="button"
-              onClick={() => setActiveHubTab('notes')}
+              onClick={() => {
+                setActiveHubTab('notes');
+                void import('./components/GateNotesReader.jsx');
+              }}
               className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-semibold transition-colors ${
                 activeHubTab === 'notes'
-                  ? 'bg-brand-500 text-white shadow-2xs'
+                  ? 'bg-brand-cta text-white shadow-2xs'
                   : 'text-surface-300 hover:text-surface-100'
               }`}
             >
@@ -370,8 +382,9 @@ export function GateCataloguePage() {
                   <button
                     key={subj}
                     type="button"
+                    aria-pressed={selectedTestSubject === subj}
                     onClick={() => setSelectedTestSubject(subj)}
-                    className={`px-3 py-1 rounded-lg text-xs font-medium transition-colors border whitespace-nowrap ${
+                    className={`px-3 py-1 rounded-lg text-xs font-medium transition-colors border whitespace-nowrap focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/40 ${
                       selectedTestSubject === subj
                         ? 'bg-brand-500 border-brand-500 text-white'
                         : 'bg-elevated/60 border-surface-700 text-surface-300 hover:bg-elevated hover:text-surface-100'
@@ -401,6 +414,12 @@ export function GateCataloguePage() {
                   <Skeleton key={i} className="h-56 w-full rounded-xl" />
                 ))}
               </div>
+            ) : loadError ? (
+              <ErrorState
+                title="Could not load mock tests"
+                message={loadError}
+                onRetry={fetchData}
+              />
             ) : filteredTests.length === 0 ? (
               <EmptyState
                 icon={Target}
@@ -448,7 +467,7 @@ export function GateCataloguePage() {
                         </div>
 
                         <div>
-                          <h3 className="font-display text-base font-bold text-surface-100 group-hover:text-brand-700 transition-colors line-clamp-1">
+                          <h3 className="font-display text-base font-bold text-surface-100 group-hover:text-brand-700 dark:group-hover:text-brand-400 transition-colors line-clamp-1">
                             {test.title}
                           </h3>
                           <p className="text-xs text-surface-400 mt-1 line-clamp-2 leading-relaxed">
@@ -551,11 +570,12 @@ export function GateCataloguePage() {
                       <TableCell className="text-xs font-mono text-surface-400">
                         {new Date(att.submittedAt).toLocaleDateString()}
                       </TableCell>
-                      <TableCell className="text-right">
+                      <TableCell className="text-right whitespace-nowrap">
                         <Button
                           type="button"
                           size="sm"
                           variant="secondary"
+                          className="whitespace-nowrap"
                           onClick={(e) => {
                             e.stopPropagation();
                             navigate(`/gate/results/${att._id}`);
@@ -585,11 +605,15 @@ export function GateCataloguePage() {
               leftIcon={Search}
             />
 
-            <div className="flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-none">
-              {allNoteTags.map((tag) => (
+            <div className="flex flex-wrap items-center gap-1.5">
+              {(showAllTags || allNoteTags.length <= 12
+                ? allNoteTags
+                : allNoteTags.slice(0, 12)
+              ).map((tag) => (
                 <button
                   key={tag}
                   type="button"
+                  aria-pressed={selectedTag === tag}
                   onClick={() => setSelectedTag(tag)}
                   className={`px-3 py-1 rounded-lg text-xs font-medium transition-colors border whitespace-nowrap ${
                     selectedTag === tag
@@ -600,6 +624,15 @@ export function GateCataloguePage() {
                   {tag === 'all' ? 'All Subjects' : tag}
                 </button>
               ))}
+              {allNoteTags.length > 12 && (
+                <button
+                  type="button"
+                  onClick={() => setShowAllTags((prev) => !prev)}
+                  className="px-3 py-1 rounded-lg text-xs font-mono font-medium border border-surface-700 bg-card text-brand-700 dark:text-brand-400 hover:bg-elevated transition-colors"
+                >
+                  {showAllTags ? 'Show Fewer' : `+${allNoteTags.length - 12} More Topics`}
+                </button>
+              )}
             </div>
           </Card>
 
@@ -694,12 +727,14 @@ export function GateCataloguePage() {
 
       {/* Full-Viewport Subject Notes & Formula Reader */}
       {selectedNote && (
-        <GateNotesReader
-          note={selectedNote}
-          allNotes={GATE_NOTES}
-          onClose={() => setSelectedNote(null)}
-          onSelectNote={setSelectedNote}
-        />
+        <Suspense fallback={null}>
+          <GateNotesReader
+            note={selectedNote}
+            allNotes={GATE_NOTES}
+            onClose={() => setSelectedNote(null)}
+            onSelectNote={setSelectedNote}
+          />
+        </Suspense>
       )}
     </div>
   );

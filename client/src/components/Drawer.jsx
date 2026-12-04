@@ -1,4 +1,6 @@
-import { useEffect } from 'react';
+import { useId, useRef } from 'react';
+import { createPortal } from 'react-dom';
+import { useFocusTrap } from '../hooks/useFocusTrap';
 import { X } from 'lucide-react';
 import { clsx } from 'clsx';
 import { twMerge } from 'tailwind-merge';
@@ -19,21 +21,10 @@ export const Drawer = ({
   maxWidth = 'max-w-md',
   className = '',
 }) => {
-  useEffect(() => {
-    const handleKeyDown = (e) => {
-      if (e.key === 'Escape' && isOpen) {
-        onClose();
-      }
-    };
-    if (isOpen) {
-      document.body.style.overflow = 'hidden';
-      window.addEventListener('keydown', handleKeyDown);
-    }
-    return () => {
-      document.body.style.overflow = '';
-      window.removeEventListener('keydown', handleKeyDown);
-    };
-  }, [isOpen, onClose]);
+  const drawerRef = useRef(null);
+  const titleId = useId();
+  const descriptionId = useId();
+  useFocusTrap({ isOpen, containerRef: drawerRef, onClose });
 
   if (!isOpen) return null;
 
@@ -43,8 +34,15 @@ export const Drawer = ({
     bottom: 'inset-x-0 bottom-0 max-h-[85vh] animate-in slide-in-from-bottom rounded-t-xl',
   };
 
-  return (
-    <div className="fixed inset-0 z-50 overflow-hidden" role="dialog" aria-modal="true">
+  const drawerTree = (
+    <div
+      className="fixed inset-0 z-[60] overflow-hidden"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby={title ? titleId : undefined}
+      aria-describedby={description ? descriptionId : undefined}
+      aria-label={title ? undefined : 'Panel'}
+    >
       {/* Backdrop */}
       <div
         className="fixed inset-0 bg-slate-950/50 dark:bg-black/65 backdrop-blur-[2px] animate-in fade-in"
@@ -54,6 +52,7 @@ export const Drawer = ({
 
       {/* Drawer Container */}
       <div
+        ref={drawerRef}
         className={cn(
           'fixed flex flex-col bg-card border-surface-700 shadow-[var(--shadow-elevated)] z-10 w-full overflow-hidden',
           side === 'right' && 'border-l',
@@ -66,8 +65,8 @@ export const Drawer = ({
       >
         <div className="flex items-center justify-between gap-4 px-5 py-4 border-b border-surface-700 shrink-0">
           <div className="min-w-0">
-            {title && <h3 className="font-display text-base font-semibold text-surface-100">{title}</h3>}
-            {description && <p className="text-xs text-surface-400 mt-0.5">{description}</p>}
+            {title && <h3 id={titleId} className="font-display text-base font-semibold text-surface-100">{title}</h3>}
+            {description && <p id={descriptionId} className="text-xs text-surface-400 mt-0.5">{description}</p>}
           </div>
           <button
             type="button"
@@ -89,6 +88,8 @@ export const Drawer = ({
       </div>
     </div>
   );
+
+  return typeof document !== 'undefined' ? createPortal(drawerTree, document.body) : drawerTree;
 };
 
 export default Drawer;

@@ -1,4 +1,5 @@
 import { useState, useEffect, useMemo, useRef, useCallback } from 'react';
+import { createPortal } from 'react-dom';
 import {
   X,
   Copy,
@@ -103,13 +104,17 @@ function FormattedContent({ text }) {
           .replace(/\$\\text\{([^}]+)\}\$/g, '$1')
           .replace(/\\text\{([^}]+)\}/g, '$1')
           .replace(/\$([^$]+)\$/g, '$1')
+          .replace(/\$/g, '')
+          .replace(/_\{([^}]+)\}/g, '_$1')
+          .replace(/\^\{([^}]+)\}/g, '^$1')
+          .replace(/\\infty/g, '∞')
           .replace(/\\times/g, '×')
           .replace(/\\le/g, '≤')
           .replace(/\\ge/g, '≥')
           .replace(/\\ne/g, '≠')
           .replace(/\\to/g, '→')
           .replace(/\\approx/g, '≈')
-          .replace(/\\in/g, '∈')
+          .replace(/\\in(?![a-zA-Z])/g, '∈')
           .replace(/\\cdot/g, '·')
           .replace(/\\frac\{([^}]+)\}\{([^}]+)\}/g, '($1 / $2)')
           .replace(/\\lfloor/g, '⌊')
@@ -119,7 +124,7 @@ function FormattedContent({ text }) {
 
         const isBullet = line.startsWith('-');
         const isSubBullet = rawLine.startsWith('  -') || rawLine.startsWith('    -');
-        const parts = cleanLine.replace(/^-\s*/, '').split(/(\*\*[^*]+\*\*)/g);
+        const parts = cleanLine.replace(/^-\s*/, '').split(/(\*\*[^*]+\*\*|\*[^*]+\*)/g);
 
         return (
           <div
@@ -231,12 +236,12 @@ export function GateNotesReader({ note, allNotes = [], onClose, onSelectNote }) 
     [allNotes]
   );
 
-  return (
+  const readerTree = (
     <div
       role="dialog"
       aria-modal="true"
       aria-label={`${note.title} Revision Notes`}
-      className="fixed inset-0 z-50 bg-canvas flex flex-col text-surface-100 overflow-hidden animate-fade-in"
+      className="fixed inset-0 z-[70] bg-canvas flex flex-col text-surface-100 overflow-hidden animate-fade-in"
     >
       {/* Top Reader Bar */}
       <header className="px-4 py-3 sm:px-6 border-b border-surface-700 bg-card flex flex-wrap items-center justify-between gap-3 shrink-0 shadow-[var(--shadow-card)]">
@@ -265,6 +270,8 @@ export function GateNotesReader({ note, allNotes = [], onClose, onSelectNote }) 
         <div className="flex items-center gap-2 flex-wrap shrink-0">
           <div className="w-44 sm:w-56">
             <Input
+              id="gate-notes-search"
+              name="notesSearch"
               aria-label="Search topic or formula"
               placeholder="Search topic or formula..."
               value={searchQuery}
@@ -546,6 +553,8 @@ export function GateNotesReader({ note, allNotes = [], onClose, onSelectNote }) 
       </div>
     </div>
   );
+
+  return typeof document !== 'undefined' ? createPortal(readerTree, document.body) : readerTree;
 }
 
 export default GateNotesReader;

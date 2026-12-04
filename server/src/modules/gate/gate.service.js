@@ -2,7 +2,7 @@ import { GateTest } from './gateTest.model.js';
 import { GateAttempt } from './gateAttempt.model.js';
 import { GateScoringService } from './scoring.service.js';
 import { ActivityService } from '../progress/activity.service.js';
-import { NotFoundError } from '../../middleware/error.js';
+import { BadRequestError, NotFoundError } from '../../middleware/error.js';
 
 export class GateService {
   /**

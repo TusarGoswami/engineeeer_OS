@@ -28,6 +28,26 @@ const PROMPT_SUGGESTIONS = [
   { title: 'TCP Congestion Control & Fast Retransmit', tag: 'Networks' },
 ];
 
+function formatCitationTitle(title = '') {
+  return title.replace(/\s*·\s*t_[a-z0-9_]+$/i, '').trim();
+}
+
+function dedupeCitations(citations = []) {
+  const seen = new Set();
+  const out = [];
+  for (const c of citations) {
+    if (!c) continue;
+    const cleanTitle = formatCitationTitle(c.title || '');
+    const cleanTopic =
+      c.topic && !/^t_[a-z0-9_]+$/i.test(String(c.topic).trim()) ? String(c.topic).trim() : '';
+    const key = `${c.type || ''}:${cleanTitle}:${cleanTopic}`;
+    if (!cleanTitle || seen.has(key)) continue;
+    seen.add(key);
+    out.push({ ...c, title: cleanTitle, cleanTopic });
+  }
+  return out;
+}
+
 /**
  * AI Academic Assistant workspace featuring Fetch SSE token streaming, curriculum RAG
  * citations, Markdown + syntax-highlighted code rendering, voice dictation, and thread history.
@@ -72,7 +92,7 @@ export function AiAssistantPage() {
       setConversations(convs || []);
       setSubjects(subsRes?.data || []);
     } catch {
-      // Handled silently on initial background load
+      if (!silent) showToast('Could not load study thread history', 'error');
     } finally {
       setIsSidebarLoading(false);
     }
@@ -220,7 +240,7 @@ export function AiAssistantPage() {
   );
 
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 min-h-[calc(100vh-8.5rem)] lg:h-[calc(100vh-6.25rem)] max-w-7xl mx-auto w-full pb-2">
+    <div className="flex flex-col lg:grid lg:grid-cols-12 gap-4 h-[calc(100dvh-9.5rem)] sm:h-[calc(100dvh-9.25rem)] lg:h-[calc(100dvh-6.25rem)] min-h-[440px] max-w-7xl mx-auto w-full pb-2">
       {/* Desktop Left Sidebar: Thread History & Syllabus Grounding */}
       <aside className="hidden lg:flex lg:col-span-3 flex-col h-full rounded-xl border border-surface-700 bg-card p-4 shadow-[var(--shadow-card)] overflow-hidden">
         <ThreadSidebar
@@ -236,7 +256,7 @@ export function AiAssistantPage() {
       </aside>
 
       {/* Main Conversational Stream */}
-      <section className="lg:col-span-9 flex flex-col h-full min-h-[540px] rounded-xl border border-surface-700 bg-card shadow-[var(--shadow-card)] overflow-hidden">
+      <section className="flex-1 lg:col-span-9 flex flex-col h-full min-h-0 rounded-xl border border-surface-700 bg-card shadow-[var(--shadow-card)] overflow-hidden">
         {/* Workspace Header */}
         <header className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-5 border-b border-surface-700 bg-elevated/55 shrink-0">
           <div className="flex items-center gap-3 min-w-0">
@@ -244,7 +264,7 @@ export function AiAssistantPage() {
               type="button"
               onClick={() => setMobileHistoryOpen(true)}
               aria-label="Open study threads history"
-              className="lg:hidden p-2 rounded-lg border border-surface-700 bg-card text-surface-300 hover:text-surface-100 hover:bg-elevated transition-colors shrink-0"
+              className="lg:hidden min-h-[40px] min-w-[40px] flex items-center justify-center p-2 rounded-lg border border-surface-700 bg-card text-surface-300 hover:text-surface-100 hover:bg-elevated transition-colors shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/40"
             >
               <History className="w-4 h-4" />
             </button>
@@ -292,7 +312,7 @@ export function AiAssistantPage() {
         </header>
 
         {/* Scrollable Message History */}
-        <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-5 bg-canvas/35">
+        <div className="flex-1 overflow-y-auto overflow-x-hidden p-4 sm:p-6 space-y-5 bg-canvas/35 scroll-pt-4">
           {isThreadLoading ? (
             <div className="space-y-4 max-w-2xl mx-auto py-6">
               <Skeleton className="h-14 w-3/4 ml-auto rounded-2xl" />
@@ -350,7 +370,7 @@ export function AiAssistantPage() {
                       }`}
                   >
                     {isUser ? (
-                      <div className="px-4 py-3 rounded-2xl rounded-br-sm bg-brand-500 text-white text-xs sm:text-sm leading-relaxed shadow-[var(--shadow-card)] whitespace-pre-wrap">
+                      <div className="px-4 py-3 rounded-2xl rounded-br-sm bg-brand-cta text-white text-xs sm:text-sm leading-relaxed shadow-[var(--shadow-card)] whitespace-pre-wrap">
                         {m.content}
                       </div>
                     ) : (
@@ -408,30 +428,34 @@ export function AiAssistantPage() {
                     )}
 
                     {/* Grounded Curriculum Citations */}
-                    {m.citations?.length > 0 && (
-                      <div className="flex items-center gap-1.5 flex-wrap pt-0.5">
-                        <span className="text-[10px] text-surface-400 font-mono inline-flex items-center gap-1">
-                          <BookOpen className="w-3 h-3 text-brand-700" />
-                          Grounded Sources:
-                        </span>
-                        {m.citations.map((c, cIdx) => (
-                          <span
-                            key={cIdx}
-                            className="inline-flex items-center gap-1.5 text-[10px] font-mono px-2 py-0.5 rounded-md bg-elevated text-surface-200 border border-surface-700"
-                          >
-                            {c.type && (
-                              <span className="uppercase font-semibold text-brand-700">
-                                {c.type}
-                              </span>
-                            )}
-                            <span>{c.title}</span>
-                            {c.topic && (
-                              <span className="text-surface-400">· {c.topic}</span>
-                            )}
+                    {m.citations?.length > 0 && (() => {
+                      const uniqueCitations = dedupeCitations(m.citations);
+                      if (!uniqueCitations.length) return null;
+                      return (
+                        <div className="flex items-center gap-1.5 flex-wrap pt-0.5">
+                          <span className="text-[10px] text-surface-400 font-mono inline-flex items-center gap-1">
+                            <BookOpen className="w-3 h-3 text-brand-700 shrink-0" />
+                            Grounded Sources:
                           </span>
-                        ))}
-                      </div>
-                    )}
+                          {uniqueCitations.map((c, cIdx) => (
+                            <span
+                              key={cIdx}
+                              className="inline-flex items-center gap-1.5 text-[10px] font-mono px-2 py-0.5 rounded-md bg-elevated text-surface-200 border border-surface-700 max-w-full"
+                            >
+                              {c.type && (
+                                <span className="uppercase font-semibold text-brand-700 dark:text-brand-400 shrink-0">
+                                  {c.type}
+                                </span>
+                              )}
+                              <span className="truncate">{c.title}</span>
+                              {c.cleanTopic && (
+                                <span className="text-surface-400 shrink-0">· {c.cleanTopic}</span>
+                              )}
+                            </span>
+                          ))}
+                        </div>
+                      );
+                    })()}
                   </div>
                 );
               })}
@@ -460,27 +484,31 @@ export function AiAssistantPage() {
                     )}
                   </div>
 
-                  {currentCitations.length > 0 && (
-                    <div className="flex items-center gap-1.5 flex-wrap pt-0.5">
-                      <span className="text-[10px] text-surface-400 font-mono inline-flex items-center gap-1">
-                        <BookOpen className="w-3 h-3 text-brand-700" />
-                        Active Sources:
-                      </span>
-                      {currentCitations.map((c, cIdx) => (
-                        <span
-                          key={cIdx}
-                          className="inline-flex items-center gap-1.5 text-[10px] font-mono px-2 py-0.5 rounded-md bg-elevated text-surface-200 border border-surface-700"
-                        >
-                          {c.type && (
-                            <span className="uppercase font-semibold text-brand-700">
-                              {c.type}
-                            </span>
-                          )}
-                          <span>{c.title}</span>
+                  {currentCitations.length > 0 && (() => {
+                    const uniqueLiveCitations = dedupeCitations(currentCitations);
+                    if (!uniqueLiveCitations.length) return null;
+                    return (
+                      <div className="flex items-center gap-1.5 flex-wrap pt-0.5">
+                        <span className="text-[10px] text-surface-400 font-mono inline-flex items-center gap-1">
+                          <BookOpen className="w-3 h-3 text-brand-700 shrink-0" />
+                          Active Sources:
                         </span>
-                      ))}
-                    </div>
-                  )}
+                        {uniqueLiveCitations.map((c, cIdx) => (
+                          <span
+                            key={cIdx}
+                            className="inline-flex items-center gap-1.5 text-[10px] font-mono px-2 py-0.5 rounded-md bg-elevated text-surface-200 border border-surface-700 max-w-full"
+                          >
+                            {c.type && (
+                              <span className="uppercase font-semibold text-brand-700 dark:text-brand-400 shrink-0">
+                                {c.type}
+                              </span>
+                            )}
+                            <span className="truncate">{c.title}</span>
+                          </span>
+                        ))}
+                      </div>
+                    );
+                  })()}
                 </div>
               )}
 
@@ -513,7 +541,7 @@ export function AiAssistantPage() {
               e.preventDefault();
               handleSendQuery();
             }}
-            className="flex items-end gap-2"
+            className="flex items-center gap-2"
           >
             <button
               type="button"
@@ -521,7 +549,7 @@ export function AiAssistantPage() {
               title="Voice Dictation"
               aria-label="Voice dictation"
               aria-pressed={isListening}
-              className={`p-2.5 rounded-lg border transition-colors shrink-0 ${isListening
+              className={`min-h-[42px] min-w-[42px] flex items-center justify-center p-2.5 rounded-lg border transition-colors shrink-0 ${isListening
                   ? 'bg-rose-500/15 text-rose-700 dark:text-rose-400 border-rose-500/40 animate-pulse'
                   : 'bg-card border-surface-600 text-surface-300 hover:text-surface-100 hover:bg-elevated'
                 }`}
@@ -530,7 +558,10 @@ export function AiAssistantPage() {
             </button>
 
             <textarea
-              rows={2}
+              id="ai-assistant-query"
+              name="query"
+              aria-label="Ask an engineering question or paste code"
+              rows={1}
               placeholder={
                 isListening
                   ? 'Listening to speech...'
@@ -545,7 +576,7 @@ export function AiAssistantPage() {
                 }
               }}
               disabled={isStreaming}
-              className="flex-1 min-h-[44px] max-h-36 px-3.5 py-2.5 rounded-lg bg-auth-input border border-surface-600 text-xs sm:text-sm text-surface-100 placeholder:text-surface-500 focus:outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-500/15 resize-y"
+              className="flex-1 min-h-[42px] max-h-32 px-3.5 py-2.5 rounded-lg bg-auth-input border border-surface-600 text-xs sm:text-sm text-surface-100 placeholder:text-surface-500 focus:outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-500/15 resize-none"
             />
 
             <Button

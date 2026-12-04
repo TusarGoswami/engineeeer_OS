@@ -147,7 +147,13 @@ export function InterviewHubPage() {
         score: s.evaluation.overallScore,
       }));
 
-    return { evaluatedCount, avgScore, bestScore, trend };
+    return {
+      evaluatedCount,
+      scoredCount: scored.length,
+      avgScore,
+      bestScore,
+      trend,
+    };
   }, [sessions]);
 
   const filteredSessions = useMemo(() => {
@@ -184,14 +190,24 @@ export function InterviewHubPage() {
         <MetricItem
           label="Evaluated"
           value={telemetry.evaluatedCount}
-          subvalue="Rubric scorecards completed"
+          subvalue={
+            telemetry.evaluatedCount > 0 && telemetry.avgScore === null
+              ? 'Scorecard pending sync'
+              : 'Rubric scorecards completed'
+          }
           icon={CheckCircle2}
           accent="compiler"
         />
         <MetricItem
           label="Average Readiness"
           value={telemetry.avgScore !== null ? `${telemetry.avgScore}/100` : '—'}
-          subvalue={telemetry.avgScore !== null ? 'Across scored sessions' : 'Complete 1 evaluation'}
+          subvalue={
+            telemetry.avgScore !== null
+              ? 'Across scored sessions'
+              : telemetry.evaluatedCount > 0
+              ? 'Rubric score unavailable'
+              : 'Complete 1 evaluation'
+          }
           icon={TrendingUp}
           accent="brand"
         />
@@ -410,7 +426,7 @@ export function InterviewHubPage() {
                         size="sm"
                         className="uppercase"
                       >
-                        {s.mode}
+                        {MODE_LABELS[s.mode] || s.mode}
                       </Badge>
                       <Badge
                         variant={isEvaluated ? 'compiler' : isCompleted ? 'brand' : 'signal'}
@@ -429,7 +445,7 @@ export function InterviewHubPage() {
                       <span>·</span>
                       <span className="inline-flex items-center gap-1">
                         <MessageSquare className="w-3 h-3" />
-                        {exchangeCount} Exchanges
+                        {exchangeCount} {exchangeCount === 1 ? 'Exchange' : 'Exchanges'}
                       </span>
                     </div>
                   </div>

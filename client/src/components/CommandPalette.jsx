@@ -1,5 +1,7 @@
 import { useState, useEffect, useRef, useMemo } from 'react';
+import { createPortal } from 'react-dom';
 import { useNavigate } from 'react-router-dom';
+import { useFocusTrap } from '../hooks/useFocusTrap';
 import {
   Search,
   Code2,
@@ -26,6 +28,7 @@ export const CommandPalette = ({ isOpen, onClose, userRole }) => {
   const [query, setQuery] = useState('');
   const [selectedIndex, setSelectedIndex] = useState(0);
   const inputRef = useRef(null);
+  const paletteRef = useRef(null);
   const navigate = useNavigate();
 
   const commands = useMemo(() => {
@@ -65,10 +68,10 @@ export const CommandPalette = ({ isOpen, onClose, userRole }) => {
     setSelectedIndex(0);
   }, [query]);
 
+  useFocusTrap({ isOpen, containerRef: paletteRef, onClose, initialFocusRef: inputRef });
+
   useEffect(() => {
-    if (isOpen) {
-      setTimeout(() => inputRef.current?.focus(), 40);
-    } else {
+    if (!isOpen) {
       setQuery('');
       setSelectedIndex(0);
     }
@@ -90,8 +93,6 @@ export const CommandPalette = ({ isOpen, onClose, userRole }) => {
           navigate(filteredCommands[selectedIndex].path);
           onClose();
         }
-      } else if (e.key === 'Escape') {
-        onClose();
       }
     };
 
@@ -101,8 +102,8 @@ export const CommandPalette = ({ isOpen, onClose, userRole }) => {
 
   if (!isOpen) return null;
 
-  return (
-    <div className="fixed inset-0 z-50 flex items-start justify-center pt-16 sm:pt-24 p-4 overflow-y-auto" role="dialog" aria-modal="true" aria-label="Command palette">
+  const paletteTree = (
+    <div className="fixed inset-0 z-[60] flex items-start justify-center pt-16 sm:pt-24 p-4 overflow-y-auto" role="dialog" aria-modal="true" aria-label="Command palette">
       {/* Backdrop */}
       <div
         className="fixed inset-0 bg-slate-950/50 dark:bg-black/65 backdrop-blur-[2px] animate-in fade-in"
@@ -111,7 +112,10 @@ export const CommandPalette = ({ isOpen, onClose, userRole }) => {
       />
 
       {/* Palette Surface */}
-      <div className="relative w-full max-w-xl rounded-xl border border-surface-700 bg-card shadow-[var(--shadow-elevated)] z-10 overflow-hidden animate-in zoom-in-95">
+      <div
+        ref={paletteRef}
+        className="relative w-full max-w-xl rounded-xl border border-surface-700 bg-card shadow-[var(--shadow-elevated)] z-10 overflow-hidden animate-in zoom-in-95"
+      >
         <div className="flex items-center gap-3 px-4 py-3 border-b border-surface-700 bg-elevated/50">
           <Search className="w-4 h-4 text-surface-400 shrink-0" />
           <input
@@ -198,6 +202,8 @@ export const CommandPalette = ({ isOpen, onClose, userRole }) => {
       </div>
     </div>
   );
+
+  return typeof document !== 'undefined' ? createPortal(paletteTree, document.body) : paletteTree;
 };
 
 export default CommandPalette;

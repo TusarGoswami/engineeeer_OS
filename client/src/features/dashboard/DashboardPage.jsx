@@ -25,6 +25,7 @@ import {
   BarChart,
   Bar,
   XAxis,
+  YAxis,
   CartesianGrid,
   Tooltip as RechartsTooltip,
 } from 'recharts';
@@ -48,6 +49,17 @@ import {
 import ProfileCard from '../profile/components/ProfileCard.jsx';
 import CardExportModal from '../profile/components/CardExportModal.jsx';
 import DashboardWelcomeMascot from './components/DashboardWelcomeMascot.jsx';
+
+const HONORIFIC_PREFIXES = new Set(['dr.', 'prof.', 'mr.', 'mrs.', 'ms.', 'mx.']);
+
+function getGreetingName(fullName) {
+  if (!fullName || typeof fullName !== 'string') return 'Engineer';
+  const parts = fullName.trim().split(/\s+/);
+  if (parts.length > 1 && HONORIFIC_PREFIXES.has(parts[0].toLowerCase())) {
+    return `${parts[0]} ${parts[1]}`;
+  }
+  return parts[0] || 'Engineer';
+}
 
 /**
  * Primary Engineering Command Center landing view aggregating progress telemetry,
@@ -248,7 +260,7 @@ export const DashboardPage = () => {
                 <div className="min-w-0 flex-1 space-y-2">
                   <div className="space-y-1.5">
                     <h1 className="font-display text-2xl sm:text-3xl font-bold text-surface-100 tracking-tight leading-tight">
-                      Welcome back, {user?.name?.split(' ')[0] || 'Engineer'}
+                      Welcome back, {getGreetingName(user?.name)}
                     </h1>
                     <p className="text-sm text-surface-400 leading-relaxed">
                       Track coding telemetry, curriculum completion, GATE mocks &amp; interview readiness.
@@ -289,7 +301,7 @@ export const DashboardPage = () => {
                   </Button>
                 </Link>
                 <Link to="/coding">
-                  <Button size="sm" variant="ghost" leftIcon={Terminal}>
+                  <Button size="sm" variant="secondary" leftIcon={Terminal}>
                     Solve DSA
                   </Button>
                 </Link>
@@ -479,16 +491,8 @@ export const DashboardPage = () => {
             </div>
           </div>
 
-          <div className="flex items-center gap-3 text-xs font-mono">
-            <span className="text-surface-400">
-              Active Streak:{' '}
-              <strong className="text-brand-700 font-bold">{activeStreak}d</strong>
-            </span>
-            <span className="text-surface-600">·</span>
-            <span className="text-surface-400">
-              Best:{' '}
-              <strong className="badge-compiler font-bold">{longestStreak}d</strong>
-            </span>
+          <div className="flex items-center gap-2 text-xs font-mono text-surface-400">
+            <span>52-Week Contribution Stream</span>
           </div>
         </div>
 
@@ -518,7 +522,7 @@ export const DashboardPage = () => {
                 </span>
               }
             >
-              <BarChart data={recentActivitySeries} margin={{ top: 6, right: 6, left: -24, bottom: 0 }}>
+              <BarChart data={recentActivitySeries} margin={{ top: 8, right: 10, left: -8, bottom: 0 }}>
                 <CartesianGrid stroke={CHART_PALETTE.grid} strokeDasharray="3 3" vertical={false} />
                 <XAxis
                   dataKey="label"
@@ -526,6 +530,14 @@ export const DashboardPage = () => {
                   axisLine={false}
                   tickLine={false}
                   interval={1}
+                  padding={{ left: 10, right: 6 }}
+                />
+                <YAxis
+                  width={28}
+                  allowDecimals={false}
+                  tick={{ fill: CHART_PALETTE.axis, fontSize: 10, fontFamily: 'JetBrains Mono' }}
+                  axisLine={false}
+                  tickLine={false}
                 />
                 <RechartsTooltip content={<ChartTooltip />} cursor={{ fill: 'rgba(239, 107, 34, 0.08)' }} />
                 <Bar
@@ -559,11 +571,12 @@ export const DashboardPage = () => {
                     <AlertCircle className="w-4 h-4 text-brand-700 shrink-0 mt-0.5" />
                     <div className="text-xs text-surface-200 leading-relaxed min-w-0">
                       <strong className="text-surface-100">Targeted Diagnostic Notice:</strong> Your lowest accuracy topic is{' '}
-                      <span className="font-semibold underline text-brand-700">{weakTopics[0]}</span>. Revising this topic today can boost your mock percentile by up to 12%.
+                      <span className="font-semibold text-brand-700 dark:text-brand-400">{weakTopics[0]}</span>. Revising this topic today can boost your mock percentile by up to 12%.
                     </div>
                   </div>
                   {weakTopics.length > 1 && (
-                    <div className="flex flex-wrap gap-1.5 pl-6">
+                    <div className="flex flex-wrap items-center gap-1.5 pl-6">
+                      <span className="text-[11px] font-mono text-surface-400 mr-0.5">Also review:</span>
                       {weakTopics.slice(1, 3).map((topic) => (
                         <Badge key={topic} variant="outline" size="sm">
                           {topic}
@@ -782,7 +795,10 @@ export const DashboardPage = () => {
                   <span className="text-sm font-normal text-surface-400">/100</span>
                 </div>
                 <p className="text-xs text-surface-400">
-                  {stats?.interviews?.sessionsCompleted || 0} Sessions Evaluated
+                  {stats?.interviews?.sessionsCompleted || 0}{' '}
+                  {(stats?.interviews?.sessionsCompleted || 0) === 1
+                    ? 'Session Evaluated'
+                    : 'Sessions Evaluated'}
                 </p>
               </div>
               <div className="p-2 rounded-lg bg-brand-500/10 text-brand-700 border border-brand-500/20 shrink-0">

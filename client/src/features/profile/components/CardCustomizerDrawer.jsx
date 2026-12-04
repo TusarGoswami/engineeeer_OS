@@ -239,6 +239,9 @@ export const CardCustomizerDrawer = ({
           </div>
           <div className="space-y-3">
             <Input
+              id="customizer-username"
+              name="username"
+              autoComplete="username"
               label="Username / Public Handle"
               value={username}
               onChange={(e) => setUsername(e.target.value)}
@@ -246,12 +249,15 @@ export const CardCustomizerDrawer = ({
               helperText="Must be 3-24 alphanumeric characters or underscores"
             />
             <Textarea
+              id="customizer-headline"
+              name="headline"
               label="Headline / Tech Stack (Max 120 chars)"
               value={headline}
               onChange={(e) => setHeadline(e.target.value)}
               maxLength={120}
               showCount
               rows={2}
+              className="resize-none"
               placeholder="Systems Engineer • Distributed Systems & DSA • Rust/Go"
             />
           </div>
@@ -303,6 +309,8 @@ export const CardCustomizerDrawer = ({
               </div>
               <div className="flex items-center gap-2">
                 <input
+                  id="customizer-share-url"
+                  name="shareUrl"
                   readOnly
                   value={shareUrl}
                   aria-label="Public share link"
@@ -343,6 +351,8 @@ export const CardCustomizerDrawer = ({
               >
                 <span className="text-xs font-medium text-surface-200">{item.label}</span>
                 <input
+                  id={`customizer-section-${item.key}`}
+                  name={`section_${item.key}`}
                   type="checkbox"
                   checked={sections[item.key]}
                   onChange={() => handleToggleSection(item.key)}

@@ -4,11 +4,12 @@
    ═══════════════════════════════════════════════════════════════════════════ */
 
 @keyframes eo-medal-spin {
-  0% {
-    transform: rotateY(0deg);
-  }
+  0%,
   100% {
-    transform: rotateY(360deg);
+    transform: rotateY(-14deg) rotateX(3deg);
+  }
+  50% {
+    transform: rotateY(14deg) rotateX(-2deg);
   }
 }
 
@@ -50,7 +51,7 @@
 
 .eo-medal-rotor {
   transform-style: preserve-3d;
-  animation: eo-medal-spin 10s linear infinite;
+  animation: eo-medal-spin 6.5s ease-in-out infinite;
   will-change: transform;
   transition: scale 0.25s cubic-bezier(0.22, 1, 0.36, 1), filter 0.25s ease;
 }

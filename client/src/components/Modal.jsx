@@ -1,4 +1,5 @@
-import { useEffect, useId } from 'react';
+import { useId, useRef } from 'react';
+import { useFocusTrap } from '../hooks/useFocusTrap';
 import { X } from 'lucide-react';
 import { clsx } from 'clsx';
 import { twMerge } from 'tailwind-merge';
@@ -20,23 +21,14 @@ export const Modal = ({
   const titleId = useId();
   const descId = useId();
 
-  useEffect(() => {
-    const handleKeyDown = (e) => {
-      if (e.key === 'Escape' && isOpen) {
-        onClose();
-      }
-    };
-    if (isOpen) {
-      window.addEventListener('keydown', handleKeyDown);
-    }
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isOpen, onClose]);
+  const containerRef = useRef(null);
+  useFocusTrap({ isOpen, containerRef, onClose });
 
   if (!isOpen) return null;
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6"
+      className="fixed inset-0 z-[60] flex items-center justify-center p-4 sm:p-6"
       role="dialog"
       aria-modal="true"
       aria-labelledby={title ? titleId : undefined}
@@ -51,6 +43,7 @@ export const Modal = ({
 
       {/* Modal Dialog Surface */}
       <div
+        ref={containerRef}
         className={cn(
           'relative w-full max-h-[90vh] flex flex-col rounded-xl border border-surface-700 bg-card shadow-[var(--shadow-elevated)] z-10 animate-in zoom-in-95 overflow-hidden',
           maxWidth

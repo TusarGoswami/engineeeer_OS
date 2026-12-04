@@ -1,4 +1,4 @@
-import { useState, forwardRef, useId } from 'react';
+import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -13,10 +13,10 @@ import {
   Eye,
   EyeOff,
   Loader2,
-  ChevronDown,
 } from 'lucide-react';
 import { useAuth } from './AuthContext.jsx';
 import { OAuthButtons } from './OAuthButtons.jsx';
+import { Input, Select } from '../../components/index.js';
 
 // ─── Validation schema (100% UNTOUCHED) ───────────────────────────────────────
 const registerSchema = z.object({
@@ -32,105 +32,6 @@ const registerSchema = z.object({
   branch: z.string().min(2, 'Branch/Major is required'),
   semester: z.coerce.number().min(1).max(8).default(1),
 });
-
-// ─── Accessible AuthInput ─────────────────────────────────────────────────────
-const AuthInput = forwardRef(
-  ({ label, error, leftIcon: LeftIcon, rightIcon: RightIcon, id, className = '', ...props }, ref) => {
-    const generatedId = useId();
-    const inputId = id || props.name || generatedId;
-
-    return (
-      <div className="flex flex-col gap-1.5">
-        {label && (
-          <label htmlFor={inputId} className="text-[13px] font-medium text-surface-100">
-            {label}
-          </label>
-        )}
-        <div className="relative flex items-center">
-          {LeftIcon && (
-            <div className="pointer-events-none absolute left-3.5 text-surface-400">
-              <LeftIcon className="h-4 w-4" />
-            </div>
-          )}
-          <input
-            id={inputId}
-            ref={ref}
-            aria-invalid={error ? 'true' : undefined}
-            className={[
-              'w-full rounded-lg border bg-auth-input px-3.5 py-2.5 text-sm text-surface-100',
-              'placeholder-surface-500 transition-colors duration-150 outline-none',
-              'focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20',
-              'disabled:opacity-55 disabled:cursor-not-allowed',
-              LeftIcon ? 'pl-10' : '',
-              RightIcon ? 'pr-10' : '',
-              error
-                ? 'border-rose-500 focus:border-rose-500 focus:ring-rose-500/30'
-                : 'border-surface-600 dark:border-surface-700',
-              className,
-            ]
-              .filter(Boolean)
-              .join(' ')}
-            {...props}
-          />
-          {RightIcon && (
-            <div className="absolute right-3.5 flex items-center">{RightIcon}</div>
-          )}
-        </div>
-        {error && (
-          <p className="text-[12px] font-medium text-rose-600 dark:text-rose-400">{error}</p>
-        )}
-      </div>
-    );
-  }
-);
-AuthInput.displayName = 'AuthInput';
-
-// ─── Accessible AuthSelect ───────────────────────────────────────────────────
-const AuthSelect = forwardRef(
-  ({ label, error, children, id, className = '', ...props }, ref) => {
-    const generatedId = useId();
-    const selectId = id || props.name || generatedId;
-
-    return (
-      <div className="flex flex-col gap-1.5">
-        {label && (
-          <label htmlFor={selectId} className="text-[13px] font-medium text-surface-100">
-            {label}
-          </label>
-        )}
-        <div className="relative flex items-center">
-          <select
-            id={selectId}
-            ref={ref}
-            aria-invalid={error ? 'true' : undefined}
-            className={[
-              'w-full appearance-none rounded-lg border bg-auth-input px-3.5 py-2.5 pr-9 text-sm text-surface-100',
-              'transition-colors duration-150 outline-none cursor-pointer',
-              'focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20',
-              'disabled:opacity-55 disabled:cursor-not-allowed',
-              error
-                ? 'border-rose-500 focus:border-rose-500 focus:ring-rose-500/30'
-                : 'border-surface-600 dark:border-surface-700',
-              className,
-            ]
-              .filter(Boolean)
-              .join(' ')}
-            {...props}
-          >
-            {children}
-          </select>
-          <div className="pointer-events-none absolute right-3 text-surface-400">
-            <ChevronDown className="h-4 w-4" />
-          </div>
-        </div>
-        {error && (
-          <p className="text-[12px] font-medium text-rose-600 dark:text-rose-400">{error}</p>
-        )}
-      </div>
-    );
-  }
-);
-AuthSelect.displayName = 'AuthSelect';
 
 // ─── Register Page Component ──────────────────────────────────────────────────
 export const RegisterPage = () => {
@@ -170,9 +71,6 @@ export const RegisterPage = () => {
     }
   };
 
-  // ── Password register binding ──────────────────────────────────────────────
-  const { ref: passwordRef, ...passwordRest } = register('password');
-
   return (
     <div className="relative w-full max-w-[480px]">
       {/* Subtle ambient accent illumination behind signup card */}
@@ -198,8 +96,11 @@ export const RegisterPage = () => {
 
         {/* Server error banner — original error state logic preserved */}
         {serverError && (
-          <div className="mb-4 flex items-start gap-2.5 rounded-xl border border-rose-500/25 bg-rose-500/10 p-3.5 text-sm text-rose-700 dark:text-rose-400">
-            <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+          <div
+            role="alert"
+            className="mb-4 flex items-start gap-2.5 rounded-xl border border-rose-500/25 bg-rose-500/10 p-3.5 text-sm text-rose-700 dark:text-rose-400"
+          >
+            <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
             <span className="leading-snug">{serverError}</span>
           </div>
         )}
@@ -219,97 +120,78 @@ export const RegisterPage = () => {
         {/* ── Form — original onSubmit handler preserved ───────────────── */}
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-3.5" noValidate>
           {/* Full Name */}
-          <AuthInput
+          <Input
             id="name"
             label="Full Name"
+            autoComplete="name"
             placeholder="Alex Smith"
             leftIcon={User}
+            className="py-2.5 pl-10"
             error={errors.name?.message}
             {...register('name')}
           />
 
           {/* Email Address */}
-          <AuthInput
+          <Input
             id="email"
             label="Email Address"
             type="email"
+            autoComplete="email"
             placeholder="alex@stanford.edu"
             leftIcon={Mail}
+            className="py-2.5 pl-10"
             error={errors.email?.message}
             {...register('email')}
           />
 
           {/* Password with requirement hint and visibility toggle */}
-          <div className="flex flex-col gap-1.5">
-            <div className="flex items-center justify-between">
-              <label htmlFor="password" className="text-[13px] font-medium text-surface-100">
-                Password
-              </label>
-              <span className="font-mono text-[10px] text-surface-400">
-                min 8 chars · 1 uppercase · 1 digit
-              </span>
-            </div>
-            <div className="relative flex items-center">
-              <div className="pointer-events-none absolute left-3.5 text-surface-400">
-                <Lock className="h-4 w-4" />
-              </div>
-              <input
-                id="password"
-                type={showPassword ? 'text' : 'password'}
-                placeholder="••••••••"
-                aria-invalid={errors.password ? 'true' : undefined}
-                className={[
-                  'w-full rounded-lg border bg-auth-input px-3.5 py-2.5 pl-10 pr-10 text-sm text-surface-100',
-                  'placeholder-surface-500 transition-colors duration-150 outline-none',
-                  'focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20',
-                  'disabled:opacity-55 disabled:cursor-not-allowed',
-                  errors.password
-                    ? 'border-rose-500 focus:border-rose-500 focus:ring-rose-500/30'
-                    : 'border-surface-600 dark:border-surface-700',
-                ]
-                  .filter(Boolean)
-                  .join(' ')}
-                ref={passwordRef}
-                {...passwordRest}
-              />
-              {/* Password visibility toggle */}
+          <Input
+            id="password"
+            label="Password"
+            type={showPassword ? 'text' : 'password'}
+            autoComplete="new-password"
+            placeholder="••••••••"
+            leftIcon={Lock}
+            className="py-2.5 pl-10 pr-10"
+            helperText="Min 8 chars · 1 uppercase letter · 1 digit"
+            error={errors.password?.message}
+            rightIcon={
               <button
                 type="button"
                 onClick={() => setShowPassword((v) => !v)}
-                className="absolute right-3.5 text-surface-400 transition-colors duration-150 hover:text-surface-100 rounded p-0.5"
-                aria-label={showPassword ? 'Hide text' : 'Show text'}
-                tabIndex={0}
+                className="min-w-[28px] min-h-[28px] inline-flex items-center justify-center text-surface-400 transition-colors duration-150 hover:text-surface-100 rounded-md focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/40"
+                aria-label={showPassword ? 'Hide characters' : 'Show characters'}
+                aria-pressed={showPassword}
               >
                 {showPassword ? (
-                  <EyeOff className="h-4 w-4" />
+                  <EyeOff className="h-4 w-4" aria-hidden="true" />
                 ) : (
-                  <Eye className="h-4 w-4" />
+                  <Eye className="h-4 w-4" aria-hidden="true" />
                 )}
               </button>
-            </div>
-            {errors.password && (
-              <p className="text-[12px] font-medium text-rose-600 dark:text-rose-400">
-                {errors.password.message}
-              </p>
-            )}
-          </div>
+            }
+            {...register('password')}
+          />
 
           {/* Two-column sub-fields: University & Branch */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <AuthInput
+            <Input
               id="university"
               label="University / College"
+              autoComplete="organization"
               placeholder="MIT / Stanford / IIT"
               leftIcon={GraduationCap}
+              className="py-2.5 pl-10"
               error={errors.university?.message}
               {...register('university')}
             />
 
-            <AuthInput
+            <Input
               id="branch"
               label="Branch / Major"
               placeholder="Computer Science"
               leftIcon={BookOpen}
+              className="py-2.5 pl-10"
               error={errors.branch?.message}
               {...register('branch')}
             />
@@ -317,9 +199,10 @@ export const RegisterPage = () => {
 
           {/* Two-column sub-fields: Semester & Account Role */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <AuthSelect
+            <Select
               id="semester"
               label="Semester"
+              className="py-2.5"
               error={errors.semester?.message}
               {...register('semester')}
             >
@@ -328,11 +211,12 @@ export const RegisterPage = () => {
                   Semester {s}
                 </option>
               ))}
-            </AuthSelect>
+            </Select>
 
-            <AuthSelect
+            <Select
               id="role"
               label="Account Role"
+              className="py-2.5"
               error={errors.role?.message}
               {...register('role')}
             >
@@ -342,14 +226,14 @@ export const RegisterPage = () => {
               <option value="senior" className="bg-card text-surface-100">
                 Senior / Peer Mentor
               </option>
-            </AuthSelect>
+            </Select>
           </div>
 
           {/* Submit button */}
           <button
             type="submit"
             disabled={isSubmitting}
-            className="mt-3 flex w-full items-center justify-center gap-2 rounded-lg bg-brand-500 py-2.5 text-sm font-semibold text-white shadow-xs transition-colors duration-150 hover:bg-brand-600 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60"
+            className="mt-3 flex w-full items-center justify-center gap-2 rounded-lg bg-brand-cta py-2.5 text-sm font-semibold text-white shadow-xs transition-colors duration-150 hover:bg-brand-800 active:scale-[0.99] focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/50 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
           >
             {isSubmitting ? (
               <>
@@ -367,7 +251,7 @@ export const RegisterPage = () => {
           Already have an account?{' '}
           <Link
             to="/login"
-            className="font-semibold text-brand-700 transition-colors duration-150 hover:underline"
+            className="font-semibold text-brand-700 dark:text-brand-400 transition-colors duration-150 hover:underline rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/40"
           >
             Sign In
           </Link>

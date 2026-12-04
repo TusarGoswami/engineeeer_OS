@@ -1,0 +1,418 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   ENGINEEROS LANDING PAGE — CINEMATIC EDITORIAL TYPOGRAPHY, BLUEPRINT DEPTH & MOTION
+   Scoped exclusively to `/` without altering dashboard, exam, or auth styling.
+   Dark theme values preserve the approved atmospheric blueprint look untouched;
+   Light theme renders as an illuminated warm-graphite + orange architectural blueprint.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* ── Full-Viewport Editorial Scroll Snapping (Proximity, Non-Trapping) ─────── */
+@media (min-width: 768px) {
+  html.eos-snap-root {
+    scroll-snap-type: y proximity;
+    scroll-padding-top: 4rem;
+  }
+}
+
+.eos-screen-band {
+  scroll-snap-align: start;
+  scroll-margin-top: 4rem;
+  min-height: calc(100vh - 4rem);
+  min-height: calc(100dvh - 4rem);
+  min-height: calc(100svh - 4rem);
+}
+
+.eos-screen-band-closing {
+  scroll-snap-align: start;
+  scroll-margin-top: 4rem;
+  min-height: calc(100vh - 9.25rem);
+  min-height: calc(100dvh - 9.25rem);
+  min-height: calc(100svh - 9.25rem);
+}
+
+.eos-landing-root {
+  --font-editorial: 'Instrument Serif', Georgia, 'Times New Roman', serif;
+  --eos-ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --eos-ease-gentle: cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* Light-theme illuminated blueprint palette */
+  --eos-rail-stroke: rgba(71, 85, 105, 0.24);
+  --eos-rail-dash: rgba(100, 116, 139, 0.22);
+  --eos-signal-stroke: rgba(217, 88, 20, 0.78);
+  --eos-signal-stroke-alt: rgba(239, 107, 34, 0.62);
+  --eos-node-fill: rgba(217, 88, 20, 0.85);
+  --eos-node-halo: rgba(239, 107, 34, 0.22);
+  --eos-crosshair-stroke: rgba(100, 116, 139, 0.34);
+  --eos-particle-fill: rgba(194, 65, 12, 0.42);
+  --eos-particle-soft: rgba(100, 116, 139, 0.32);
+
+  overflow-x: clip;
+}
+
+.dark .eos-landing-root {
+  /* Dark-theme tokens preserved cleanly as approved */
+  --eos-rail-stroke: rgb(var(--surface-600-rgb) / 0.25);
+  --eos-rail-dash: rgb(var(--surface-600-rgb) / 0.20);
+  --eos-signal-stroke: rgb(245 131 66 / 0.55);
+  --eos-signal-stroke-alt: rgb(245 131 66 / 0.45);
+  --eos-node-fill: rgb(var(--color-brand-rgb) / 0.65);
+  --eos-node-halo: transparent;
+  --eos-crosshair-stroke: transparent;
+  --eos-particle-fill: transparent;
+  --eos-particle-soft: transparent;
+}
+
+.eos-serif {
+  font-family: var(--font-editorial);
+  font-weight: 400;
+}
+
+/* ── Technical Blueprint Grids & Atmospheric Lighting ─────────────────────── */
+.eos-blueprint-grid {
+  background-image:
+    linear-gradient(to right, rgba(100, 116, 139, 0.145) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(100, 116, 139, 0.145) 1px, transparent 1px),
+    linear-gradient(to right, rgba(148, 163, 184, 0.08) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(148, 163, 184, 0.08) 1px, transparent 1px);
+  background-size:
+    56px 56px,
+    56px 56px,
+    14px 14px,
+    14px 14px;
+  mask-image: radial-gradient(ellipse 90% 82% at 50% 44%, #000 50%, transparent 100%);
+}
+
+.dark .eos-blueprint-grid {
+  background-image:
+    linear-gradient(to right, rgb(var(--border-subtle-rgb) / 0.22) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(var(--border-subtle-rgb) / 0.22) 1px, transparent 1px);
+  background-size: 56px 56px;
+  mask-image: radial-gradient(ellipse 85% 78% at 50% 42%, #000 45%, transparent 100%);
+}
+
+.eos-ambient-glow-top {
+  background:
+    radial-gradient(64% 52% at 78% 12%, rgba(251, 146, 60, 0.14), transparent 72%),
+    radial-gradient(48% 42% at 12% 68%, rgba(254, 215, 170, 0.20), transparent 74%),
+    radial-gradient(42% 36% at 50% 4%, rgba(203, 213, 225, 0.16), transparent 70%);
+}
+
+.dark .eos-ambient-glow-top {
+  background:
+    radial-gradient(60% 48% at 76% 12%, rgb(var(--color-brand-rgb) / 0.14), transparent 70%),
+    radial-gradient(45% 45% at 12% 68%, rgba(56, 189, 248, 0.05), transparent 72%);
+}
+
+.eos-ambient-glow-shift {
+  background:
+    radial-gradient(54% 52% at 22% 52%, rgba(254, 215, 170, 0.18), transparent 70%),
+    radial-gradient(52% 48% at 84% 38%, rgba(251, 146, 60, 0.11), transparent 72%);
+}
+
+.dark .eos-ambient-glow-shift {
+  background:
+    radial-gradient(56% 50% at 82% 46%, rgb(var(--color-brand-rgb) / 0.1), transparent 72%),
+    radial-gradient(44% 44% at 16% 62%, rgba(56, 189, 248, 0.04), transparent 74%);
+}
+
+.eos-ambient-glow-center {
+  background:
+    radial-gradient(58% 58% at 50% 44%, rgba(251, 146, 60, 0.13), transparent 70%),
+    radial-gradient(44% 44% at 24% 70%, rgba(254, 215, 170, 0.16), transparent 74%);
+}
+
+.dark .eos-ambient-glow-center {
+  background:
+    radial-gradient(58% 58% at 50% 42%, rgb(var(--color-brand-rgb) / 0.13), transparent 70%);
+}
+
+/* Traveling fine orange light trails along SVG axes */
+@keyframes eos-trace-flow {
+  0% {
+    stroke-dashoffset: 420;
+    opacity: 0;
+  }
+  12% {
+    opacity: 1;
+  }
+  85% {
+    opacity: 0.9;
+  }
+  100% {
+    stroke-dashoffset: -1620;
+    opacity: 0;
+  }
+}
+
+@keyframes eos-particle-drift {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+    opacity: 0.45;
+  }
+  50% {
+    transform: translate3d(4px, -6px, 0);
+    opacity: 0.95;
+  }
+}
+
+.eos-signal-path {
+  stroke-dasharray: 140 1840;
+  animation: eos-trace-flow 11s linear infinite;
+}
+
+.eos-signal-path-alt {
+  stroke-dasharray: 110 1840;
+  animation: eos-trace-flow 14s linear -5.5s infinite;
+}
+
+.eos-particle-node {
+  animation: eos-particle-drift 8s ease-in-out infinite;
+}
+
+.eos-particle-node-delayed {
+  animation: eos-particle-drift 10s ease-in-out -4s infinite;
+}
+
+/* Subtle architectural stage depth boost in light mode */
+.eos-landing-root [data-preview-slot] {
+  box-shadow:
+    0 12px 34px -14px rgba(15, 23, 42, 0.14),
+    0 2px 8px -2px rgba(15, 23, 42, 0.06);
+}
+
+.dark .eos-landing-root [data-preview-slot] {
+  box-shadow: var(--shadow-elevated);
+}
+
+/* ── Masked Editorial Reveals ─────────────────────────────────────────────── */
+@keyframes eos-hero-fade-up {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes eos-hero-line-unmask {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 102%, 0);
+    clip-path: inset(0 0 100% 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+@keyframes eos-hero-stage-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 18px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes eos-panel-swap {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 8px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.eos-hero-line {
+  display: block;
+  animation: eos-hero-line-unmask 640ms var(--eos-ease-out-expo) both;
+}
+
+.eos-hero-line-delay-1 {
+  animation-delay: 50ms;
+}
+
+.eos-hero-line-delay-2 {
+  animation-delay: 140ms;
+}
+
+.eos-hero-copy {
+  animation: eos-hero-fade-up 500ms var(--eos-ease-out-expo) 200ms both;
+}
+
+.eos-hero-actions {
+  animation: eos-hero-fade-up 500ms var(--eos-ease-out-expo) 260ms both;
+}
+
+.eos-hero-stage {
+  animation: eos-hero-stage-in 660ms var(--eos-ease-out-expo) 280ms both;
+}
+
+.eos-panel-enter {
+  animation: eos-panel-swap 280ms var(--eos-ease-out-expo) both;
+}
+
+.eos-stage-stagger-1 {
+  animation: eos-hero-fade-up 340ms var(--eos-ease-out-expo) 40ms both;
+}
+
+.eos-stage-stagger-2 {
+  animation: eos-hero-fade-up 380ms var(--eos-ease-out-expo) 110ms both;
+}
+
+.eos-stage-stagger-3 {
+  animation: eos-hero-fade-up 420ms var(--eos-ease-out-expo) 180ms both;
+}
+
+.eos-reveal-item {
+  opacity: 0;
+  transform: translate3d(0, 14px, 0);
+  transition:
+    opacity 540ms var(--eos-ease-out-expo),
+    transform 540ms var(--eos-ease-out-expo);
+  transition-delay: var(--eos-delay, 0ms);
+}
+
+.eos-reveal-item[data-visible='true'] {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+.eos-convergence-rule {
+  transform-origin: left center;
+  transform: scaleX(0);
+  transition: transform 760ms var(--eos-ease-out-expo) 120ms;
+}
+
+.eos-convergence-rule[data-visible='true'] {
+  transform: scaleX(1);
+}
+
+.eos-parallax-layer {
+  transform: translate3d(0, calc((var(--p, 0.5) - 0.5) * -16px), 0);
+  transition: transform 60ms linear;
+}
+
+.eos-parallax-counter {
+  transform: translate3d(0, calc((var(--p, 0.5) - 0.5) * 14px), 0);
+  transition: transform 60ms linear;
+}
+
+/* ── Continuous Horizontal Product Showcase Marquee ────────────────────────── */
+@keyframes eos-marquee-scroll {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.eos-marquee-viewport {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  -webkit-overflow-scrolling: touch;
+}
+
+.eos-marquee-viewport::-webkit-scrollbar {
+  display: none;
+}
+
+@media (min-width: 768px) {
+  .eos-marquee-viewport {
+    mask-image: linear-gradient(to right, transparent 0%, #000 5%, #000 95%, transparent 100%);
+  }
+}
+
+.eos-marquee-track {
+  display: flex;
+  width: max-content;
+  will-change: transform;
+  backface-visibility: hidden;
+  animation: eos-marquee-scroll 40s linear infinite;
+}
+
+.eos-marquee-viewport:hover .eos-marquee-track,
+.eos-marquee-viewport:focus-within .eos-marquee-track,
+.eos-marquee-viewport[data-paused='true'] .eos-marquee-track {
+  animation-play-state: paused;
+}
+
+@media (max-width: 767px) {
+  .eos-marquee-track {
+    animation-duration: 28s;
+  }
+}
+
+@media (max-width: 767px) {
+  .eos-signal-path,
+  .eos-signal-path-alt,
+  .eos-particle-node,
+  .eos-particle-node-delayed {
+    animation: none;
+    opacity: 0.45;
+  }
+
+  .eos-reveal-item {
+    transform: translate3d(0, 10px, 0);
+    transition-duration: 360ms;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html.eos-snap-root {
+    scroll-snap-type: none !important;
+    scroll-behavior: auto !important;
+  }
+
+  .eos-hero-line,
+  .eos-hero-copy,
+  .eos-hero-actions,
+  .eos-hero-stage,
+  .eos-panel-enter,
+  .eos-stage-stagger-1,
+  .eos-stage-stagger-2,
+  .eos-stage-stagger-3,
+  .eos-signal-path,
+  .eos-signal-path-alt,
+  .eos-particle-node,
+  .eos-particle-node-delayed {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+    clip-path: none !important;
+  }
+
+  .eos-reveal-item,
+  .eos-convergence-rule,
+  .eos-parallax-layer,
+  .eos-parallax-counter {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+
+  .eos-marquee-track {
+    animation: none !important;
+    transform: none !important;
+    will-change: auto !important;
+  }
+
+  .eos-marquee-clone {
+    display: none !important;
+  }
+
+  .eos-marquee-viewport {
+    overflow-x: auto !important;
+    mask-image: none !important;
+    padding-left: 1rem;
+  }
+}

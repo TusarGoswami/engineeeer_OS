@@ -1,7 +1,9 @@
+import { Suspense } from 'react';
 import { Outlet, Link, useLocation } from 'react-router-dom';
 import { BongoCatCoder } from '../components/BongoCatCoder.jsx';
 import { ThemeToggle } from '../components/ThemeToggle.jsx';
 import { BrandLogo } from '../components/BrandLogo.jsx';
+import { RouteFallback } from '../components/RouteFallback.jsx';
 
 /**
  * Shared brand wordmark linking to application root.
@@ -18,9 +20,9 @@ const AuthLayout = ({ children }) => {
   const isLoginPage = location.pathname === '/login';
 
   return (
-    <div className="flex min-h-screen w-full overflow-x-hidden bg-canvas text-surface-100 selection:bg-brand-500 selection:text-white">
+    <div className="flex min-h-dvh w-full overflow-x-hidden bg-canvas text-surface-100 selection:bg-brand-500 selection:text-white">
       {/* Left Hero Panel */}
-      <div className="relative hidden w-[45%] flex-col justify-between border-r border-surface-700 bg-sidebar md:flex lg:w-[48%] xl:w-[50%] min-h-screen">
+      <div className="relative hidden w-[45%] flex-col justify-between border-r border-surface-700 bg-sidebar lg:flex lg:w-[48%] xl:w-[50%] min-h-dvh">
         {/* Subtle technical dot grid */}
         <div
           className="absolute inset-0 pointer-events-none opacity-[0.035]"
@@ -94,10 +96,10 @@ const AuthLayout = ({ children }) => {
       {/* Right Authentication Form Area */}
       <div className="flex flex-1 flex-col bg-canvas min-w-0 overflow-y-auto">
         <header className="flex items-center justify-between px-5 py-3.5 sm:px-8 border-b border-surface-700 bg-navbar/95 backdrop-blur-sm">
-          <div className="md:hidden">
+          <div className="lg:hidden">
             <EngineerOSLogo size="sm" />
           </div>
-          <div className="hidden md:block" />
+          <div className="hidden lg:block" />
 
           <nav className="flex items-center gap-2 sm:gap-3">
             <ThemeToggle size="sm" />
@@ -113,7 +115,7 @@ const AuthLayout = ({ children }) => {
             </Link>
             <Link
               to="/register"
-              className="px-3.5 py-1.5 sm:px-4 sm:py-2 text-xs sm:text-sm font-semibold rounded-lg transition-colors duration-150 bg-brand-500 text-white hover:bg-brand-600 shadow-xs"
+              className="px-3.5 py-1.5 sm:px-4 sm:py-2 text-xs sm:text-sm font-semibold rounded-lg transition-colors duration-150 bg-brand-cta text-white hover:bg-brand-800 shadow-xs"
             >
               Create Account
             </Link>
@@ -122,7 +124,7 @@ const AuthLayout = ({ children }) => {
 
         <main className="flex flex-1 items-center justify-center px-4 py-8 sm:px-8 sm:py-10">
           <div className="w-full flex flex-col items-center">
-            <div className="md:hidden mb-5 text-center px-4">
+            <div className="lg:hidden mb-5 text-center px-4">
               <h1 className="font-display text-xl font-bold tracking-tight text-surface-100">
                 Learn, Build, and <span className="text-brand-500">Grow</span>
               </h1>
@@ -142,7 +144,7 @@ const AuthLayout = ({ children }) => {
  * Minimal layout wrapper for non-auth public routes such as /auth/callback.
  */
 const StandardLayout = () => (
-  <div className="min-h-screen bg-canvas text-surface-100 flex flex-col justify-between selection:bg-brand-500 selection:text-white">
+  <div className="min-h-dvh bg-canvas text-surface-100 flex flex-col justify-between selection:bg-brand-500 selection:text-white">
     <header className="px-6 py-3.5 flex items-center justify-between border-b border-surface-700 bg-navbar/95 backdrop-blur-sm">
       <EngineerOSLogo size="md" />
       <div className="flex items-center gap-3 text-xs font-medium text-surface-300">
@@ -152,14 +154,16 @@ const StandardLayout = () => (
         </Link>
         <Link
           to="/register"
-          className="px-3.5 py-1.5 rounded-lg bg-brand-500 hover:bg-brand-600 text-white font-semibold transition-colors shadow-xs"
+          className="px-3.5 py-1.5 rounded-lg bg-brand-cta hover:bg-brand-800 text-white font-semibold transition-colors shadow-xs"
         >
           Create Account
         </Link>
       </div>
     </header>
     <main className="flex-1 flex items-center justify-center p-6">
-      <Outlet />
+      <Suspense fallback={<RouteFallback />}>
+        <Outlet />
+      </Suspense>
     </main>
     <footer className="py-4 text-center font-mono text-xs text-surface-400 border-t border-surface-700">
       EngineerOS — The Complete Operating System for an Engineering Student
@@ -169,12 +173,17 @@ const StandardLayout = () => (
 
 export const PublicLayout = () => {
   const location = useLocation();
-  const isAuthPage = location.pathname === '/login' || location.pathname === '/register';
+  const isAuthPage =
+    location.pathname === '/login' ||
+    location.pathname === '/register' ||
+    location.pathname === '/signup';
 
   if (isAuthPage) {
     return (
       <AuthLayout>
-        <Outlet />
+        <Suspense fallback={<RouteFallback />}>
+          <Outlet />
+        </Suspense>
       </AuthLayout>
     );
   }

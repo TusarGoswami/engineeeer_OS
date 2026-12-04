@@ -101,7 +101,11 @@ export const AdminStudioPage = () => {
   } = useQuery({
     queryKey: ['admin-problems', problemSearch, problemDifficulty],
     queryFn: () =>
-      adminService.getProblems({ search: problemSearch, difficulty: problemDifficulty }),
+      adminService.getProblems({
+        search: problemSearch,
+        difficulty: problemDifficulty,
+        limit: 100,
+      }),
     enabled: activeTab === 'problems' || activeTab === 'overview',
   });
 
@@ -134,7 +138,7 @@ export const AdminStudioPage = () => {
     refetch: refetchUsers,
   } = useQuery({
     queryKey: ['admin-users', userSearch, userRoleFilter],
-    queryFn: () => adminService.getUsers({ search: userSearch, role: userRoleFilter }),
+    queryFn: () => adminService.getUsers({ search: userSearch, role: userRoleFilter, limit: 100 }),
     enabled: activeTab === 'users',
   });
 
@@ -332,7 +336,7 @@ export const AdminStudioPage = () => {
 
       {/* Tabs Navigation */}
       <Tabs value={activeTab} onValueChange={setActiveTab}>
-        <TabsList>
+        <TabsList wrap>
           <TabsTrigger value="overview">
             <LayoutGrid className="w-3.5 h-3.5 mr-1.5" />
             Overview
@@ -372,7 +376,7 @@ export const AdminStudioPage = () => {
               <MetricItem
                 label="Total Platform Users"
                 value={stats?.users?.total || 0}
-                subvalue={`${stats?.users?.students || 0} Students · ${stats?.users?.seniors || 0} Seniors`}
+                subvalue={`${stats?.users?.students || 0} ${(stats?.users?.students || 0) === 1 ? 'Student' : 'Students'} · ${stats?.users?.seniors || 0} ${(stats?.users?.seniors || 0) === 1 ? 'Senior' : 'Seniors'}`}
                 icon={Users}
               />
               <MetricItem
@@ -622,6 +626,7 @@ export const AdminStudioPage = () => {
                             : 'danger'
                         }
                         size="sm"
+                        className="capitalize"
                       >
                         {p.difficulty}
                       </Badge>
@@ -644,7 +649,7 @@ export const AdminStudioPage = () => {
                     <TableCell className="font-mono text-xs text-surface-400">
                       {p.constraints?.timeLimitMs || 2000} ms
                     </TableCell>
-                    <TableCell className="text-right">
+                    <TableCell className="text-right whitespace-nowrap">
                       <div className="flex items-center justify-end gap-1.5">
                         <button
                           type="button"
@@ -757,7 +762,10 @@ export const AdminStudioPage = () => {
                     <TableCell>
                       <div className="font-semibold text-surface-100">{a.title}</div>
                       <span className="text-[11px] font-mono text-surface-400">
-                        {a.questionsCount || a.questions?.length || 0} Questions
+                        {a.questionsCount || a.questions?.length || 0}{' '}
+                        {(a.questionsCount || a.questions?.length || 0) === 1
+                          ? 'Question'
+                          : 'Questions'}
                       </span>
                     </TableCell>
                     <TableCell className="text-xs text-surface-300">
@@ -793,7 +801,7 @@ export const AdminStudioPage = () => {
                         )}
                       </div>
                     </TableCell>
-                    <TableCell className="text-right">
+                    <TableCell className="text-right whitespace-nowrap">
                       <div className="flex items-center justify-end gap-1.5">
                         <button
                           type="button"
@@ -960,10 +968,10 @@ export const AdminStudioPage = () => {
               <TableHeader>
                 <TableRow hover={false}>
                   <TableHead>User</TableHead>
-                  <TableHead>Role Assignment</TableHead>
+                  <TableHead>Role</TableHead>
                   <TableHead>University / Branch</TableHead>
                   <TableHead>Alumni Status</TableHead>
-                  <TableHead className="text-right">Governance Actions</TableHead>
+                  <TableHead className="text-right whitespace-nowrap">Actions</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -971,44 +979,53 @@ export const AdminStudioPage = () => {
                   <TableRow key={u._id}>
                     <TableCell>
                       <div className="font-semibold text-surface-100">{u.name}</div>
-                      <div className="text-[11px] font-mono text-surface-400">
-                        {u.email} · @{u.username || 'user'}
+                      <div className="text-[11px] font-mono text-surface-400 max-w-[230px] truncate" title={u.email}>
+                        {u.email}{u.username ? ` · @${u.username}` : ''}
                       </div>
                     </TableCell>
                     <TableCell>
                       <select
+                        id={`admin-user-role-${u._id}`}
+                        name={`role_${u._id}`}
                         aria-label={`Role for ${u.name}`}
                         value={u.role}
                         onChange={(e) =>
                           updateUserRoleMutation.mutate({ userId: u._id, role: e.target.value })
                         }
-                        className="h-8 text-xs rounded-lg bg-auth-input border border-surface-600 text-surface-100 px-2.5 focus:outline-none focus:border-brand-500 cursor-pointer"
+                        className="h-8 text-xs rounded-lg bg-auth-input border border-surface-600 text-surface-100 px-2.5 focus:outline-none focus:border-brand-500 focus-visible:ring-2 focus-visible:ring-brand-500/40 cursor-pointer"
                       >
-                        <option value="student">student</option>
-                        <option value="senior">senior</option>
-                        <option value="contentAdmin">contentAdmin</option>
-                        <option value="platformAdmin">platformAdmin</option>
+                        <option value="student">Student</option>
+                        <option value="senior">Senior Mentor</option>
+                        <option value="contentAdmin">Content Admin</option>
+                        <option value="platformAdmin">Platform Admin</option>
                       </select>
                     </TableCell>
-                    <TableCell className="text-xs text-surface-300">
+                    <TableCell className="text-xs text-surface-300 max-w-[180px]">
                       {u.university || 'MIT'} · {u.branch || 'CSE'}
                     </TableCell>
-                    <TableCell>
+                    <TableCell className="whitespace-nowrap">
                       {u.isAlumni ? (
                         <Badge variant="gold" size="sm">
-                          <Award className="w-3 h-3" />
-                          Verified Alumni ({u.profile?.currentCompany || 'Alumni'})
+                          <Award className="w-3 h-3 shrink-0" />
+                          Verified Alumni{u.profile?.currentCompany ? ` · ${u.profile.currentCompany}` : ''}
                         </Badge>
                       ) : (
-                        <span className="text-surface-400 text-xs">Undergraduate</span>
+                        <span className="text-surface-400 text-xs">
+                          {u.role === 'platformAdmin' || u.role === 'contentAdmin'
+                            ? 'Faculty / Staff'
+                            : u.role === 'senior'
+                            ? 'Senior Undergrad'
+                            : 'Undergraduate'}
+                        </span>
                       )}
                     </TableCell>
-                    <TableCell className="text-right">
+                    <TableCell className="text-right whitespace-nowrap">
                       <Button
                         type="button"
                         variant={u.isAlumni ? 'secondary' : 'primary'}
                         size="sm"
                         leftIcon={Award}
+                        className="whitespace-nowrap shrink-0"
                         onClick={() => {
                           setSelectedUser(u);
                           setIsAlumniModalOpen(true);
