@@ -28,6 +28,31 @@ import {
   useToast,
 } from '../../components/index.js';
 import { invalidateProgressQueries } from '../../utils/queryInvalidation.js';
+import { useSpeechSynthesis } from '../../hooks/useSpeechSynthesis.js';
+import {
+  InterviewerAudioControls,
+  SentenceHighlightedText,
+} from './components/InterviewerAudioControls.jsx';
+import { InterviewDogPlayer } from './components/InterviewDogPlayer.jsx';
+
+const getLatestInterviewerTurn = (turns = []) => {
+  for (let i = turns.length - 1; i >= 0; i -= 1) {
+    const t = turns[i];
+    if (t?.interviewerPrompt) {
+      return {
+        id: t._id ? `prompt-${t._id}` : `prompt-${i}`,
+        text: t.interviewerPrompt,
+      };
+    }
+    if (t?.role === 'interviewer' && t?.message) {
+      return {
+        id: t._id ? `msg-${t._id}` : `msg-${i}`,
+        text: t.message,
+      };
+    }
+  }
+  return { id: null, text: '' };
+};
 
 const TRACK_GUIDES = {
   technical: {
@@ -89,36 +114,66 @@ export function InterviewSessionPage() {
   const [isFinishing, setIsFinishing] = useState(false);
   const [showFinishConfirm, setShowFinishConfirm] = useState(false);
   const [isListening, setIsListening] = useState(false);
-  const [isSpeaking, setIsSpeaking] = useState(false);
   const [elapsedSeconds, setElapsedSeconds] = useState(0);
+  const [autoRead, setAutoRead] = useState(true);
 
   const turnsEndRef = useRef(null);
-
-  // Native Speech Synthesis (Text-to-Speech)
-  const speakPrompt = (text) => {
-    if (!window?.speechSynthesis) return;
-    if (isSpeaking) {
-      window.speechSynthesis.cancel();
-      setIsSpeaking(false);
-      return;
-    }
-    const cleanText = (text || '').replace(/[*#`_]/g, '');
-    const utterance = new SpeechSynthesisUtterance(cleanText);
-    utterance.rate = 1.0;
-    utterance.pitch = 1.0;
-    utterance.onstart = () => setIsSpeaking(true);
-    utterance.onend = () => setIsSpeaking(false);
-    utterance.onerror = () => setIsSpeaking(false);
-    window.speechSynthesis.speak(utterance);
-  };
+  const autoReadRef = useRef(autoRead);
+  const spokenPromptKeysRef = useRef(new Set());
 
   useEffect(() => {
+    autoReadRef.current = autoRead;
+  }, [autoRead]);
+
+  // Free browser-native Speech Synthesis (interviewer voice)
+  const speech = useSpeechSynthesis({
+    rate: 0.95,
+    pitch: 1.0,
+    volume: 1.0,
+    lang: 'en-US',
+  });
+  const playSpeechRef = useRef(speech.play);
+
+  useEffect(() => {
+    playSpeechRef.current = speech.play;
+  }, [speech.play]);
+
+  useEffect(() => {
+    spokenPromptKeysRef.current.clear();
+  }, [id]);
+
+  const latestInterviewer = getLatestInterviewerTurn(session?.turns);
+  const latestInterviewerId = latestInterviewer.id;
+  const latestInterviewerPrompt = latestInterviewer.text;
+  const stopSpeech = speech.stop;
+  const isSpeechSupported = speech.isSupported;
+
+  // Automatically read newly arrived interviewer prompts when session is active and Auto-read is on
+  useEffect(() => {
+    if (!isSpeechSupported) return undefined;
+    if (session?.status !== 'in_progress') return undefined;
+    if (!latestInterviewerPrompt || !latestInterviewerId) return undefined;
+    if (spokenPromptKeysRef.current.has(latestInterviewerId)) return undefined;
+
+    // Defer via macrotask so React 18 StrictMode's simulated unmount cancels without marking spoken
+    const timerId = window.setTimeout(() => {
+      if (spokenPromptKeysRef.current.has(latestInterviewerId)) return;
+      spokenPromptKeysRef.current.add(latestInterviewerId);
+      if (!autoReadRef.current) return;
+      playSpeechRef.current(latestInterviewerPrompt, latestInterviewerId);
+    }, 0);
+
     return () => {
-      if (window?.speechSynthesis) {
-        window.speechSynthesis.cancel();
-      }
+      window.clearTimeout(timerId);
     };
-  }, []);
+  }, [isSpeechSupported, latestInterviewerId, latestInterviewerPrompt, session?.status]);
+
+  // Ensure any active audio stops if the session transitions out of in_progress
+  useEffect(() => {
+    if (session?.status && session.status !== 'in_progress') {
+      stopSpeech();
+    }
+  }, [session?.status, stopSpeech]);
 
   useEffect(() => {
     fetchSession();
@@ -188,6 +243,8 @@ export function InterviewSessionPage() {
     const msg = candidateMessage.trim();
     if (!msg || isSending) return;
 
+    speech.stop();
+
     try {
       setIsSending(true);
       setCandidateMessage('');
@@ -217,6 +274,7 @@ export function InterviewSessionPage() {
   };
 
   const handleFinishInterview = async () => {
+    speech.stop();
     try {
       setIsFinishing(true);
       setShowFinishConfirm(false);
@@ -282,6 +340,8 @@ export function InterviewSessionPage() {
       return;
     }
 
+    speech.stop();
+
     try {
       const recognition = new SpeechRecognition();
       recognitionRef.current = recognition;
@@ -333,19 +393,7 @@ export function InterviewSessionPage() {
   const turns = session.turns || [];
   const guide = TRACK_GUIDES[session.mode] || TRACK_GUIDES.technical;
 
-  // Locate latest interviewer prompt for top quick-listen shortcut
-  let latestInterviewerPrompt = '';
-  for (let i = turns.length - 1; i >= 0; i--) {
-    const t = turns[i];
-    if (t.interviewerPrompt) {
-      latestInterviewerPrompt = t.interviewerPrompt;
-      break;
-    }
-    if (t.role === 'interviewer' && t.message) {
-      latestInterviewerPrompt = t.message;
-      break;
-    }
-  }
+  // latestInterviewerId and latestInterviewerPrompt are derived above alongside speech lifecycle hooks
 
   return (
     <div className="flex flex-col min-h-[calc(100vh-9rem)] lg:h-[calc(100vh-6.25rem)] space-y-4 pb-2 max-w-7xl mx-auto w-full animate-fade-in">
@@ -381,13 +429,42 @@ export function InterviewSessionPage() {
           </Badge>
         </div>
 
-        <div className="flex items-center gap-2.5 shrink-0">
+        <div className="flex flex-wrap items-center gap-2 sm:gap-2.5 shrink-0">
           {session.status === 'in_progress' && (
             <>
               <div className="hidden sm:flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-elevated border border-surface-700 font-mono tabular-nums text-xs text-surface-200">
                 <Clock className="w-3.5 h-3.5 text-brand-500" />
                 <span>{formatElapsed(elapsedSeconds)}</span>
               </div>
+              {speech.isSupported ? (
+                <button
+                  type="button"
+                  role="switch"
+                  aria-checked={autoRead}
+                  aria-label={`Auto-read interviewer questions ${autoRead ? 'on' : 'off'}`}
+                  onClick={() => setAutoRead((prev) => !prev)}
+                  className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border text-xs font-medium transition-colors ${
+                    autoRead
+                      ? 'bg-brand-500/12 border-brand-500/35 text-brand-700 hover:bg-brand-500/20'
+                      : 'bg-elevated border-surface-700 text-surface-400 hover:text-surface-100'
+                  }`}
+                >
+                  {autoRead ? (
+                    <Volume2 className="w-3.5 h-3.5 text-brand-500 shrink-0" aria-hidden="true" />
+                  ) : (
+                    <VolumeX className="w-3.5 h-3.5 text-surface-400 shrink-0" aria-hidden="true" />
+                  )}
+                  <span>Auto-read: {autoRead ? 'On' : 'Off'}</span>
+                </button>
+              ) : (
+                <span
+                  className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-surface-700 bg-elevated text-xs text-surface-400"
+                  title="Browser voice playback is unavailable; text interview remains active."
+                >
+                  <VolumeX className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                  <span>Voice Unavailable</span>
+                </span>
+              )}
               <Button
                 variant="danger"
                 size="sm"
@@ -565,8 +642,8 @@ export function InterviewSessionPage() {
         <div className="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-12 gap-4">
           {/* Primary Interview Floor (8 cols) */}
           <div className="lg:col-span-8 flex flex-col min-h-[420px] lg:min-h-0 rounded-xl border border-surface-700 bg-card shadow-[var(--shadow-card)] overflow-hidden">
-            {/* Sub-header: Active Session Floor Info + Quick Voice Toggle */}
-            <div className="flex items-center justify-between gap-3 px-4 py-2.5 border-b border-surface-700 bg-elevated/55 shrink-0">
+            {/* Sub-header: Active Session Floor Info + Quick Voice Control */}
+            <div className="flex flex-wrap items-center justify-between gap-2 sm:gap-3 px-4 py-2.5 border-b border-surface-700 bg-elevated/55 shrink-0">
               <div className="flex items-center gap-2 text-xs font-mono text-surface-300">
                 <Terminal className="w-3.5 h-3.5 text-brand-500 shrink-0" />
                 <span>Live Technical Session</span>
@@ -577,15 +654,25 @@ export function InterviewSessionPage() {
               {latestInterviewerPrompt && (
                 <button
                   type="button"
-                  onClick={() => speakPrompt(latestInterviewerPrompt)}
-                  className="inline-flex items-center gap-1.5 text-xs font-medium text-surface-300 hover:text-surface-100 px-2 py-1 rounded-md hover:bg-elevated transition-colors"
+                  disabled={!speech.isSupported}
+                  onClick={() => {
+                    if (!speech.isSupported) return;
+                    if (speech.isSpeaking || speech.isPaused) {
+                      speech.stop();
+                    } else {
+                      speech.replay(latestInterviewerPrompt, latestInterviewerId);
+                    }
+                  }}
+                  className="inline-flex items-center gap-1.5 text-xs font-medium text-surface-300 hover:text-surface-100 px-2 py-1 rounded-md hover:bg-elevated transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                 >
-                  {isSpeaking ? (
+                  {speech.isSpeaking || speech.isPaused ? (
                     <VolumeX className="w-3.5 h-3.5 text-brand-500" />
                   ) : (
                     <Volume2 className="w-3.5 h-3.5 text-brand-500" />
                   )}
-                  <span>{isSpeaking ? 'Stop Audio' : 'Read Latest Prompt'}</span>
+                  <span>
+                    {speech.isSpeaking || speech.isPaused ? 'Stop Audio' : 'Read Latest Prompt'}
+                  </span>
                 </button>
               )}
             </div>
@@ -596,27 +683,32 @@ export function InterviewSessionPage() {
                 const hasPromptResponse = Boolean(turn.interviewerPrompt || turn.candidateResponse);
 
                 if (hasPromptResponse) {
+                  const promptMsgId = turn._id ? `prompt-${turn._id}` : `prompt-${idx}`;
+                  const isPromptSpeechActive =
+                    speech.activeMessageId === promptMsgId &&
+                    (speech.isSpeaking || speech.isPaused);
+
                   return (
                     <div key={idx} className="space-y-4">
                       {turn.interviewerPrompt && (
-                        <div className="rounded-xl border border-surface-700 border-l-[3px] border-l-brand-500 bg-elevated/55 p-4 space-y-2">
-                          <div className="flex items-center justify-between gap-2">
+                        <div className="rounded-xl border border-surface-700 border-l-[3px] border-l-brand-500 bg-elevated/55 p-4 space-y-2.5">
+                          <div className="flex flex-wrap items-center justify-between gap-2">
                             <span className="text-[11px] font-mono text-brand-700 font-semibold flex items-center gap-1.5">
                               <Sparkles className="w-3.5 h-3.5 text-brand-500" />
                               <span>Lead Technical Interviewer</span>
                             </span>
-                            <button
-                              type="button"
-                              onClick={() => speakPrompt(turn.interviewerPrompt)}
-                              className="text-[11px] font-mono text-surface-400 hover:text-surface-100 inline-flex items-center gap-1 transition-colors"
-                            >
-                              <Volume2 className="w-3 h-3 text-brand-500" />
-                              <span>{isSpeaking ? 'Mute' : 'Listen'}</span>
-                            </button>
+                            <InterviewerAudioControls
+                              messageId={promptMsgId}
+                              text={turn.interviewerPrompt}
+                              speech={speech}
+                            />
                           </div>
-                          <p className="text-xs sm:text-sm leading-relaxed whitespace-pre-line text-surface-100">
-                            {turn.interviewerPrompt}
-                          </p>
+                          <SentenceHighlightedText
+                            text={turn.interviewerPrompt}
+                            active={isPromptSpeechActive}
+                            activeCharIndex={speech.activeCharIndex}
+                            className="text-xs sm:text-sm leading-relaxed whitespace-pre-line text-surface-100"
+                          />
                         </div>
                       )}
 
@@ -636,16 +728,22 @@ export function InterviewSessionPage() {
                 }
 
                 const isCandidate = turn.role === 'candidate';
+                const flatMsgId = turn._id ? `msg-${turn._id}` : `msg-${idx}`;
+                const isFlatSpeechActive =
+                  !isCandidate &&
+                  speech.activeMessageId === flatMsgId &&
+                  (speech.isSpeaking || speech.isPaused);
+
                 return (
                   <div
                     key={idx}
-                    className={`rounded-xl border p-4 space-y-2 ${
+                    className={`rounded-xl border p-4 space-y-2.5 ${
                       isCandidate
                         ? 'border-brand-500/25 border-r-[3px] border-r-brand-500 bg-brand-500/[0.06] ml-4 sm:ml-8'
                         : 'border-surface-700 border-l-[3px] border-l-brand-500 bg-elevated/55'
                     }`}
                   >
-                    <div className="flex items-center justify-between gap-2">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
                       <span
                         className={`text-[11px] font-mono font-semibold flex items-center gap-1.5 ${
                           isCandidate ? 'text-surface-200' : 'text-brand-700'
@@ -655,19 +753,25 @@ export function InterviewSessionPage() {
                         <span>{isCandidate ? 'You (Candidate)' : 'Lead Technical Interviewer'}</span>
                       </span>
                       {!isCandidate && (
-                        <button
-                          type="button"
-                          onClick={() => speakPrompt(turn.message)}
-                          className="text-[11px] font-mono text-surface-400 hover:text-surface-100 inline-flex items-center gap-1 transition-colors"
-                        >
-                          <Volume2 className="w-3 h-3 text-brand-500" />
-                          <span>Listen</span>
-                        </button>
+                        <InterviewerAudioControls
+                          messageId={flatMsgId}
+                          text={turn.message}
+                          speech={speech}
+                        />
                       )}
                     </div>
-                    <p className="text-xs sm:text-sm leading-relaxed whitespace-pre-line text-surface-100">
-                      {turn.message}
-                    </p>
+                    {isCandidate ? (
+                      <p className="text-xs sm:text-sm leading-relaxed whitespace-pre-line text-surface-100">
+                        {turn.message}
+                      </p>
+                    ) : (
+                      <SentenceHighlightedText
+                        text={turn.message}
+                        active={isFlatSpeechActive}
+                        activeCharIndex={speech.activeCharIndex}
+                        className="text-xs sm:text-sm leading-relaxed whitespace-pre-line text-surface-100"
+                      />
+                    )}
                   </div>
                 );
               })}
@@ -683,13 +787,15 @@ export function InterviewSessionPage() {
 
             {/* Composer & Voice Dictation Bar */}
             <div className="p-3.5 sm:p-4 border-t border-surface-700 bg-elevated/50 space-y-2.5 shrink-0">
-              {(isListening || isSpeaking) && (
+              {(isListening || speech.isSpeaking || speech.isPaused) && (
                 <div className="flex items-center justify-between px-3 py-1.5 rounded-lg bg-compiler-500/10 border border-compiler-500/25 badge-compiler text-xs animate-fade-in">
                   <div className="flex items-center gap-2">
                     <Radio className="w-3.5 h-3.5 animate-pulse" />
                     <span className="font-mono text-[11px] font-semibold">
                       {isListening
                         ? 'Candidate Voice Streaming...'
+                        : speech.isPaused
+                        ? 'Interviewer Audio Paused'
                         : 'Interviewer Audio Synthesis...'}
                     </span>
                   </div>
@@ -749,8 +855,37 @@ export function InterviewSessionPage() {
             </div>
           </div>
 
-          {/* Right Context Rail: Candidate Whiteboard & Track Rubric Cues (4 cols) */}
+          {/* Right Context Rail: AI Interviewer Avatar + Track Rubric Cues (4 cols) */}
           <aside className="lg:col-span-4 flex flex-col gap-4 min-h-0 overflow-y-auto">
+            <Card className="p-4 sm:p-5 space-y-3 overflow-hidden shrink-0">
+              <div className="flex items-center justify-between gap-2">
+                <div className="min-w-0">
+                  <span className="font-mono text-[10px] font-semibold uppercase tracking-wider text-brand-700 block">
+                    AI Technical Interviewer
+                  </span>
+                  <h2 className="font-display text-sm font-bold text-surface-100">
+                    Interview Host
+                  </h2>
+                </div>
+                <span
+                  data-testid="interviewer-playback-badge"
+                  className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md border text-[10px] font-mono font-semibold uppercase tracking-wide ${
+                    speech.isSpeaking
+                      ? 'bg-brand-500/15 border-brand-500/40 text-brand-700'
+                      : 'bg-elevated border-surface-700 text-surface-300'
+                  }`}
+                >
+                  {speech.isSpeaking ? 'Speaking' : speech.isPaused ? 'Paused' : 'Standby'}
+                </span>
+              </div>
+
+              <div className="relative flex flex-col items-center justify-end rounded-xl border border-surface-700/75 bg-elevated/60 pt-3 px-4 overflow-hidden">
+                <div className="w-44 h-40 sm:w-48 sm:h-44">
+                  <InterviewDogPlayer isSpeaking={speech.isSpeaking} />
+                </div>
+              </div>
+            </Card>
+
             <Card className="p-4 sm:p-5 space-y-3">
               <div className="flex items-center justify-between gap-2">
                 <span className="font-mono text-[11px] font-semibold uppercase tracking-wider text-brand-700 flex items-center gap-1.5">

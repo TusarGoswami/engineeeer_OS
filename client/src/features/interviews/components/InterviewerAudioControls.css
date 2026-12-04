@@ -1,0 +1,36 @@
+@keyframes eo-voice-wave-bar {
+  0%,
+  100% {
+    transform: scaleY(0.35);
+    opacity: 0.7;
+  }
+  50% {
+    transform: scaleY(1);
+    opacity: 1;
+  }
+}
+
+.eo-voice-wave-bar {
+  transform-origin: center bottom;
+  animation: eo-voice-wave-bar 0.78s ease-in-out infinite;
+}
+
+.eo-voice-wave-bar--2 {
+  animation-delay: 0.16s;
+}
+
+.eo-voice-wave-bar--3 {
+  animation-delay: 0.32s;
+}
+
+.eo-voice-wave-bar--4 {
+  animation-delay: 0.48s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .eo-voice-wave-bar {
+    animation: none !important;
+    transform: scaleY(0.65);
+  }
+}
+
