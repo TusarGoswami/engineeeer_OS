@@ -1,14 +1,29 @@
 import { AuthService } from './auth.service.js';
-import { env } from '../../config/env.js';
 
 const REFRESH_COOKIE_NAME = 'refreshToken';
 
-const getRefreshCookieOptions = () => ({
+const isSecureRequest = req => {
+  const forwardedProto = req?.headers?.['x-forwarded-proto'];
+  const firstProto =
+    typeof forwardedProto === 'string'
+      ? forwardedProto.split(',')[0].trim().toLowerCase()
+      : '';
+  return Boolean(req?.secure || firstProto === 'https');
+};
+
+export const getRefreshCookieOptions = req => ({
   httpOnly: true,
-  secure: env.NODE_ENV === 'production',
+  secure: isSecureRequest(req),
   sameSite: 'strict',
   path: '/',
   maxAge: 7 * 24 * 60 * 60 * 1000, // 7 days
+});
+
+export const getClearRefreshCookieOptions = req => ({
+  httpOnly: true,
+  secure: isSecureRequest(req),
+  sameSite: 'strict',
+  path: '/',
 });
 
 export class AuthController {
@@ -21,7 +36,7 @@ export class AuthController {
 
       const result = await AuthService.register(req.body, context);
 
-      res.cookie(REFRESH_COOKIE_NAME, result.refreshToken, getRefreshCookieOptions());
+      res.cookie(REFRESH_COOKIE_NAME, result.refreshToken, getRefreshCookieOptions(req));
 
       res.status(201).json({
         data: {
@@ -43,7 +58,7 @@ export class AuthController {
 
       const result = await AuthService.login(req.body, context);
 
-      res.cookie(REFRESH_COOKIE_NAME, result.refreshToken, getRefreshCookieOptions());
+      res.cookie(REFRESH_COOKIE_NAME, result.refreshToken, getRefreshCookieOptions(req));
 
       res.status(200).json({
         data: {
@@ -67,7 +82,7 @@ export class AuthController {
 
       const result = await AuthService.refresh(rawToken, context);
 
-      res.cookie(REFRESH_COOKIE_NAME, result.newRefreshToken, getRefreshCookieOptions());
+      res.cookie(REFRESH_COOKIE_NAME, result.newRefreshToken, getRefreshCookieOptions(req));
 
       res.status(200).json({
         data: {
@@ -85,12 +100,7 @@ export class AuthController {
       const rawToken = req.cookies[REFRESH_COOKIE_NAME] || req.body.refreshToken;
       await AuthService.logout(rawToken);
 
-      res.clearCookie(REFRESH_COOKIE_NAME, {
-        httpOnly: true,
-        secure: env.NODE_ENV === 'production',
-        sameSite: 'strict',
-        path: '/',
-      });
+      res.clearCookie(REFRESH_COOKIE_NAME, getClearRefreshCookieOptions(req));
 
       res.status(200).json({
         data: { message: 'Logged out successfully' },
