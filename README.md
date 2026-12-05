@@ -97,8 +97,8 @@ npm run build --workspace=client
 
 ---
 
-<div align="center">
+## Contributors
 
-Built by **Tusar Goswami** · [@TusarGoswami](https://github.com/TusarGoswami) · [tusarg937@gmail.com](mailto:tusarg937@gmail.com)
-
-</div>
+- **Tusar Goswami** · [@TusarGoswami](https://github.com/TusarGoswami) · [tusarg937@gmail.com](mailto:tusarg937@gmail.com)
+- **Adarsh Arya** · [adarsharya7073@gmail.com](mailto:adarsharya7073@gmail.com)
+- **Narayan** · [@Narayan03-t](https://github.com/Narayan03-t) · [guddu20768@gmail.com](mailto:guddu20768@gmail.com)
