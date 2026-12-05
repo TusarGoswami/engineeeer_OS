@@ -31,6 +31,7 @@ import {
 } from 'recharts';
 import { dashboardService } from '../../services/dashboard.service.js';
 import profileService from '../../services/profile.service.js';
+import { useOptionalAuth } from '../auth/AuthContext.jsx';
 import {
   Button,
   Badge,
@@ -67,31 +68,33 @@ function getGreetingName(fullName) {
  */
 export const DashboardPage = () => {
   const queryClient = useQueryClient();
+  const auth = useOptionalAuth();
+  const authUserId = auth?.user?.id || auth?.user?._id || 'anonymous';
   const { showToast } = useToast();
   const cardRef = useRef(null);
   const [isExportOpen, setIsExportOpen] = useState(false);
 
   // 1. Fetch Owner Profile for Hero Card
   const { data: profile, isLoading: isProfileLoading } = useQuery({
-    queryKey: ['owner-profile'],
+    queryKey: ['owner-profile', authUserId],
     queryFn: () => profileService.getOwnerProfile(),
   });
 
   // 2. Fetch Dashboard Summary (Stats & Aggregations)
   const { data: summaryData } = useQuery({
-    queryKey: ['dashboard-summary'],
+    queryKey: ['dashboard-summary', authUserId],
     queryFn: () => dashboardService.getSummary(),
   });
 
   // 3. Fetch "What Should I Do Today?" Tasks
   const { data: todayData, isLoading: isTodayLoading } = useQuery({
-    queryKey: ['dashboard-today'],
+    queryKey: ['dashboard-today', authUserId],
     queryFn: () => dashboardService.getTodayTasks(),
   });
 
   // 4. Fetch 12-Month Heatmap Telemetry
   const { data: heatmapData, isLoading: isHeatmapLoading } = useQuery({
-    queryKey: ['dashboard-heatmap'],
+    queryKey: ['dashboard-heatmap', authUserId],
     queryFn: () => dashboardService.getHeatmap(12),
   });
 
@@ -99,10 +102,10 @@ export const DashboardPage = () => {
   const updateTaskMutation = useMutation({
     mutationFn: ({ taskId, status }) => dashboardService.updateTask(taskId, status),
     onSuccess: (updatedTask) => {
-      queryClient.invalidateQueries({ queryKey: ['dashboard-today'] });
-      queryClient.invalidateQueries({ queryKey: ['dashboard-summary'] });
-      queryClient.invalidateQueries({ queryKey: ['dashboard-heatmap'] });
-      queryClient.invalidateQueries({ queryKey: ['owner-profile'] });
+      queryClient.invalidateQueries({ queryKey: ['dashboard-today', authUserId] });
+      queryClient.invalidateQueries({ queryKey: ['dashboard-summary', authUserId] });
+      queryClient.invalidateQueries({ queryKey: ['dashboard-heatmap', authUserId] });
+      queryClient.invalidateQueries({ queryKey: ['owner-profile', authUserId] });
 
       if (updatedTask.status === 'completed') {
         showToast('Task marked complete! Activity recorded.', 'success');
@@ -125,7 +128,7 @@ export const DashboardPage = () => {
   };
 
   const resolvedProfile = profile?.profile || profile;
-  const user = summaryData?.user || resolvedProfile?.identity;
+  const user = summaryData?.user || resolvedProfile?.identity || auth?.user;
   const stats = summaryData?.stats || resolvedProfile?.stats;
   const tasks = todayData?.tasks || [];
   const completedCount = todayData?.completed || 0;

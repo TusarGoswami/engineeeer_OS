@@ -90,7 +90,11 @@ export const DashboardLayout = () => {
   }, [isNotifOpen]);
 
   useEffect(() => {
-    if (!user) return;
+    if (!user) {
+      setNotifications([]);
+      setUnreadCount(0);
+      return;
+    }
     const fetchNotifs = async () => {
       try {
         const res = await notificationService.getNotifications();

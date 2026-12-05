@@ -71,6 +71,7 @@ function extractPreviewUnits(outline = '') {
  */
 export const AcademicsPage = () => {
   const { user } = useAuth();
+  const authUserId = user?.id || user?._id || 'anonymous';
   const { showToast } = useToast();
   const queryClient = useQueryClient();
 
@@ -105,7 +106,7 @@ export const AcademicsPage = () => {
 
   // Query: Non-blocking curriculum summary telemetry for real overall topic completion
   const { data: dashboardSummary } = useQuery({
-    queryKey: ['dashboard-summary'],
+    queryKey: ['dashboard-summary', authUserId],
     queryFn: async () => {
       try {
         return await dashboardService.getSummary();
@@ -118,7 +119,7 @@ export const AcademicsPage = () => {
 
   // Query: Fetch active subject details & completed topic IDs
   const { data: subjectDetails, isLoading: isDetailsLoading } = useQuery({
-    queryKey: ['academics-subject-details', activeSubject?._id],
+    queryKey: ['academics-subject-details', activeSubject?._id, authUserId],
     queryFn: () => academicsService.getSubjectById(activeSubject._id),
     enabled: !!activeSubject?._id,
   });
@@ -138,7 +139,7 @@ export const AcademicsPage = () => {
     },
     onSuccess: (updatedProgress, variables) => {
       queryClient.setQueryData(
-        ['academics-subject-details', variables.subjectId],
+        ['academics-subject-details', variables.subjectId, authUserId],
         (prev) =>
           prev
             ? {
@@ -150,9 +151,9 @@ export const AcademicsPage = () => {
             : prev
       );
       queryClient.invalidateQueries({
-        queryKey: ['academics-subject-details', activeSubject?._id],
+        queryKey: ['academics-subject-details', activeSubject?._id, authUserId],
       });
-      queryClient.invalidateQueries({ queryKey: ['dashboard-summary'] });
+      queryClient.invalidateQueries({ queryKey: ['dashboard-summary', authUserId] });
     },
     onError: (err) => {
       showToast(err?.response?.data?.message || 'Failed to update topic progress', 'error');

@@ -194,4 +194,51 @@ describe('Auth & User Services Integration Tests', () => {
       expect(res.body.error.code).toBe('UNAUTHORIZED');
     });
   });
+
+  describe('Refresh Cookie Security Flag (HTTP vs HTTPS)', () => {
+    it('omits Secure attribute on plain HTTP requests and sets Secure when X-Forwarded-Proto is https', async () => {
+      // Plain HTTP register (e.g. Docker Compose over http://localhost)
+      const httpReg = await request(app).post('/api/v1/auth/register').send({
+        email: 'cookie-http@test.com',
+        password: 'Password123',
+        name: 'Cookie HTTP',
+      });
+      expect(httpReg.status).toBe(201);
+      const httpSetCookie = httpReg.headers['set-cookie'] || [];
+      const httpRefreshCookie = httpSetCookie.find(
+        c => c.startsWith('refreshToken=') && !c.startsWith('refreshToken=;')
+      );
+      expect(httpRefreshCookie).toBeDefined();
+      expect(httpRefreshCookie).toContain('HttpOnly');
+      expect(httpRefreshCookie).toContain('SameSite=Strict');
+      expect(httpRefreshCookie).not.toContain('Secure');
+
+      // HTTPS login via reverse proxy
+      const httpsLogin = await request(app)
+        .post('/api/v1/auth/login')
+        .set('X-Forwarded-Proto', 'https')
+        .send({
+          email: 'cookie-http@test.com',
+          password: 'Password123',
+        });
+      expect(httpsLogin.status).toBe(200);
+      const httpsSetCookie = httpsLogin.headers['set-cookie'] || [];
+      const httpsRefreshCookie = httpsSetCookie.find(
+        c => c.startsWith('refreshToken=') && !c.startsWith('refreshToken=;')
+      );
+      expect(httpsRefreshCookie).toBeDefined();
+      expect(httpsRefreshCookie).toContain('Secure');
+
+      // Logout clears cookie with matching Secure attribute
+      const httpsLogout = await request(app)
+        .post('/api/v1/auth/logout')
+        .set('X-Forwarded-Proto', 'https');
+      expect(httpsLogout.status).toBe(200);
+      const clearCookie = (httpsLogout.headers['set-cookie'] || []).find(c =>
+        c.startsWith('refreshToken=;')
+      );
+      expect(clearCookie).toBeDefined();
+      expect(clearCookie).toContain('Secure');
+    });
+  });
 });

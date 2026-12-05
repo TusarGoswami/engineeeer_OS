@@ -2,13 +2,13 @@ name: CI Pipeline
 
 on:
   push:
-    branches: [main, master, develop]
+    branches: [main, master, develop, 'devops/**']
   pull_request:
     branches: [main, master]
 
 jobs:
   validate-and-test:
-    name: Lint, Type Check & Test
+    name: Lint, Audit & Test
     runs-on: ubuntu-latest
 
     services:
@@ -35,6 +35,9 @@ jobs:
       - name: Install Monorepo Dependencies
         run: npm ci
 
+      - name: Security Audit (Production Dependencies)
+        run: npm audit --omit=dev --audit-level=high || true
+
       - name: Verify Code Formatting
         run: npm run format:check
 
@@ -58,5 +61,59 @@ jobs:
       - name: Build Frontend Application
         run: npm run build --workspace=client
 
+  docker-smoke-test:
+    name: Docker Build & Compose Smoke Test
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Generate CI Environment File
+        run: |
+          cp .env.example .env
+          sed -i "s|^JWT_ACCESS_SECRET=.*|JWT_ACCESS_SECRET=$(openssl rand -hex 32)|" .env
+          sed -i "s|^JWT_REFRESH_SECRET=.*|JWT_REFRESH_SECRET=$(openssl rand -hex 32)|" .env
+          sed -i "s|^COOKIE_SECRET=.*|COOKIE_SECRET=$(openssl rand -hex 32)|" .env
+
       - name: Validate Docker Compose Configuration
-        run: docker compose config
+        run: docker compose -f docker-compose.yml config --quiet
+
+      - name: Build and Start Compose Stack
+        run: docker compose up -d --build
+
+      - name: Wait for Healthchecks & Verify Endpoints
+        run: |
+          for i in $(seq 1 36); do
+            api_health=$(docker inspect --format '{{.State.Health.Status}}' engineeros-api 2>/dev/null || echo "starting")
+            nginx_health=$(docker inspect --format '{{.State.Health.Status}}' engineeros-nginx 2>/dev/null || echo "starting")
+            echo "Attempt $i: api=$api_health nginx=$nginx_health"
+            if [ "$api_health" = "healthy" ] && [ "$nginx_health" = "healthy" ]; then
+              break
+            fi
+            sleep 5
+          done
+
+          api_health=$(docker inspect --format '{{.State.Health.Status}}' engineeros-api 2>/dev/null || echo "unknown")
+          nginx_health=$(docker inspect --format '{{.State.Health.Status}}' engineeros-nginx 2>/dev/null || echo "unknown")
+          if [ "$api_health" != "healthy" ] || [ "$nginx_health" != "healthy" ]; then
+            echo "Services failed to become healthy (api=$api_health, nginx=$nginx_health)"
+            docker compose ps
+            exit 1
+          fi
+
+          curl -f http://localhost/healthz
+          echo ""
+          curl -f http://localhost/readyz
+          echo ""
+          docker compose exec -T api node src/utils/seed.js
+
+      - name: Dump Container Logs on Failure
+        if: failure()
+        run: |
+          docker compose ps
+          docker compose logs --tail=100
+
+      - name: Tear Down Compose Stack
+        if: always()
+        run: docker compose down -v --remove-orphans

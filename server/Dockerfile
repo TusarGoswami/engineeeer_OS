@@ -10,6 +10,9 @@ RUN npm ci --workspace=server --omit=dev
 COPY server ./server
 WORKDIR /app/server
 
+RUN mkdir -p /app/server/uploads && chown -R node:node /app
+USER node
+
 # Default command runs API server, overridden by worker service
 EXPOSE 5000
 CMD ["node", "src/server.js"]

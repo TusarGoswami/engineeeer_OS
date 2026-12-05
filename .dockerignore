@@ -22,3 +22,10 @@ uploads
 .idea
 coverage
 **/coverage
+
+# Docs, scripts & Compose orchestration files
+docs
+*.docx
+*.md
+start-dev.bat
+docker-compose*.yml
