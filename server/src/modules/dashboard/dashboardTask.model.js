@@ -59,4 +59,3 @@ dashboardTaskSchema.index({ userId: 1, date: 1, status: 1 });
 
 export const DashboardTask = mongoose.model('DashboardTask', dashboardTaskSchema);
 export default DashboardTask;
-

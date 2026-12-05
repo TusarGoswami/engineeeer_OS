@@ -111,7 +111,7 @@ export const selectPreferredEnglishVoice = (voices = [], preferredLang = DEFAULT
   const baseLang = targetLower.split('-')[0];
 
   const scored = voices
-    .filter((v) => v && typeof v.lang === 'string')
+    .filter(v => v && typeof v.lang === 'string')
     .map((voice, index) => {
       const voiceLang = voice.lang.toLowerCase();
       const voiceName = String(voice.name || '');
@@ -128,7 +128,7 @@ export const selectPreferredEnglishVoice = (voices = [], preferredLang = DEFAULT
 
       return { voice, score, index };
     })
-    .filter((entry) => entry.score > -100)
+    .filter(entry => entry.score > -100)
     .sort((a, b) => b.score - a.score || a.index - b.index);
 
   return scored.length > 0 ? scored[0].voice : null;
@@ -177,10 +177,7 @@ export const useSpeechSynthesis = ({
   statusRef.current = status;
   activeMessageIdRef.current = activeMessageId;
 
-  const selectedVoice = useMemo(
-    () => selectPreferredEnglishVoice(voices, lang),
-    [voices, lang]
-  );
+  const selectedVoice = useMemo(() => selectPreferredEnglishVoice(voices, lang), [voices, lang]);
 
   // Sync asynchronous voice loading across Chromium / Safari / Firefox
   useEffect(() => {
@@ -216,7 +213,7 @@ export const useSpeechSynthesis = ({
     };
   }, []);
 
-  const detachUtterance = useCallback((utterance) => {
+  const detachUtterance = useCallback(utterance => {
     if (!utterance) return;
     utterance.onstart = null;
     utterance.onpause = null;
@@ -320,14 +317,11 @@ export const useSpeechSynthesis = ({
           setStatus('speaking');
         };
 
-        utterance.onboundary = (event) => {
+        utterance.onboundary = event => {
           if (tokenRef.current !== myToken) return;
-          setBoundaryTick((c) => c + 1);
+          setBoundaryTick(c => c + 1);
           if (typeof event?.charIndex === 'number' && cleanToRawIndex.length > 0) {
-            const clamped = Math.min(
-              Math.max(0, event.charIndex),
-              cleanToRawIndex.length - 1
-            );
+            const clamped = Math.min(Math.max(0, event.charIndex), cleanToRawIndex.length - 1);
             setActiveCharIndex(cleanToRawIndex[clamped]);
           }
         };
@@ -342,7 +336,7 @@ export const useSpeechSynthesis = ({
           setBoundaryTick(0);
         };
 
-        utterance.onerror = (event) => {
+        utterance.onerror = event => {
           if (tokenRef.current !== myToken) return;
           detachUtterance(utterance);
           utteranceRef.current = null;
@@ -431,4 +425,3 @@ export const useSpeechSynthesis = ({
 };
 
 export default useSpeechSynthesis;
-

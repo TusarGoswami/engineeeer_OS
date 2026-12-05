@@ -37,9 +37,7 @@ function getScheduleStatus(assessment) {
   const start = assessment.scheduledStartTime
     ? new Date(assessment.scheduledStartTime).getTime()
     : null;
-  const end = assessment.scheduledEndTime
-    ? new Date(assessment.scheduledEndTime).getTime()
-    : null;
+  const end = assessment.scheduledEndTime ? new Date(assessment.scheduledEndTime).getTime() : null;
 
   if (start && start > now) {
     return { key: 'upcoming', label: 'Upcoming', variant: 'warning' };
@@ -94,7 +92,7 @@ export const AssessmentCataloguePage = () => {
 
   const enrichedAssessments = useMemo(
     () =>
-      assessments.map((item) => ({
+      assessments.map(item => ({
         ...item,
         scheduleInfo: getScheduleStatus(item),
       })),
@@ -102,24 +100,16 @@ export const AssessmentCataloguePage = () => {
   );
 
   const stats = useMemo(() => {
-    const activeCount = enrichedAssessments.filter(
-      (a) => a.scheduleInfo.key === 'active'
-    ).length;
-    const upcomingCount = enrichedAssessments.filter(
-      (a) => a.scheduleInfo.key === 'upcoming'
-    ).length;
-    const totalMarksSum = enrichedAssessments.reduce(
-      (sum, a) => sum + (a.totalMarks || 0),
-      0
-    );
+    const activeCount = enrichedAssessments.filter(a => a.scheduleInfo.key === 'active').length;
+    const upcomingCount = enrichedAssessments.filter(a => a.scheduleInfo.key === 'upcoming').length;
+    const totalMarksSum = enrichedAssessments.reduce((sum, a) => sum + (a.totalMarks || 0), 0);
     return { activeCount, upcomingCount, totalMarksSum };
   }, [enrichedAssessments]);
 
   const filteredAssessments = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
-    return enrichedAssessments.filter((item) => {
-      const matchesFilter =
-        scheduleFilter === 'all' || item.scheduleInfo.key === scheduleFilter;
+    return enrichedAssessments.filter(item => {
+      const matchesFilter = scheduleFilter === 'all' || item.scheduleInfo.key === scheduleFilter;
       const matchesSearch =
         !q ||
         (item.title || '').toLowerCase().includes(q) ||
@@ -130,7 +120,7 @@ export const AssessmentCataloguePage = () => {
     });
   }, [enrichedAssessments, searchQuery, scheduleFilter]);
 
-  const handleStartClick = (assessment) => {
+  const handleStartClick = assessment => {
     setSelectedAssessment(assessment);
     setRulesAcknowledged(false);
     setIsRulesModalOpen(true);
@@ -207,7 +197,7 @@ export const AssessmentCataloguePage = () => {
             aria-label="Search assessments"
             placeholder="Search assessment title, subject code, or syllabus topic..."
             value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
+            onChange={e => setSearchQuery(e.target.value)}
             leftIcon={Search}
           />
         </div>
@@ -217,7 +207,7 @@ export const AssessmentCataloguePage = () => {
             { id: 'all', label: `All (${assessments.length})` },
             { id: 'active', label: `Available (${stats.activeCount})` },
             { id: 'upcoming', label: `Upcoming (${stats.upcomingCount})` },
-          ].map((tab) => (
+          ].map(tab => (
             <button
               key={tab.id}
               type="button"
@@ -237,7 +227,7 @@ export const AssessmentCataloguePage = () => {
       {/* Assessments Catalogue Grid */}
       {loading ? (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          {[1, 2, 3, 4].map((i) => (
+          {[1, 2, 3, 4].map(i => (
             <Skeleton key={i} className="h-56 w-full rounded-xl" />
           ))}
         </div>
@@ -272,7 +262,7 @@ export const AssessmentCataloguePage = () => {
         />
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          {filteredAssessments.map((item) => {
+          {filteredAssessments.map(item => {
             const isClosed = item.scheduleInfo.key === 'closed';
             const isUpcoming = item.scheduleInfo.key === 'upcoming';
 
@@ -324,7 +314,9 @@ export const AssessmentCataloguePage = () => {
                     <span className="inline-flex items-center gap-1.5">
                       <ShieldCheck className="w-3.5 h-3.5 badge-compiler" />
                       <span>
-                        {item.rules?.fullScreenRequired !== false ? 'Fullscreen Proctored' : 'Monitored'}
+                        {item.rules?.fullScreenRequired !== false
+                          ? 'Fullscreen Proctored'
+                          : 'Monitored'}
                       </span>
                     </span>
                   </div>
@@ -370,8 +362,8 @@ export const AssessmentCataloguePage = () => {
                     {isUpcoming
                       ? 'Scheduled Later'
                       : isClosed
-                      ? 'Window Closed'
-                      : 'Take Assessment'}
+                        ? 'Window Closed'
+                        : 'Take Assessment'}
                   </Button>
                 </div>
               </Card>
@@ -454,7 +446,7 @@ export const AssessmentCataloguePage = () => {
             <input
               type="checkbox"
               checked={rulesAcknowledged}
-              onChange={(e) => setRulesAcknowledged(e.target.checked)}
+              onChange={e => setRulesAcknowledged(e.target.checked)}
               className="mt-0.5 rounded border-surface-600 text-brand-500 focus:ring-brand-500"
             />
             <span>

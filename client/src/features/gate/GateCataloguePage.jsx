@@ -42,7 +42,7 @@ import {
 import { GATE_NOTES } from './gateNotesData.js';
 
 const GateNotesReader = lazy(() =>
-  import('./components/GateNotesReader.jsx').then((mod) => ({
+  import('./components/GateNotesReader.jsx').then(mod => ({
     default: mod.GateNotesReader || mod.default,
   }))
 );
@@ -66,10 +66,10 @@ function findMatchingRevisionNote(topicName = '') {
   if (!q) return null;
   return (
     GATE_NOTES.find(
-      (n) =>
+      n =>
         n.title.toLowerCase().includes(q) ||
         q.includes(n.title.toLowerCase()) ||
-        n.tags.some((t) => t.toLowerCase().includes(q) || q.includes(t.toLowerCase()))
+        n.tags.some(t => t.toLowerCase().includes(q) || q.includes(t.toLowerCase()))
     ) || null
   );
 }
@@ -178,15 +178,14 @@ export function GateCataloguePage() {
   }, [attempts]);
 
   const testSubjects = useMemo(() => {
-    const unique = Array.from(new Set(tests.map((t) => t.subject).filter(Boolean)));
+    const unique = Array.from(new Set(tests.map(t => t.subject).filter(Boolean)));
     return ['all', ...unique];
   }, [tests]);
 
   const filteredTests = useMemo(() => {
     const q = testSearch.trim().toLowerCase();
-    return tests.filter((test) => {
-      const matchesSubject =
-        selectedTestSubject === 'all' || test.subject === selectedTestSubject;
+    return tests.filter(test => {
+      const matchesSubject = selectedTestSubject === 'all' || test.subject === selectedTestSubject;
       const matchesSearch =
         !q ||
         (test.title || '').toLowerCase().includes(q) ||
@@ -196,19 +195,16 @@ export function GateCataloguePage() {
     });
   }, [tests, testSearch, selectedTestSubject]);
 
-  const allNoteTags = useMemo(
-    () => ['all', ...new Set(GATE_NOTES.flatMap((n) => n.tags || []))],
-    []
-  );
+  const allNoteTags = useMemo(() => ['all', ...new Set(GATE_NOTES.flatMap(n => n.tags || []))], []);
 
   const filteredNotes = useMemo(() => {
     const q = notesSearch.trim().toLowerCase();
-    return GATE_NOTES.filter((note) => {
+    return GATE_NOTES.filter(note => {
       const matchesSearch =
         !q ||
         note.title.toLowerCase().includes(q) ||
         note.description.toLowerCase().includes(q) ||
-        note.tags.some((t) => t.toLowerCase().includes(q));
+        note.tags.some(t => t.toLowerCase().includes(q));
       const matchesTag = selectedTag === 'all' || note.tags.includes(selectedTag);
       return matchesSearch && matchesTag;
     });
@@ -357,7 +353,7 @@ export function GateCataloguePage() {
                   aria-label="Search mock exams"
                   placeholder="Search mock tests by title, subject, or syllabus scope..."
                   value={testSearch}
-                  onChange={(e) => setTestSearch(e.target.value)}
+                  onChange={e => setTestSearch(e.target.value)}
                   leftIcon={Search}
                 />
               </div>
@@ -378,7 +374,7 @@ export function GateCataloguePage() {
 
             {testSubjects.length > 2 && (
               <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5 scrollbar-none">
-                {testSubjects.map((subj) => (
+                {testSubjects.map(subj => (
                   <button
                     key={subj}
                     type="button"
@@ -410,7 +406,7 @@ export function GateCataloguePage() {
 
             {loading ? (
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                {[1, 2, 3].map((i) => (
+                {[1, 2, 3].map(i => (
                   <Skeleton key={i} className="h-56 w-full rounded-xl" />
                 ))}
               </div>
@@ -441,7 +437,7 @@ export function GateCataloguePage() {
               />
             ) : (
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                {filteredTests.map((test) => {
+                {filteredTests.map(test => {
                   const bestPrior = analytics.bestByTestId.get(test._id);
 
                   return (
@@ -540,7 +536,7 @@ export function GateCataloguePage() {
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {attempts.map((att) => (
+                  {attempts.map(att => (
                     <TableRow
                       key={att._id}
                       onClick={() => navigate(`/gate/results/${att._id}`)}
@@ -550,9 +546,7 @@ export function GateCataloguePage() {
                         {att.testId?.title || 'GATE CS Mock Exam'}
                       </TableCell>
                       <TableCell>
-                        <span className="font-mono font-bold text-brand-700">
-                          {att.score}
-                        </span>{' '}
+                        <span className="font-mono font-bold text-brand-700">{att.score}</span>{' '}
                         <span className="text-xs font-mono text-surface-400">
                           / {att.totalMarksAvailable}
                         </span>
@@ -576,7 +570,7 @@ export function GateCataloguePage() {
                           size="sm"
                           variant="secondary"
                           className="whitespace-nowrap"
-                          onClick={(e) => {
+                          onClick={e => {
                             e.stopPropagation();
                             navigate(`/gate/results/${att._id}`);
                           }}
@@ -601,7 +595,7 @@ export function GateCataloguePage() {
               aria-label="Search formulas and notes"
               placeholder="Search formulas, algorithms, or topics (e.g., Paging, Deadlock, BCNF)..."
               value={notesSearch}
-              onChange={(e) => setNotesSearch(e.target.value)}
+              onChange={e => setNotesSearch(e.target.value)}
               leftIcon={Search}
             />
 
@@ -609,7 +603,7 @@ export function GateCataloguePage() {
               {(showAllTags || allNoteTags.length <= 12
                 ? allNoteTags
                 : allNoteTags.slice(0, 12)
-              ).map((tag) => (
+              ).map(tag => (
                 <button
                   key={tag}
                   type="button"
@@ -627,7 +621,7 @@ export function GateCataloguePage() {
               {allNoteTags.length > 12 && (
                 <button
                   type="button"
-                  onClick={() => setShowAllTags((prev) => !prev)}
+                  onClick={() => setShowAllTags(prev => !prev)}
                   className="px-3 py-1 rounded-lg text-xs font-mono font-medium border border-surface-700 bg-card text-brand-700 dark:text-brand-400 hover:bg-elevated transition-colors"
                 >
                   {showAllTags ? 'Show Fewer' : `+${allNoteTags.length - 12} More Topics`}
@@ -649,7 +643,7 @@ export function GateCataloguePage() {
             />
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-              {filteredNotes.map((note) => {
+              {filteredNotes.map(note => {
                 const IconComp = iconMap[note.icon] || BookOpen;
                 return (
                   <Card
@@ -658,7 +652,7 @@ export function GateCataloguePage() {
                     role="button"
                     tabIndex={0}
                     onClick={() => setSelectedNote(note)}
-                    onKeyDown={(e) => {
+                    onKeyDown={e => {
                       if (e.key === 'Enter' || e.key === ' ') {
                         e.preventDefault();
                         setSelectedNote(note);

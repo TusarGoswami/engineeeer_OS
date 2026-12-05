@@ -143,26 +143,30 @@ export class DashboardService {
 
       const validModules = ['coding', 'gate', 'academics', 'interviews', 'community'];
 
-      const newDocs = (recs.length > 0 ? recs.slice(0, 5) : [
-        {
-          id: 'rec-coding-daily',
-          type: 'coding',
-          title: 'Daily Algorithmic Problem: Array Two-Sum',
-          deepLink: '/coding',
-        },
-        {
-          id: 'rec-gate-daily',
-          type: 'gate',
-          title: 'Practice 10 GATE CS PYQs',
-          deepLink: '/gate',
-        },
-        {
-          id: 'rec-academic-daily',
-          type: 'academics',
-          title: 'Review Operating Systems Module Notes',
-          deepLink: '/academics',
-        },
-      ]).map(rec => ({
+      const newDocs = (
+        recs.length > 0
+          ? recs.slice(0, 5)
+          : [
+              {
+                id: 'rec-coding-daily',
+                type: 'coding',
+                title: 'Daily Algorithmic Problem: Array Two-Sum',
+                deepLink: '/coding',
+              },
+              {
+                id: 'rec-gate-daily',
+                type: 'gate',
+                title: 'Practice 10 GATE CS PYQs',
+                deepLink: '/gate',
+              },
+              {
+                id: 'rec-academic-daily',
+                type: 'academics',
+                title: 'Review Operating Systems Module Notes',
+                deepLink: '/academics',
+              },
+            ]
+      ).map(rec => ({
         userId,
         taskId: rec.id || `task-${Date.now()}-${Math.random().toString(36).substring(2, 7)}`,
         date: today,
@@ -210,10 +214,7 @@ export class DashboardService {
 
     const query = {
       userId,
-      $or: [
-        { taskId },
-        ...(mongoose.isValidObjectId(taskId) ? [{ _id: taskId }] : []),
-      ],
+      $or: [{ taskId }, ...(mongoose.isValidObjectId(taskId) ? [{ _id: taskId }] : [])],
     };
 
     const task = await DashboardTask.findOne(query);

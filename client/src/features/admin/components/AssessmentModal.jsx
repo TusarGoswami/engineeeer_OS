@@ -5,13 +5,7 @@ import { Modal, Button, Input, Select } from '../../../components/index.js';
 /**
  * Assessment builder modal supporting anti-cheat rules and multiple-choice question bank editing.
  */
-export const AssessmentModal = ({
-  isOpen,
-  onClose,
-  assessment,
-  subjects = [],
-  onSave,
-}) => {
+export const AssessmentModal = ({ isOpen, onClose, assessment, subjects = [], onSave }) => {
   const isEditing = Boolean(assessment?._id);
 
   const [title, setTitle] = useState('');
@@ -53,9 +47,9 @@ export const AssessmentModal = ({
       setTrackTabSwitches(assessment.rules?.trackTabSwitches !== false);
       setQuestions(
         assessment.questions?.length
-          ? assessment.questions.map((q) => ({
+          ? assessment.questions.map(q => ({
               ...q,
-              options: (q.options || []).map((opt) => ({
+              options: (q.options || []).map(opt => ({
                 ...opt,
                 id: opt.id || opt.optionId,
               })),
@@ -111,11 +105,11 @@ export const AssessmentModal = ({
     ]);
   };
 
-  const handleRemoveQuestion = (idx) => {
+  const handleRemoveQuestion = idx => {
     setQuestions(questions.filter((_, i) => i !== idx));
   };
 
-  const handleSubmit = async (e) => {
+  const handleSubmit = async e => {
     e.preventDefault();
     setError('');
 
@@ -163,7 +157,7 @@ export const AssessmentModal = ({
 
   const subjectOptions = [
     { value: '', label: 'General Engineering Assessment' },
-    ...subjects.map((sub) => ({
+    ...subjects.map(sub => ({
       value: sub._id,
       label: `${sub.code} — ${sub.name} (Sem ${sub.semester})`,
     })),
@@ -188,7 +182,7 @@ export const AssessmentModal = ({
             id="assessment-title"
             label="Exam Title"
             value={title}
-            onChange={(e) => setTitle(e.target.value)}
+            onChange={e => setTitle(e.target.value)}
             placeholder="e.g. Operating Systems Midterm Examination"
             required
           />
@@ -197,7 +191,7 @@ export const AssessmentModal = ({
             id="assessment-subject"
             label="Target Subject"
             value={subjectId}
-            onChange={(e) => setSubjectId(e.target.value)}
+            onChange={e => setSubjectId(e.target.value)}
             options={subjectOptions}
           />
         </div>
@@ -213,7 +207,7 @@ export const AssessmentModal = ({
             id="assessment-description"
             rows={2}
             value={description}
-            onChange={(e) => setDescription(e.target.value)}
+            onChange={e => setDescription(e.target.value)}
             placeholder="Instructions displayed to students before launching exam room..."
             className="w-full p-2.5 rounded-lg bg-auth-input border border-surface-600 text-surface-100 placeholder:text-surface-500 text-xs focus:outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-500/15"
           />
@@ -225,7 +219,7 @@ export const AssessmentModal = ({
             label="Duration (Minutes)"
             type="number"
             value={durationMinutes}
-            onChange={(e) => setDurationMinutes(e.target.value)}
+            onChange={e => setDurationMinutes(e.target.value)}
             required
           />
 
@@ -234,7 +228,7 @@ export const AssessmentModal = ({
             label="Total Marks"
             type="number"
             value={totalMarks}
-            onChange={(e) => setTotalMarks(e.target.value)}
+            onChange={e => setTotalMarks(e.target.value)}
             required
           />
         </div>
@@ -251,7 +245,7 @@ export const AssessmentModal = ({
               <input
                 type="checkbox"
                 checked={fullScreenRequired}
-                onChange={(e) => setFullScreenRequired(e.target.checked)}
+                onChange={e => setFullScreenRequired(e.target.checked)}
                 className="rounded border-surface-600 bg-auth-input text-brand-500 focus:ring-brand-500"
               />
               <span>Require Fullscreen Mode (Audit Esc exits)</span>
@@ -261,7 +255,7 @@ export const AssessmentModal = ({
               <input
                 type="checkbox"
                 checked={trackTabSwitches}
-                onChange={(e) => setTrackTabSwitches(e.target.checked)}
+                onChange={e => setTrackTabSwitches(e.target.checked)}
                 className="rounded border-surface-600 bg-auth-input text-brand-500 focus:ring-brand-500"
               />
               <span>Track Tab Switching &amp; Window Blur</span>
@@ -292,9 +286,7 @@ export const AssessmentModal = ({
               className="p-4 rounded-xl bg-elevated/45 border border-surface-700 space-y-3"
             >
               <div className="flex items-center justify-between">
-                <span className="text-brand-700 font-mono font-semibold">
-                  Question #{qIdx + 1}
-                </span>
+                <span className="text-brand-700 font-mono font-semibold">Question #{qIdx + 1}</span>
                 {questions.length > 1 && (
                   <button
                     type="button"
@@ -312,10 +304,12 @@ export const AssessmentModal = ({
                   <Input
                     label="Question Text"
                     value={q.questionText}
-                    onChange={(e) => {
+                    onChange={e => {
                       const val = e.target.value;
-                      setQuestions((prev) =>
-                        prev.map((item, idx) => (idx === qIdx ? { ...item, questionText: val } : item))
+                      setQuestions(prev =>
+                        prev.map((item, idx) =>
+                          idx === qIdx ? { ...item, questionText: val } : item
+                        )
                       );
                     }}
                     placeholder="Enter question statement..."
@@ -327,9 +321,9 @@ export const AssessmentModal = ({
                     label="Marks"
                     type="number"
                     value={q.marks}
-                    onChange={(e) => {
+                    onChange={e => {
                       const val = e.target.value;
-                      setQuestions((prev) =>
+                      setQuestions(prev =>
                         prev.map((item, idx) => (idx === qIdx ? { ...item, marks: val } : item))
                       );
                     }}
@@ -352,9 +346,9 @@ export const AssessmentModal = ({
                         aria-label={`Question ${qIdx + 1} Option ${optId}`}
                         placeholder={`Option ${optId}`}
                         value={opt.text}
-                        onChange={(e) => {
+                        onChange={e => {
                           const val = e.target.value;
-                          setQuestions((prev) =>
+                          setQuestions(prev =>
                             prev.map((item, idx) =>
                               idx === qIdx
                                 ? {
@@ -375,7 +369,7 @@ export const AssessmentModal = ({
                         aria-label={`Mark Question ${qIdx + 1} Option ${optId} as correct`}
                         checked={q.correctOptions?.includes(optId)}
                         onChange={() => {
-                          setQuestions((prev) =>
+                          setQuestions(prev =>
                             prev.map((item, idx) =>
                               idx === qIdx ? { ...item, correctOptions: [optId] } : item
                             )

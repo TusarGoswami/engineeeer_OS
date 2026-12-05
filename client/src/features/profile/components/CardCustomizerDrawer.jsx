@@ -1,21 +1,6 @@
 import { useState, useEffect } from 'react';
-import {
-  Palette,
-  Shield,
-  Eye,
-  RefreshCw,
-  Copy,
-  Check,
-  Sparkles,
-} from 'lucide-react';
-import {
-  Drawer,
-  Button,
-  Input,
-  Textarea,
-  Badge,
-  useToast,
-} from '../../../components/index.js';
+import { Palette, Shield, Eye, RefreshCw, Copy, Check, Sparkles } from 'lucide-react';
+import { Drawer, Button, Input, Textarea, Badge, useToast } from '../../../components/index.js';
 import profileService from '../../../services/profile.service.js';
 import { THEMES, normalizeThemeId } from './ProfileCard.jsx';
 
@@ -41,9 +26,7 @@ export const CardCustomizerDrawer = ({
   const [theme, setTheme] = useState(
     normalizeThemeId(resolvedSettings?.theme || resolvedProfile?.theme)
   );
-  const [visibility, setVisibility] = useState(
-    resolvedSettings?.visibility || 'public'
-  );
+  const [visibility, setVisibility] = useState(resolvedSettings?.visibility || 'public');
   const [username, setUsername] = useState(
     resolvedProfile?.identity?.username || resolvedProfile?.username || ''
   );
@@ -96,7 +79,7 @@ export const CardCustomizerDrawer = ({
       const res = await profileService.regenerateShareToken();
       showToast('Share token regenerated successfully', 'success');
       if (onProfileUpdated) {
-        onProfileUpdated((prev) => ({
+        onProfileUpdated(prev => ({
           ...prev,
           shareToken: res.shareToken,
         }));
@@ -108,8 +91,8 @@ export const CardCustomizerDrawer = ({
     }
   };
 
-  const handleToggleSection = (key) => {
-    setSections((prev) => {
+  const handleToggleSection = key => {
+    setSections(prev => {
       const next = { ...prev, [key]: !prev[key] };
       if (onSectionsPreview) {
         onSectionsPreview(next);
@@ -118,7 +101,7 @@ export const CardCustomizerDrawer = ({
     });
   };
 
-  const handleSelectTheme = (nextTheme) => {
+  const handleSelectTheme = nextTheme => {
     const normalized = normalizeThemeId(nextTheme);
     setTheme(normalized);
     if (onThemePreview) {
@@ -194,7 +177,7 @@ export const CardCustomizerDrawer = ({
             <span>Visual Aesthetics Theme</span>
           </div>
           <div className="grid grid-cols-1 gap-2">
-            {Object.values(THEMES).map((t) => {
+            {Object.values(THEMES).map(t => {
               const active = theme === t.id;
               return (
                 <button
@@ -244,7 +227,7 @@ export const CardCustomizerDrawer = ({
               autoComplete="username"
               label="Username / Public Handle"
               value={username}
-              onChange={(e) => setUsername(e.target.value)}
+              onChange={e => setUsername(e.target.value)}
               placeholder="e.g. alexj"
               helperText="Must be 3-24 alphanumeric characters or underscores"
             />
@@ -253,7 +236,7 @@ export const CardCustomizerDrawer = ({
               name="headline"
               label="Headline / Tech Stack (Max 120 chars)"
               value={headline}
-              onChange={(e) => setHeadline(e.target.value)}
+              onChange={e => setHeadline(e.target.value)}
               maxLength={120}
               showCount
               rows={2}
@@ -274,7 +257,7 @@ export const CardCustomizerDrawer = ({
               { id: 'public', label: 'Public', desc: 'Listed & searchable' },
               { id: 'unlisted', label: 'Unlisted', desc: 'Only via secret link' },
               { id: 'private', label: 'Private', desc: 'Only you can view' },
-            ].map((v) => (
+            ].map(v => (
               <button
                 key={v.id}
                 type="button"
@@ -344,7 +327,7 @@ export const CardCustomizerDrawer = ({
               { key: 'showPhoto', label: 'Profile Photo / Avatar' },
               { key: 'showSkills', label: 'Verified Skills & Topic Tags' },
               { key: 'showBadges', label: 'Earned Platform Badges' },
-            ].map((item) => (
+            ].map(item => (
               <label
                 key={item.key}
                 className="flex items-center justify-between p-2.5 rounded-lg border border-surface-700 bg-elevated/45 hover:bg-elevated cursor-pointer transition-colors"

@@ -107,4 +107,3 @@ export function DashboardWelcomeMascot({ className = '' }) {
 }
 
 export default DashboardWelcomeMascot;
-

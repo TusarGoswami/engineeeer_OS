@@ -49,7 +49,13 @@ export class ErrorBoundary extends Component {
               {this.state.errorMessage}
             </p>
           </div>
-          <Button type="button" variant="primary" size="sm" leftIcon={RotateCw} onClick={this.handleReset}>
+          <Button
+            type="button"
+            variant="primary"
+            size="sm"
+            leftIcon={RotateCw}
+            onClick={this.handleReset}
+          >
             Reload Workspace
           </Button>
         </div>
@@ -59,4 +65,3 @@ export class ErrorBoundary extends Component {
 }
 
 export default ErrorBoundary;
-

@@ -70,7 +70,7 @@ export function CodingCataloguePage() {
       let res = await codingService.getProblems(params);
       let allProblems = res?.data || [];
       let pagesFetched = 0;
-      const getPageInfo = (payload) => payload?.pagination || payload?.meta || {};
+      const getPageInfo = payload => payload?.pagination || payload?.meta || {};
       let pageInfo = getPageInfo(res);
       while (pageInfo.hasMore && pageInfo.nextCursor && pagesFetched < 5) {
         pagesFetched += 1;
@@ -94,7 +94,7 @@ export function CodingCataloguePage() {
     fetchProblems();
   }, [difficulty, selectedTag]);
 
-  const handleSearchSubmit = (e) => {
+  const handleSearchSubmit = e => {
     e.preventDefault();
     fetchProblems();
   };
@@ -108,9 +108,9 @@ export function CodingCataloguePage() {
   };
 
   const summary = useMemo(() => {
-    const easy = problems.filter((p) => p.difficulty === 'easy').length;
-    const medium = problems.filter((p) => p.difficulty === 'medium').length;
-    const hard = problems.filter((p) => p.difficulty === 'hard').length;
+    const easy = problems.filter(p => p.difficulty === 'easy').length;
+    const medium = problems.filter(p => p.difficulty === 'medium').length;
+    const hard = problems.filter(p => p.difficulty === 'hard').length;
     return { easy, medium, hard };
   }, [problems]);
 
@@ -130,7 +130,7 @@ export function CodingCataloguePage() {
     return copy;
   }, [problems, sortBy]);
 
-  const getDifficultyBadge = (diff) => {
+  const getDifficultyBadge = diff => {
     switch (diff) {
       case 'easy':
         return <Badge variant="success">Easy</Badge>;
@@ -179,21 +179,19 @@ export function CodingCataloguePage() {
           icon={Layers}
           accent="brand"
         />
-        <MetricItem
-          label="Hard"
-          value={summary.hard}
-          subvalue="Advanced algorithms"
-          icon={Flame}
-        />
+        <MetricItem label="Hard" value={summary.hard} subvalue="Advanced algorithms" icon={Flame} />
       </MetricStrip>
 
       {/* Filter, Search, Sort & Topic Navigation */}
       <Card className="p-4 sm:p-5 space-y-4">
-        <form onSubmit={handleSearchSubmit} className="flex flex-col md:flex-row items-stretch md:items-center gap-3">
+        <form
+          onSubmit={handleSearchSubmit}
+          className="flex flex-col md:flex-row items-stretch md:items-center gap-3"
+        >
           <div className="flex-1 min-w-0">
             <Input
               value={search}
-              onChange={(e) => setSearch(e.target.value)}
+              onChange={e => setSearch(e.target.value)}
               placeholder="Search problem title, keyword, or concept..."
               leftIcon={Search}
             />
@@ -203,7 +201,7 @@ export function CodingCataloguePage() {
             <Select
               aria-label="Sort problems"
               value={sortBy}
-              onChange={(e) => setSortBy(e.target.value)}
+              onChange={e => setSortBy(e.target.value)}
               leftIcon={ArrowUpDown}
               options={[
                 { value: 'default', label: 'Sort: Default' },
@@ -219,12 +217,7 @@ export function CodingCataloguePage() {
               Search
             </Button>
             {(search || difficulty || selectedTag || sortBy !== 'default') && (
-              <Button
-                type="button"
-                variant="ghost"
-                size="md"
-                onClick={handleClearFilters}
-              >
+              <Button type="button" variant="ghost" size="md" onClick={handleClearFilters}>
                 Clear
               </Button>
             )}
@@ -242,7 +235,7 @@ export function CodingCataloguePage() {
               { id: 'easy', label: 'Easy' },
               { id: 'medium', label: 'Medium' },
               { id: 'hard', label: 'Hard' },
-            ].map((d) => (
+            ].map(d => (
               <button
                 key={d.id}
                 type="button"
@@ -263,7 +256,7 @@ export function CodingCataloguePage() {
         {/* Topic Navigation Tags */}
         <div className="flex items-center gap-1.5 flex-wrap pt-1">
           <span className="font-mono text-[11px] text-surface-400 mr-1">Topics:</span>
-          {TOPIC_TAGS.map((tag) => (
+          {TOPIC_TAGS.map(tag => (
             <button
               key={tag}
               type="button"
@@ -285,7 +278,7 @@ export function CodingCataloguePage() {
       <div>
         {loading ? (
           <div className="space-y-2.5">
-            {[1, 2, 3, 4, 5].map((i) => (
+            {[1, 2, 3, 4, 5].map(i => (
               <Skeleton key={i} className="h-16 w-full rounded-xl" />
             ))}
           </div>
@@ -340,7 +333,7 @@ export function CodingCataloguePage() {
                           )}
                           <Link
                             to={`/coding/solve/${prob.slug}`}
-                            onClick={(e) => e.stopPropagation()}
+                            onClick={e => e.stopPropagation()}
                             className="focus:outline-none focus-visible:underline focus-visible:text-brand-500 rounded min-w-0"
                           >
                             <h3 className="font-display text-sm font-semibold text-surface-100 group-hover:text-brand-700 dark:group-hover:text-brand-400 transition-colors truncate">
@@ -350,7 +343,7 @@ export function CodingCataloguePage() {
                         </div>
                         {prob.tags?.length > 0 && (
                           <div className="flex items-center gap-1.5 flex-wrap">
-                            {prob.tags.slice(0, 3).map((t) => (
+                            {prob.tags.slice(0, 3).map(t => (
                               <span
                                 key={t}
                                 className="text-[10px] font-mono text-surface-400 bg-elevated px-1.5 py-0.5 rounded border border-surface-700/70"
@@ -384,7 +377,7 @@ export function CodingCataloguePage() {
                         size="sm"
                         variant="secondary"
                         rightIcon={ArrowRight}
-                        onClick={(e) => {
+                        onClick={e => {
                           e.stopPropagation();
                           navigate(`/coding/solve/${prob.slug}`);
                         }}

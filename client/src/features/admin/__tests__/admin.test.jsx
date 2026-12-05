@@ -98,9 +98,7 @@ describe('Admin Studio Module (Module 9)', () => {
           score: 41,
           reviewSignalsCount: 3,
           status: 'submitted',
-          events: [
-            { eventType: 'tab_hidden', occurredAt: '2026-11-24T10:15:00Z' },
-          ],
+          events: [{ eventType: 'tab_hidden', occurredAt: '2026-11-24T10:15:00Z' }],
         },
       ],
     });
@@ -166,9 +164,7 @@ describe('Admin Studio Module (Module 9)', () => {
     expect(await screen.findByText('Sneha Rao')).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('button', { name: 'Verify Alumni' }));
-    expect(
-      await screen.findByText('Verify Alumni & Issue Mentorship Badge')
-    ).toBeInTheDocument();
+    expect(await screen.findByText('Verify Alumni & Issue Mentorship Badge')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('checkbox'));
     fireEvent.change(screen.getByLabelText('Current Company / Organization'), {
       target: { value: 'Stripe' },
@@ -186,4 +182,3 @@ describe('Admin Studio Module (Module 9)', () => {
     });
   });
 });
-

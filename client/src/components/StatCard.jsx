@@ -37,7 +37,7 @@ export const StatCard = ({
     purple: 'text-violet-700 dark:text-violet-400 bg-violet-500/10 border-violet-500/25',
   };
 
-  const handleKeyDown = (e) => {
+  const handleKeyDown = e => {
     if (onClick && (e.key === 'Enter' || e.key === ' ')) {
       e.preventDefault();
       onClick(e);
@@ -85,7 +85,12 @@ export const StatCard = ({
         </div>
 
         {Icon && (
-          <div className={cn('p-2.5 rounded-lg border shrink-0', iconVariants[variant] || iconVariants.default)}>
+          <div
+            className={cn(
+              'p-2.5 rounded-lg border shrink-0',
+              iconVariants[variant] || iconVariants.default
+            )}
+          >
             <Icon className="w-4 h-4" />
           </div>
         )}

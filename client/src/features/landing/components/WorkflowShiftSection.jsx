@@ -36,7 +36,7 @@ export const WorkflowShiftSection = () => {
             aria-label="Disconnected student tools"
             className="md:col-span-5 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-1 gap-2.5"
           >
-            {SCATTERED_TOOLS.map((tool) => (
+            {SCATTERED_TOOLS.map(tool => (
               <li
                 key={tool.label}
                 className="flex items-center justify-between gap-3 rounded-lg border border-surface-700/80 bg-canvas/85 px-3.5 py-2.5 text-xs sm:text-sm text-surface-400"

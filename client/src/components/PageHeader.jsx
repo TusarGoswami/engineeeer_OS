@@ -17,10 +17,15 @@ export const PageHeader = ({
   className = '',
 }) => {
   return (
-    <div className={cn('flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between', className)}>
+    <div
+      className={cn('flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between', className)}
+    >
       <div className="space-y-1 min-w-0">
         {breadcrumbs && breadcrumbs.length > 0 && (
-          <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-xs text-surface-400 mb-1">
+          <nav
+            aria-label="Breadcrumb"
+            className="flex items-center gap-1.5 text-xs text-surface-400 mb-1"
+          >
             {breadcrumbs.map((crumb, idx) => (
               <span key={crumb.label} className="inline-flex items-center gap-1.5">
                 {idx > 0 && <ChevronRight className="w-3 h-3 text-surface-500" />}
@@ -46,12 +51,9 @@ export const PageHeader = ({
         {description && <p className="text-sm text-surface-400 max-w-2xl">{description}</p>}
       </div>
 
-      {actions && (
-        <div className="flex flex-wrap items-center gap-2.5 shrink-0">{actions}</div>
-      )}
+      {actions && <div className="flex flex-wrap items-center gap-2.5 shrink-0">{actions}</div>}
     </div>
   );
 };
 
 export default PageHeader;
-

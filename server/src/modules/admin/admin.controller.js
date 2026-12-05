@@ -125,7 +125,11 @@ export class AdminController {
   static async resolveIntegrityVerdict(req, res, next) {
     try {
       const reviewerId = req.user.id || req.user._id;
-      const data = await AdminService.resolveIntegrityVerdict(req.params.attemptId, req.body, reviewerId);
+      const data = await AdminService.resolveIntegrityVerdict(
+        req.params.attemptId,
+        req.body,
+        reviewerId
+      );
       res.json({ success: true, data });
     } catch (err) {
       next(err);

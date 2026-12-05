@@ -109,7 +109,7 @@ describe('ProfileCard Component', () => {
       blueprint: /\[SCHEMA \/\/ OS-CAD\]/i,
     };
 
-    Object.keys(THEMES).forEach((themeKey) => {
+    Object.keys(THEMES).forEach(themeKey => {
       const { container, unmount } = render(
         <ProfileCard profile={mockProfile} themeOverride={themeKey} />
       );
@@ -136,9 +136,7 @@ describe('ProfileCard Component', () => {
   });
 
   it('renders simplified portrait pass orientation with photo, streak, overall progress, module bars, and QR zone', () => {
-    const { container } = render(
-      <ProfileCard profile={mockProfile} orientation="portrait" />
-    );
+    const { container } = render(<ProfileCard profile={mockProfile} orientation="portrait" />);
 
     const card = container.querySelector('#engineeros-profile-card');
     expect(card).toHaveAttribute('data-orientation', 'portrait');
@@ -219,7 +217,9 @@ describe('AchievementGallery Component', () => {
     expect(
       screen.getByText('Maintained an active engineering streak for 7 consecutive days')
     ).toBeInTheDocument();
-    expect(screen.getByRole('dialog').querySelector('[data-testid="achievement-badge-3d"]')).toBeInTheDocument();
+    expect(
+      screen.getByRole('dialog').querySelector('[data-testid="achievement-badge-3d"]')
+    ).toBeInTheDocument();
   });
 });
 
@@ -326,17 +326,16 @@ describe('CardExportModal Component', () => {
 
     expect(screen.getByText('Share & Export Profile Card')).toBeInTheDocument();
     expect(screen.getByText('Secret Token Included')).toBeInTheDocument();
-    expect(screen.getByLabelText('Direct public link').value).toContain('/u/alexj?token=sec_tok_123');
+    expect(screen.getByLabelText('Direct public link').value).toContain(
+      '/u/alexj?token=sec_tok_123'
+    );
 
     const downloadBtn = screen.getByRole('button', { name: /Download PNG/i });
     expect(downloadBtn).toBeInTheDocument();
     fireEvent.click(downloadBtn);
 
     await waitFor(() => {
-      expect(toPng).toHaveBeenCalledWith(
-        themedEl,
-        expect.objectContaining({ pixelRatio: 2 })
-      );
+      expect(toPng).toHaveBeenCalledWith(themedEl, expect.objectContaining({ pixelRatio: 2 }));
     });
   });
 });
@@ -448,7 +447,7 @@ describe('ProfilePage Component', () => {
     );
 
     const dialog = screen.getByRole('dialog');
-    const saveBtns = Array.from(dialog.querySelectorAll('button')).filter((btn) =>
+    const saveBtns = Array.from(dialog.querySelectorAll('button')).filter(btn =>
       /Save Changes/i.test(btn.textContent || '')
     );
     fireEvent.click(saveBtns[0]);
@@ -625,8 +624,10 @@ describe('Displayed Sections — Comprehensive Visibility, Data, Themes & API In
     expect(screen.getByText('+1')).toBeInTheDocument();
 
     // Verify sections persist visually across all 5 visual themes without disappearing
-    Object.keys(THEMES).forEach((themeId) => {
-      rerender(<ProfileCard profile={richProfile} themeOverride={themeId} orientation="portrait" />);
+    Object.keys(THEMES).forEach(themeId => {
+      rerender(
+        <ProfileCard profile={richProfile} themeOverride={themeId} orientation="portrait" />
+      );
       expect(container.querySelector('#engineeros-profile-card')).toHaveAttribute(
         'data-card-theme',
         themeId
@@ -731,7 +732,7 @@ describe('Displayed Sections — Comprehensive Visibility, Data, Themes & API In
     fireEvent.click(screen.getByLabelText(/Activity Heatmap & Streak Stream/i));
 
     const dialog = screen.getByRole('dialog');
-    const saveBtn = Array.from(dialog.querySelectorAll('button')).find((b) =>
+    const saveBtn = Array.from(dialog.querySelectorAll('button')).find(b =>
       /Save Changes/i.test(b.textContent || '')
     );
     fireEvent.click(saveBtn);

@@ -50,4 +50,3 @@ userBadgeSchema.index({ userId: 1, earnedAt: -1 });
 
 export const UserBadge = mongoose.model('UserBadge', userBadgeSchema);
 export default UserBadge;
-

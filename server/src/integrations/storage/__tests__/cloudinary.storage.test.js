@@ -11,7 +11,7 @@ vi.mock('cloudinary', () => {
       uploader: {
         upload_stream: vi.fn((options, callback) => {
           return {
-            end: vi.fn((buffer) => {
+            end: vi.fn(buffer => {
               callback(null, {
                 public_id: `${options.folder}/${options.public_id}`,
                 secure_url: `https://res.cloudinary.com/test-cloud/${options.folder}/${options.public_id}.webp`,
@@ -23,7 +23,7 @@ vi.mock('cloudinary', () => {
             }),
           };
         }),
-        destroy: vi.fn(async (publicId) => {
+        destroy: vi.fn(async publicId => {
           return { result: 'ok', public_id: publicId };
         }),
       },
@@ -82,10 +82,9 @@ describe('CloudinaryStorageAdapter (Roadmap Item 1)', () => {
 
   it('deletes an asset via uploader.destroy', async () => {
     const success = await adapter.delete({ key: 'engineeros/avatar_user123' });
-    expect(cloudinary.uploader.destroy).toHaveBeenCalledWith(
-      'engineeros/avatar_user123',
-      { resource_type: 'image' }
-    );
+    expect(cloudinary.uploader.destroy).toHaveBeenCalledWith('engineeros/avatar_user123', {
+      resource_type: 'image',
+    });
     expect(success).toBe(true);
   });
 
@@ -121,4 +120,3 @@ describe('CloudinaryStorageAdapter (Roadmap Item 1)', () => {
     expect(instance).toBeInstanceOf(LocalStorageAdapter);
   });
 });
-

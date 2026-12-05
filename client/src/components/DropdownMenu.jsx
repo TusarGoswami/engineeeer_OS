@@ -1,4 +1,13 @@
-import { cloneElement, isValidElement, createContext, useContext, useState, useRef, useEffect, useCallback } from 'react';
+import {
+  cloneElement,
+  isValidElement,
+  createContext,
+  useContext,
+  useState,
+  useRef,
+  useEffect,
+  useCallback,
+} from 'react';
 import { clsx } from 'clsx';
 import { twMerge } from 'tailwind-merge';
 
@@ -15,7 +24,7 @@ export const DropdownMenu = ({ children, open: controlledOpen, onOpenChange, cla
 
   const isOpen = controlledOpen !== undefined ? controlledOpen : internalOpen;
   const setOpen = useCallback(
-    (next) => {
+    next => {
       const val = typeof next === 'function' ? next(isOpen) : next;
       if (controlledOpen === undefined) {
         setInternalOpen(val);
@@ -28,12 +37,12 @@ export const DropdownMenu = ({ children, open: controlledOpen, onOpenChange, cla
   useEffect(() => {
     if (!isOpen) return;
 
-    const handlePointerDown = (e) => {
+    const handlePointerDown = e => {
       if (containerRef.current && !containerRef.current.contains(e.target)) {
         setOpen(false);
       }
     };
-    const handleKeyDown = (e) => {
+    const handleKeyDown = e => {
       if (e.key === 'Escape') {
         setOpen(false);
       }
@@ -67,9 +76,9 @@ export const DropdownMenuTrigger = ({ children, className = '', asChild = false,
       ...props,
       'aria-expanded': isOpen,
       'aria-haspopup': 'menu',
-      onClick: (e) => {
+      onClick: e => {
         children.props?.onClick?.(e);
-        setOpen((prev) => !prev);
+        setOpen(prev => !prev);
       },
     });
   }
@@ -79,7 +88,7 @@ export const DropdownMenuTrigger = ({ children, className = '', asChild = false,
       type="button"
       aria-expanded={isOpen}
       aria-haspopup="menu"
-      onClick={() => setOpen((prev) => !prev)}
+      onClick={() => setOpen(prev => !prev)}
       className={cn(
         'inline-flex items-center justify-center rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/50',
         className
@@ -118,7 +127,12 @@ export const DropdownMenuContent = ({
 };
 
 export const DropdownMenuLabel = ({ children, className = '' }) => (
-  <div className={cn('px-2.5 py-1.5 text-[11px] font-semibold uppercase tracking-wider text-surface-400', className)}>
+  <div
+    className={cn(
+      'px-2.5 py-1.5 text-[11px] font-semibold uppercase tracking-wider text-surface-400',
+      className
+    )}
+  >
     {children}
   </div>
 );
@@ -168,4 +182,3 @@ export const DropdownMenuItem = ({
 };
 
 export default DropdownMenu;
-

@@ -8,7 +8,12 @@ const router = Router();
 
 // Authenticated owner routes
 router.get('/me', requireAuth, ProfileController.getMe);
-router.patch('/me', requireAuth, validate({ body: updateProfileSettingsSchema }), ProfileController.updateMe);
+router.patch(
+  '/me',
+  requireAuth,
+  validate({ body: updateProfileSettingsSchema }),
+  ProfileController.updateMe
+);
 router.post('/me/regenerate-share-token', requireAuth, ProfileController.regenerateShareToken);
 router.get('/me/badges', requireAuth, ProfileController.getBadges);
 router.get('/me/heatmap', requireAuth, ProfileController.getHeatmap);
@@ -21,4 +26,3 @@ router.get(
 );
 
 export default router;
-

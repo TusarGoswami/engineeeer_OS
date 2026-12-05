@@ -71,4 +71,3 @@ export const MetricItem = ({
 };
 
 export default MetricStrip;
-

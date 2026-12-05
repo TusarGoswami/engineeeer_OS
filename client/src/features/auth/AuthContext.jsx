@@ -71,108 +71,120 @@ export const AuthProvider = ({ children }) => {
     };
   }, [clearQueryCache]);
 
-  const login = useCallback(async credentials => {
-    const epoch = ++authEpochRef.current;
-    setError(null);
-    setIsLoading(true);
-    try {
-      const data = await authService.login(credentials);
-      if (authEpochRef.current === epoch) {
-        clearQueryCache();
-        setUser(data.user);
+  const login = useCallback(
+    async credentials => {
+      const epoch = ++authEpochRef.current;
+      setError(null);
+      setIsLoading(true);
+      try {
+        const data = await authService.login(credentials);
+        if (authEpochRef.current === epoch) {
+          clearQueryCache();
+          setUser(data.user);
+        }
+        return data;
+      } catch (err) {
+        if (authEpochRef.current === epoch) {
+          const message =
+            err.response?.data?.error?.message || 'Login failed. Please check your credentials.';
+          setError(message);
+        }
+        throw err;
+      } finally {
+        if (authEpochRef.current === epoch) {
+          setIsLoading(false);
+        }
       }
-      return data;
-    } catch (err) {
-      if (authEpochRef.current === epoch) {
-        const message =
-          err.response?.data?.error?.message || 'Login failed. Please check your credentials.';
-        setError(message);
-      }
-      throw err;
-    } finally {
-      if (authEpochRef.current === epoch) {
-        setIsLoading(false);
-      }
-    }
-  }, [clearQueryCache]);
+    },
+    [clearQueryCache]
+  );
 
-  const register = useCallback(async userData => {
-    const epoch = ++authEpochRef.current;
-    setError(null);
-    setIsLoading(true);
-    try {
-      const data = await authService.register(userData);
-      if (authEpochRef.current === epoch) {
-        clearQueryCache();
-        setUser(data.user);
+  const register = useCallback(
+    async userData => {
+      const epoch = ++authEpochRef.current;
+      setError(null);
+      setIsLoading(true);
+      try {
+        const data = await authService.register(userData);
+        if (authEpochRef.current === epoch) {
+          clearQueryCache();
+          setUser(data.user);
+        }
+        return data;
+      } catch (err) {
+        if (authEpochRef.current === epoch) {
+          const message = err.response?.data?.error?.message || 'Registration failed.';
+          setError(message);
+        }
+        throw err;
+      } finally {
+        if (authEpochRef.current === epoch) {
+          setIsLoading(false);
+        }
       }
-      return data;
-    } catch (err) {
-      if (authEpochRef.current === epoch) {
-        const message = err.response?.data?.error?.message || 'Registration failed.';
-        setError(message);
-      }
-      throw err;
-    } finally {
-      if (authEpochRef.current === epoch) {
-        setIsLoading(false);
-      }
-    }
-  }, [clearQueryCache]);
+    },
+    [clearQueryCache]
+  );
 
-  const loginWithGoogle = useCallback(async (code, redirectUri) => {
-    const epoch = ++authEpochRef.current;
-    setError(null);
-    setIsLoading(true);
-    try {
-      const data = await authService.googleOAuth(code, redirectUri);
-      if (authEpochRef.current === epoch) {
-        clearQueryCache();
-        setUser(data.user);
+  const loginWithGoogle = useCallback(
+    async (code, redirectUri) => {
+      const epoch = ++authEpochRef.current;
+      setError(null);
+      setIsLoading(true);
+      try {
+        const data = await authService.googleOAuth(code, redirectUri);
+        if (authEpochRef.current === epoch) {
+          clearQueryCache();
+          setUser(data.user);
+        }
+        return data;
+      } catch (err) {
+        if (authEpochRef.current === epoch) {
+          const message =
+            err.response?.data?.error?.message ||
+            err.response?.data?.message ||
+            'Google login failed.';
+          setError(message);
+        }
+        throw err;
+      } finally {
+        if (authEpochRef.current === epoch) {
+          setIsLoading(false);
+        }
       }
-      return data;
-    } catch (err) {
-      if (authEpochRef.current === epoch) {
-        const message =
-          err.response?.data?.error?.message ||
-          err.response?.data?.message ||
-          'Google login failed.';
-        setError(message);
-      }
-      throw err;
-    } finally {
-      if (authEpochRef.current === epoch) {
-        setIsLoading(false);
-      }
-    }
-  }, [clearQueryCache]);
+    },
+    [clearQueryCache]
+  );
 
-  const loginWithGitHub = useCallback(async (code, redirectUri) => {
-    const epoch = ++authEpochRef.current;
-    setError(null);
-    setIsLoading(true);
-    try {
-      const data = await authService.githubOAuth(code, redirectUri);
-      if (authEpochRef.current === epoch) {
-        clearQueryCache();
-        setUser(data.user);
+  const loginWithGitHub = useCallback(
+    async (code, redirectUri) => {
+      const epoch = ++authEpochRef.current;
+      setError(null);
+      setIsLoading(true);
+      try {
+        const data = await authService.githubOAuth(code, redirectUri);
+        if (authEpochRef.current === epoch) {
+          clearQueryCache();
+          setUser(data.user);
+        }
+        return data;
+      } catch (err) {
+        if (authEpochRef.current === epoch) {
+          const message =
+            err.response?.data?.error?.message ||
+            err.response?.data?.message ||
+            'GitHub login failed.';
+          setError(message);
+        }
+        throw err;
+      } finally {
+        if (authEpochRef.current === epoch) {
+          setIsLoading(false);
+        }
       }
-      return data;
-    } catch (err) {
-      if (authEpochRef.current === epoch) {
-        const message =
-          err.response?.data?.error?.message ||
-          err.response?.data?.message ||
-          'GitHub login failed.';
-        setError(message);
-      }
-      throw err;
-    } finally {
-      if (authEpochRef.current === epoch) {
-        setIsLoading(false);
-      }
-    }
-  }, [clearQueryCache]);
+    },
+    [clearQueryCache]
+  );
 
   const logout = useCallback(async () => {
     const epoch = ++authEpochRef.current;

@@ -18,18 +18,14 @@ export function ResourcePreviewModal({ resource, topics = [], onClose }) {
     variant: 'brand',
   };
 
-  const matchedTopic = resource?.topicId
-    ? topics.find((t) => t.topicId === resource.topicId)
-    : null;
+  const matchedTopic = resource?.topicId ? topics.find(t => t.topicId === resource.topicId) : null;
 
   return (
     <Modal
       isOpen={!!resource}
       onClose={onClose}
       title={resource ? resource.title : ''}
-      description={
-        resource ? `${badgeConfig.label} • Verified Course Repository Resource` : ''
-      }
+      description={resource ? `${badgeConfig.label} • Verified Course Repository Resource` : ''}
       maxWidth="max-w-3xl"
       footer={
         <>
@@ -116,7 +112,7 @@ export function ResourcePreviewModal({ resource, topics = [], onClose }) {
           {resource.tags?.length > 0 && (
             <div className="flex flex-wrap items-center gap-1.5 pt-1">
               <Tag className="w-3.5 h-3.5 text-surface-400 mr-0.5" />
-              {resource.tags.map((tag) => (
+              {resource.tags.map(tag => (
                 <span
                   key={tag}
                   className="text-[11px] font-mono px-2 py-0.5 rounded-md bg-elevated border border-surface-700 text-surface-300"
@@ -133,4 +129,3 @@ export function ResourcePreviewModal({ resource, topics = [], onClose }) {
 }
 
 export default ResourcePreviewModal;
-

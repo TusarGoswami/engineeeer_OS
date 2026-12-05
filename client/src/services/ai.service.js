@@ -7,7 +7,7 @@ export const aiService = {
   async streamAssistant({ query, subjectId, conversationId, onMeta, onToken, onDone, onError }) {
     const baseURL = import.meta.env.VITE_API_URL || '/api/v1';
 
-    const doFetch = (token) =>
+    const doFetch = token =>
       fetch(`${baseURL}/ai/assistant/stream`, {
         method: 'POST',
         credentials: 'include',

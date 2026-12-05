@@ -19,13 +19,17 @@ export class OAuthService {
     // Development / Test mock fallback (never permitted in production)
     if (env.NODE_ENV !== 'production' && (!env.GOOGLE_CLIENT_ID || isMockCode)) {
       logger.info('Using mock Google OAuth authentication in development');
-      return OAuthService._findOrCreateUser({
-        provider: 'google',
-        oauthId: 'google_demo_1092837465',
-        email: 'alex.engineer@gmail.com',
-        name: 'Alex Rivera',
-        avatarUrl: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=200&fit=crop&crop=faces',
-      }, context);
+      return OAuthService._findOrCreateUser(
+        {
+          provider: 'google',
+          oauthId: 'google_demo_1092837465',
+          email: 'alex.engineer@gmail.com',
+          name: 'Alex Rivera',
+          avatarUrl:
+            'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=200&fit=crop&crop=faces',
+        },
+        context
+      );
     }
 
     if (!env.GOOGLE_CLIENT_ID) {
@@ -65,13 +69,16 @@ export class OAuthService {
       throw new BadRequestError('A verified Google email is required');
     }
 
-    return OAuthService._findOrCreateUser({
-      provider: 'google',
-      oauthId: profile.id,
-      email: profile.email,
-      name: profile.name || profile.email.split('@')[0],
-      avatarUrl: profile.picture || '',
-    }, context);
+    return OAuthService._findOrCreateUser(
+      {
+        provider: 'google',
+        oauthId: profile.id,
+        email: profile.email,
+        name: profile.name || profile.email.split('@')[0],
+        avatarUrl: profile.picture || '',
+      },
+      context
+    );
   }
 
   // ── GitHub ──────────────────────────────────────────────────────────────────
@@ -84,14 +91,17 @@ export class OAuthService {
     // Development / Test mock fallback (never permitted in production)
     if (env.NODE_ENV !== 'production' && (!env.GITHUB_CLIENT_ID || isMockCode)) {
       logger.info('Using mock GitHub OAuth authentication in development');
-      return OAuthService._findOrCreateUser({
-        provider: 'github',
-        oauthId: 'github_demo_987654321',
-        email: 'tusar.dev@github.com',
-        name: 'Tusar Goswami',
-        avatarUrl: 'https://avatars.githubusercontent.com/u/1024025?v=4',
-        githubHandle: 'tusargoswami',
-      }, context);
+      return OAuthService._findOrCreateUser(
+        {
+          provider: 'github',
+          oauthId: 'github_demo_987654321',
+          email: 'tusar.dev@github.com',
+          name: 'Tusar Goswami',
+          avatarUrl: 'https://avatars.githubusercontent.com/u/1024025?v=4',
+          githubHandle: 'tusargoswami',
+        },
+        context
+      );
     }
 
     if (!env.GITHUB_CLIENT_ID) {
@@ -135,16 +145,22 @@ export class OAuthService {
     const email = Array.isArray(emails)
       ? emails.find(e => e.primary && e.verified)?.email || emails.find(e => e.verified)?.email
       : null;
-    if (!email) throw new BadRequestError('A verified GitHub email is required. Please verify your email on GitHub.');
+    if (!email)
+      throw new BadRequestError(
+        'A verified GitHub email is required. Please verify your email on GitHub.'
+      );
 
-    return OAuthService._findOrCreateUser({
-      provider: 'github',
-      oauthId: String(profile.id),
-      email,
-      name: profile.name || profile.login,
-      avatarUrl: profile.avatar_url || '',
-      githubHandle: profile.login || '',
-    }, context);
+    return OAuthService._findOrCreateUser(
+      {
+        provider: 'github',
+        oauthId: String(profile.id),
+        email,
+        name: profile.name || profile.login,
+        avatarUrl: profile.avatar_url || '',
+        githubHandle: profile.login || '',
+      },
+      context
+    );
   }
 
   // ── Shared: find-or-create + issue tokens ──────────────────────────────────
@@ -163,7 +179,9 @@ export class OAuthService {
         const updateFields = {
           isEmailVerified: true,
           ...(avatarUrl && !user.profile?.avatarUrl ? { 'profile.avatarUrl': avatarUrl } : {}),
-          ...(githubHandle && !user.profile?.githubHandle ? { 'profile.githubHandle': githubHandle } : {}),
+          ...(githubHandle && !user.profile?.githubHandle
+            ? { 'profile.githubHandle': githubHandle }
+            : {}),
         };
         if (!user.oauthProvider) {
           updateFields.oauthProvider = provider;

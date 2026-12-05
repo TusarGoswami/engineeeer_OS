@@ -59,7 +59,7 @@ export const RegisterPage = () => {
   });
 
   // ── Original submission handler — UNTOUCHED ────────────────────────────────
-  const onSubmit = async (values) => {
+  const onSubmit = async values => {
     setServerError('');
     try {
       await registerAuth(values);
@@ -158,7 +158,7 @@ export const RegisterPage = () => {
             rightIcon={
               <button
                 type="button"
-                onClick={() => setShowPassword((v) => !v)}
+                onClick={() => setShowPassword(v => !v)}
                 className="min-w-[28px] min-h-[28px] inline-flex items-center justify-center text-surface-400 transition-colors duration-150 hover:text-surface-100 rounded-md focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/40"
                 aria-label={showPassword ? 'Hide characters' : 'Show characters'}
                 aria-pressed={showPassword}
@@ -206,7 +206,7 @@ export const RegisterPage = () => {
               error={errors.semester?.message}
               {...register('semester')}
             >
-              {[1, 2, 3, 4, 5, 6, 7, 8].map((s) => (
+              {[1, 2, 3, 4, 5, 6, 7, 8].map(s => (
                 <option key={s} value={s} className="bg-card text-surface-100">
                   Semester {s}
                 </option>

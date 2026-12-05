@@ -8,31 +8,82 @@ import { RouteFallback } from '../components/RouteFallback.jsx';
 import { ErrorBoundary } from '../components/ErrorBoundary.jsx';
 
 const lazyRoute = (loader, exportName) =>
-  lazy(() => loader().then((mod) => ({ default: mod[exportName] || mod.default })));
+  lazy(() => loader().then(mod => ({ default: mod[exportName] || mod.default })));
 
 // Route-level code-split pages
 const LandingPage = lazyRoute(() => import('../features/landing/LandingPage.jsx'), 'LandingPage');
 const LoginPage = lazyRoute(() => import('../features/auth/LoginPage.jsx'), 'LoginPage');
 const RegisterPage = lazyRoute(() => import('../features/auth/RegisterPage.jsx'), 'RegisterPage');
-const OAuthCallbackPage = lazyRoute(() => import('../features/auth/OAuthCallbackPage.jsx'), 'OAuthCallbackPage');
-const DashboardPage = lazyRoute(() => import('../features/dashboard/DashboardPage.jsx'), 'DashboardPage');
+const OAuthCallbackPage = lazyRoute(
+  () => import('../features/auth/OAuthCallbackPage.jsx'),
+  'OAuthCallbackPage'
+);
+const DashboardPage = lazyRoute(
+  () => import('../features/dashboard/DashboardPage.jsx'),
+  'DashboardPage'
+);
 const ProfilePage = lazyRoute(() => import('../features/profile/ProfilePage.jsx'), 'ProfilePage');
-const PublicProfilePage = lazyRoute(() => import('../features/profile/PublicProfilePage.jsx'), 'PublicProfilePage');
-const AcademicsPage = lazyRoute(() => import('../features/academics/AcademicsPage.jsx'), 'AcademicsPage');
-const CodingCataloguePage = lazyRoute(() => import('../features/coding/CodingCataloguePage.jsx'), 'CodingCataloguePage');
-const ProblemSolvePage = lazyRoute(() => import('../features/coding/ProblemSolvePage.jsx'), 'ProblemSolvePage');
-const GateCataloguePage = lazyRoute(() => import('../features/gate/GateCataloguePage.jsx'), 'GateCataloguePage');
+const PublicProfilePage = lazyRoute(
+  () => import('../features/profile/PublicProfilePage.jsx'),
+  'PublicProfilePage'
+);
+const AcademicsPage = lazyRoute(
+  () => import('../features/academics/AcademicsPage.jsx'),
+  'AcademicsPage'
+);
+const CodingCataloguePage = lazyRoute(
+  () => import('../features/coding/CodingCataloguePage.jsx'),
+  'CodingCataloguePage'
+);
+const ProblemSolvePage = lazyRoute(
+  () => import('../features/coding/ProblemSolvePage.jsx'),
+  'ProblemSolvePage'
+);
+const GateCataloguePage = lazyRoute(
+  () => import('../features/gate/GateCataloguePage.jsx'),
+  'GateCataloguePage'
+);
 const GateTestPage = lazyRoute(() => import('../features/gate/GateTestPage.jsx'), 'GateTestPage');
-const GateResultPage = lazyRoute(() => import('../features/gate/GateResultPage.jsx'), 'GateResultPage');
-const AiAssistantPage = lazyRoute(() => import('../features/ai-assistant/AiAssistantPage.jsx'), 'AiAssistantPage');
-const InterviewHubPage = lazyRoute(() => import('../features/interviews/InterviewHubPage.jsx'), 'InterviewHubPage');
-const InterviewSessionPage = lazyRoute(() => import('../features/interviews/InterviewSessionPage.jsx'), 'InterviewSessionPage');
-const AssessmentCataloguePage = lazyRoute(() => import('../features/assessments/AssessmentCataloguePage.jsx'), 'AssessmentCataloguePage');
-const AssessmentTakePage = lazyRoute(() => import('../features/assessments/AssessmentTakePage.jsx'), 'AssessmentTakePage');
-const AssessmentReviewPage = lazyRoute(() => import('../features/assessments/AssessmentReviewPage.jsx'), 'AssessmentReviewPage');
-const CommunityForumPage = lazyRoute(() => import('../features/community/CommunityForumPage.jsx'), 'CommunityForumPage');
-const PostDetailPage = lazyRoute(() => import('../features/community/PostDetailPage.jsx'), 'PostDetailPage');
-const AdminStudioPage = lazyRoute(() => import('../features/admin/AdminStudioPage.jsx'), 'AdminStudioPage');
+const GateResultPage = lazyRoute(
+  () => import('../features/gate/GateResultPage.jsx'),
+  'GateResultPage'
+);
+const AiAssistantPage = lazyRoute(
+  () => import('../features/ai-assistant/AiAssistantPage.jsx'),
+  'AiAssistantPage'
+);
+const InterviewHubPage = lazyRoute(
+  () => import('../features/interviews/InterviewHubPage.jsx'),
+  'InterviewHubPage'
+);
+const InterviewSessionPage = lazyRoute(
+  () => import('../features/interviews/InterviewSessionPage.jsx'),
+  'InterviewSessionPage'
+);
+const AssessmentCataloguePage = lazyRoute(
+  () => import('../features/assessments/AssessmentCataloguePage.jsx'),
+  'AssessmentCataloguePage'
+);
+const AssessmentTakePage = lazyRoute(
+  () => import('../features/assessments/AssessmentTakePage.jsx'),
+  'AssessmentTakePage'
+);
+const AssessmentReviewPage = lazyRoute(
+  () => import('../features/assessments/AssessmentReviewPage.jsx'),
+  'AssessmentReviewPage'
+);
+const CommunityForumPage = lazyRoute(
+  () => import('../features/community/CommunityForumPage.jsx'),
+  'CommunityForumPage'
+);
+const PostDetailPage = lazyRoute(
+  () => import('../features/community/PostDetailPage.jsx'),
+  'PostDetailPage'
+);
+const AdminStudioPage = lazyRoute(
+  () => import('../features/admin/AdminStudioPage.jsx'),
+  'AdminStudioPage'
+);
 
 export const router = createBrowserRouter([
   // Public Landing Page (Redirects authenticated visitors to /dashboard)

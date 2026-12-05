@@ -26,8 +26,8 @@ vi.mock('@monaco-editor/react', () => ({
         data-language={language}
         data-theme={theme}
         value={value}
-        onChange={(e) => onChange(e.target.value)}
-        ref={(el) => {
+        onChange={e => onChange(e.target.value)}
+        ref={el => {
           if (el && onMount && !el.dataset.mounted) {
             el.dataset.mounted = '1';
             onMount(
@@ -143,12 +143,12 @@ describe('Coding Platform Module (Module 3)', () => {
     // Client sorting by title (LRU Cache -> Two Sum -> Word Ladder)
     const sortSelect = screen.getByLabelText('Sort problems');
     fireEvent.change(sortSelect, { target: { value: 'title' } });
-    const titlesByAlpha = screen.getAllByRole('heading', { level: 3 }).map((el) => el.textContent);
+    const titlesByAlpha = screen.getAllByRole('heading', { level: 3 }).map(el => el.textContent);
     expect(titlesByAlpha).toEqual(['LRU Cache', 'Two Sum', 'Word Ladder']);
 
     // Client sorting by difficulty ascending (Easy -> Medium -> Hard)
     fireEvent.change(sortSelect, { target: { value: 'diff-asc' } });
-    const titlesByDiff = screen.getAllByRole('heading', { level: 3 }).map((el) => el.textContent);
+    const titlesByDiff = screen.getAllByRole('heading', { level: 3 }).map(el => el.textContent);
     expect(titlesByDiff).toEqual(['Two Sum', 'LRU Cache', 'Word Ladder']);
 
     // Difficulty filter, topic tag filter, and keyword search trigger backend params
@@ -267,7 +267,9 @@ describe('Coding Platform Module (Module 3)', () => {
 
     // Schema alignment checks (statementMarkdown, sample output, object constraints)
     expect(await screen.findByRole('heading', { name: 'Two Sum' })).toBeInTheDocument();
-    expect(screen.getByText('Find two distinct indices whose values sum to target.')).toBeInTheDocument();
+    expect(
+      screen.getByText('Find two distinct indices whose values sum to target.')
+    ).toBeInTheDocument();
     expect(screen.getByText('0 1')).toBeInTheDocument();
     expect(screen.getByText('Time: 1500 ms')).toBeInTheDocument();
     expect(screen.getByText('Memory: 256 MB')).toBeInTheDocument();
@@ -339,8 +341,9 @@ describe('Coding Platform Module (Module 3)', () => {
     // Inspect hidden testcase breakdown redaction
     fireEvent.click(screen.getByRole('button', { name: /Case 2/i }));
     expect(
-      screen.getByText(/Hidden system test case used for validation\. Inputs and outputs are redacted\./)
+      screen.getByText(
+        /Hidden system test case used for validation\. Inputs and outputs are redacted\./
+      )
     ).toBeInTheDocument();
   });
 });
-

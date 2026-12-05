@@ -49,4 +49,3 @@ export function validateImageMagicBytes(buffer) {
 }
 
 export default validateImageMagicBytes;
-

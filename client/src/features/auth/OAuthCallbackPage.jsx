@@ -15,7 +15,9 @@ export const OAuthCallbackPage = () => {
     executedRef.current = true;
 
     const code = searchParams.get('code');
-    const provider = searchParams.get('provider') || (window.location.search.includes('google') ? 'google' : 'github');
+    const provider =
+      searchParams.get('provider') ||
+      (window.location.search.includes('google') ? 'google' : 'github');
     const redirectUri = `${window.location.origin}/auth/callback?provider=${provider}`;
 
     if (!code) {

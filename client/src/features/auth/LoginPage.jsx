@@ -41,7 +41,7 @@ export const LoginPage = () => {
   });
 
   // ── Original Form Submission Logic — UNTOUCHED ────────────────────────────
-  const onSubmit = async (data) => {
+  const onSubmit = async data => {
     try {
       setServerError('');
       await login(data);
@@ -135,7 +135,7 @@ export const LoginPage = () => {
             rightIcon={
               <button
                 type="button"
-                onClick={() => setShowPassword((v) => !v)}
+                onClick={() => setShowPassword(v => !v)}
                 className="min-w-[28px] min-h-[28px] inline-flex items-center justify-center text-surface-400 transition-colors duration-150 hover:text-surface-100 rounded-md focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/40"
                 aria-label={showPassword ? 'Hide characters' : 'Show characters'}
                 aria-pressed={showPassword}
@@ -205,9 +205,8 @@ export const LoginPage = () => {
           {serverError && (
             <p className="mt-3 rounded-lg border border-surface-700 bg-elevated/60 p-2.5 text-[11px] text-surface-400">
               <span className="font-semibold text-surface-200">New machine or fresh clone?</span>{' '}
-              Run{' '}
-              <code className="font-mono text-brand-700 dark:text-brand-400">npm run seed</code> in the terminal to
-              load demo accounts.
+              Run <code className="font-mono text-brand-700 dark:text-brand-400">npm run seed</code>{' '}
+              in the terminal to load demo accounts.
             </p>
           )}
         </div>

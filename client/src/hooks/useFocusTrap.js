@@ -34,8 +34,7 @@ export function useFocusTrap({
   useEffect(() => {
     if (!isOpen) return undefined;
 
-    previousFocusedRef.current =
-      typeof document !== 'undefined' ? document.activeElement : null;
+    previousFocusedRef.current = typeof document !== 'undefined' ? document.activeElement : null;
 
     let previousOverflow = '';
     if (lockScroll && typeof document !== 'undefined') {
@@ -62,7 +61,7 @@ export function useFocusTrap({
       }
     }, 0);
 
-    const handleKeyDown = (e) => {
+    const handleKeyDown = e => {
       if (e.key === 'Escape') {
         onCloseRef.current?.();
         return;
@@ -73,7 +72,7 @@ export function useFocusTrap({
       if (!root) return;
 
       const focusables = Array.from(root.querySelectorAll(FOCUSABLE_SELECTOR)).filter(
-        (el) => el.getAttribute('aria-hidden') !== 'true'
+        el => el.getAttribute('aria-hidden') !== 'true'
       );
 
       if (focusables.length === 0) {
@@ -118,4 +117,3 @@ export function useFocusTrap({
 }
 
 export default useFocusTrap;
-

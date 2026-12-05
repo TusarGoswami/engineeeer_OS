@@ -136,4 +136,3 @@ describe('Application Shell Layouts (Phase 1 Foundation)', () => {
     expect(screen.getByText('Login Form Slot')).toBeInTheDocument();
   });
 });
-

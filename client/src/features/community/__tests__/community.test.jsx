@@ -166,7 +166,7 @@ describe('Community Module (Module 8)', () => {
 
     // Client sorting by Most Upvoted puts post-2 (27) before post-1 (19)
     fireEvent.change(screen.getByLabelText('Sort discussions'), { target: { value: 'top' } });
-    const headings = screen.getAllByRole('heading', { level: 3 }).map((el) => el.textContent);
+    const headings = screen.getAllByRole('heading', { level: 3 }).map(el => el.textContent);
     expect(headings[0]).toBe('Deep dive on Belady Anomaly in FIFO paging');
 
     // Category filter -> Ask a Senior
@@ -269,4 +269,3 @@ describe('Community Module (Module 8)', () => {
     expect(await screen.findByText('Follow up question on quorum writes.')).toBeInTheDocument();
   });
 });
-

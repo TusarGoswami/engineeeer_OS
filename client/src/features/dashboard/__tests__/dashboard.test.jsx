@@ -191,7 +191,10 @@ describe('Redesigned DashboardPage Component (Phase 7)', () => {
     expect(within(heroSection).getByText('Daily Challenge: Two Sum')).toBeInTheDocument();
     expect(within(heroSection).getByText('Review Computer Networks Notes')).toBeInTheDocument();
     expect(within(heroSection).getByText('Take GATE Mock: Data Structures')).toBeInTheDocument();
-    const codingLink = within(heroSection).getByText('Daily Challenge: Two Sum').closest('li')?.querySelector('a');
+    const codingLink = within(heroSection)
+      .getByText('Daily Challenge: Two Sum')
+      .closest('li')
+      ?.querySelector('a');
     expect(codingLink).toHaveAttribute('href', '/coding');
 
     // 3. Check Consistency Heatmap
@@ -252,7 +255,9 @@ describe('Redesigned DashboardPage Component (Phase 7)', () => {
     });
 
     // Snooze task
-    fireEvent.click(screen.getByRole('button', { name: /Snooze Take GATE Mock: Data Structures/i }));
+    fireEvent.click(
+      screen.getByRole('button', { name: /Snooze Take GATE Mock: Data Structures/i })
+    );
     await waitFor(() => {
       expect(dashboardService.updateTask).toHaveBeenCalledWith('task-3', 'snoozed');
     });
@@ -260,9 +265,15 @@ describe('Redesigned DashboardPage Component (Phase 7)', () => {
     // Workspace navigation destinations preserved
     expect(screen.getByText('Open Monaco Sandbox').closest('a')).toHaveAttribute('href', '/coding');
     expect(screen.getByText('Take GATE Mock').closest('a')).toHaveAttribute('href', '/gate');
-    expect(screen.getByText('Browse Curriculum').closest('a')).toHaveAttribute('href', '/academics');
+    expect(screen.getByText('Browse Curriculum').closest('a')).toHaveAttribute(
+      'href',
+      '/academics'
+    );
     expect(screen.getByText('Open AI Chat').closest('a')).toHaveAttribute('href', '/ai-assistant');
-    expect(screen.getByText('Start Interview Session').closest('a')).toHaveAttribute('href', '/interviews');
+    expect(screen.getByText('Start Interview Session').closest('a')).toHaveAttribute(
+      'href',
+      '/interviews'
+    );
     expect(screen.getByText('Enter Community').closest('a')).toHaveAttribute('href', '/community');
     expect(screen.getByText('Review Topic').closest('a')).toHaveAttribute(
       'href',
@@ -274,4 +285,3 @@ describe('Redesigned DashboardPage Component (Phase 7)', () => {
     expect(screen.getByText(/Download PNG/i)).toBeInTheDocument();
   });
 });
-

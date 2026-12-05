@@ -158,11 +158,7 @@
   --pc-accent-bright: #ff5500;
   --pc-accent-soft: #c2410c;
   --pc-accent-bg: rgba(234, 88, 12, 0.12);
-  --pc-glass: linear-gradient(
-    135deg,
-    rgba(255, 255, 255, 0.65) 0%,
-    rgba(255, 107, 43, 0.05) 100%
-  );
+  --pc-glass: linear-gradient(135deg, rgba(255, 255, 255, 0.65) 0%, rgba(255, 107, 43, 0.05) 100%);
   --pc-glass-border: rgba(255, 107, 43, 0.45);
   --pc-circle-bg: rgba(255, 94, 26, 0.11);
   --pc-circle-border: rgba(234, 88, 12, 0.34);
@@ -237,7 +233,7 @@
   --pc-bg: linear-gradient(155deg, #0d1526 0%, #141f35 65%, #1d1a22 100%);
   --pc-surface: #182338;
   --pc-surface-subtle: #1e2c45;
-  --pc-border: rgba(224, 145, 75, 0.30);
+  --pc-border: rgba(224, 145, 75, 0.3);
   --pc-border-subtle: rgba(224, 145, 75, 0.18);
   --pc-border-hover: rgba(244, 162, 97, 0.56);
   --pc-text-primary: #faf4e8;
@@ -259,7 +255,9 @@
 
 /* Collegiate double-rule glass border */
 #engineeros-profile-card.pc-card.pc-theme-varsity .pc-glass-layer {
-  box-shadow: inset 0 0 0 1px var(--pc-border), inset 0 0 0 4px transparent;
+  box-shadow:
+    inset 0 0 0 1px var(--pc-border),
+    inset 0 0 0 4px transparent;
 }
 
 #engineeros-profile-card.pc-card.pc-theme-varsity .pc-panel {
@@ -273,15 +271,15 @@
 #engineeros-profile-card.pc-card.pc-theme-blueprint {
   --pc-bg-base: #eef4fc;
   --pc-bg:
-    linear-gradient(to right, rgba(29, 78, 216, 0.10) 1px, transparent 1px) 0 0 / 48px 48px,
-    linear-gradient(to bottom, rgba(29, 78, 216, 0.10) 1px, transparent 1px) 0 0 / 48px 48px,
+    linear-gradient(to right, rgba(29, 78, 216, 0.1) 1px, transparent 1px) 0 0 / 48px 48px,
+    linear-gradient(to bottom, rgba(29, 78, 216, 0.1) 1px, transparent 1px) 0 0 / 48px 48px,
     linear-gradient(to right, rgba(29, 78, 216, 0.05) 1px, transparent 1px) 0 0 / 12px 12px,
     linear-gradient(to bottom, rgba(29, 78, 216, 0.05) 1px, transparent 1px) 0 0 / 12px 12px,
     linear-gradient(155deg, #f4f8ff 0%, #e7f0fb 100%);
   --pc-surface: rgba(255, 255, 255, 0.92);
   --pc-surface-subtle: #e9f1fc;
   --pc-border: rgba(30, 64, 175, 0.28);
-  --pc-border-subtle: rgba(30, 64, 175, 0.20);
+  --pc-border-subtle: rgba(30, 64, 175, 0.2);
   --pc-border-hover: rgba(224, 83, 21, 0.62);
   --pc-text-primary: #0b2347;
   --pc-text-secondary: #2e4f7d;

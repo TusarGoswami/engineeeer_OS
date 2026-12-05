@@ -58,8 +58,8 @@ export class Judge0Client extends IJudge0Adapter {
   }) {
     const languageId = JUDGE0_LANGUAGE_IDS[language] || 71; // Default Python
 
-    const encodeBase64 = (val) => Buffer.from(val || '', 'utf8').toString('base64');
-    const decodeBase64 = (val) => (val ? Buffer.from(val, 'base64').toString('utf8') : null);
+    const encodeBase64 = val => Buffer.from(val || '', 'utf8').toString('base64');
+    const decodeBase64 = val => (val ? Buffer.from(val, 'base64').toString('utf8') : null);
 
     const payload = {
       source_code: encodeBase64(sourceCode),
@@ -85,15 +85,12 @@ export class Judge0Client extends IJudge0Adapter {
       }
     }
 
-    const response = await fetch(
-      `${this.apiUrl}/submissions?base64_encoded=true&wait=true`,
-      {
-        method: 'POST',
-        headers,
-        body: JSON.stringify(payload),
-        signal: AbortSignal.timeout(22000),
-      }
-    );
+    const response = await fetch(`${this.apiUrl}/submissions?base64_encoded=true&wait=true`, {
+      method: 'POST',
+      headers,
+      body: JSON.stringify(payload),
+      signal: AbortSignal.timeout(22000),
+    });
 
     if (!response.ok) {
       const err = new Error(`Judge0 HTTP ${response.status}`);

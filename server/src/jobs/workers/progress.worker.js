@@ -67,7 +67,9 @@ export class ProgressWorkerService {
       summary.lastActiveDate = streakInfo.lastActiveDate;
 
       if (eventId) {
-        summary.processedEventIds = [...(summary.processedEventIds || []), String(eventId)].slice(-200);
+        summary.processedEventIds = [...(summary.processedEventIds || []), String(eventId)].slice(
+          -200
+        );
       }
 
       await summary.save();
@@ -95,7 +97,7 @@ export class ProgressWorkerService {
    */
   static async aggregateAcademics(summary, userId) {
     const progressRecords = await AcademicProgress.find({ userId }).lean();
-    const subjectIds = progressRecords.map((p) => p.subjectId);
+    const subjectIds = progressRecords.map(p => p.subjectId);
     const subjects = await Subject.find({ _id: { $in: subjectIds } }).lean();
 
     let totalTopics = 0;
@@ -132,8 +134,7 @@ export class ProgressWorkerService {
       }
 
       summary.codingStats.totalSubmissions = (summary.codingStats.totalSubmissions || 0) + 1;
-      summary.codingStats.acceptedSubmissions =
-        (summary.codingStats.acceptedSubmissions || 0) + 1;
+      summary.codingStats.acceptedSubmissions = (summary.codingStats.acceptedSubmissions || 0) + 1;
       summary.codingStats.accuracyRate = Math.round(
         (summary.codingStats.acceptedSubmissions / summary.codingStats.totalSubmissions) * 100
       );

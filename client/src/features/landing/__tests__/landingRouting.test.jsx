@@ -86,9 +86,9 @@ describe('Phase 3 Landing Page Routing, /signup Alias & Auth Redirects', () => {
   });
 
   it('defines /, /login, /register, /signup, and /dashboard in application router config', () => {
-    const paths = router.routes.flatMap((route) => [
+    const paths = router.routes.flatMap(route => [
       route.path,
-      ...(route.children?.map((c) => c.path) || []),
+      ...(route.children?.map(c => c.path) || []),
     ]);
 
     expect(paths).toContain('/');
@@ -115,12 +115,16 @@ describe('Phase 3 Landing Page Routing, /signup Alias & Auth Redirects', () => {
     expect(getStartedLinks[0]).toHaveAttribute('href', '/signup');
     fireEvent.click(getStartedLinks[0]);
 
-    expect(await screen.findByRole('heading', { name: /Create your account/i })).toBeInTheDocument();
+    expect(
+      await screen.findByRole('heading', { name: /Create your account/i })
+    ).toBeInTheDocument();
     expect(screen.getAllByText(/Developer Productivity Platform/i).length).toBeGreaterThan(0);
     unmount();
 
     renderAppRoutes('/register');
-    expect(await screen.findByRole('heading', { name: /Create your account/i })).toBeInTheDocument();
+    expect(
+      await screen.findByRole('heading', { name: /Create your account/i })
+    ).toBeInTheDocument();
     expect(screen.getAllByText(/Developer Productivity Platform/i).length).toBeGreaterThan(0);
   });
 
@@ -197,7 +201,9 @@ describe('Phase 3 Landing Page Routing, /signup Alias & Auth Redirects', () => {
 
     renderAppRoutes('/signup');
 
-    expect(await screen.findByRole('heading', { name: /Create your account/i })).toBeInTheDocument();
+    expect(
+      await screen.findByRole('heading', { name: /Create your account/i })
+    ).toBeInTheDocument();
 
     fireEvent.change(screen.getByLabelText(/Full Name/i), {
       target: { value: 'Priya Sharma' },
@@ -219,4 +225,3 @@ describe('Phase 3 Landing Page Routing, /signup Alias & Auth Redirects', () => {
     expect(await screen.findByText('Protected Dashboard View')).toBeInTheDocument();
   });
 });
-

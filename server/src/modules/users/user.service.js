@@ -56,7 +56,11 @@ export class UserService {
     };
 
     for (const nestedKey of ['profile', 'profileSettings', 'settings']) {
-      if (sanitized[nestedKey] && typeof sanitized[nestedKey] === 'object' && !Array.isArray(sanitized[nestedKey])) {
+      if (
+        sanitized[nestedKey] &&
+        typeof sanitized[nestedKey] === 'object' &&
+        !Array.isArray(sanitized[nestedKey])
+      ) {
         flattenNested(nestedKey, sanitized[nestedKey]);
         delete sanitized[nestedKey];
       }
@@ -118,7 +122,11 @@ export class UserService {
     }
 
     // Upload new files
-    await storageAdapter.upload({ key: avatarKey, buffer: avatarBuffer, contentType: 'image/webp' });
+    await storageAdapter.upload({
+      key: avatarKey,
+      buffer: avatarBuffer,
+      contentType: 'image/webp',
+    });
     await storageAdapter.upload({ key: thumbKey, buffer: thumbBuffer, contentType: 'image/webp' });
 
     const newVersion = (user.avatarVersion || 1) + 1;

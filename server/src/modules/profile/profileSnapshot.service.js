@@ -50,20 +50,20 @@ export class ProfileSnapshotService {
    * Compute consecutive active day streaks for user
    */
   static async calculateStreaks(userId, timezone = 'UTC') {
-    const activities = await DailyActivity.find({ userId })
-      .sort({ date: -1 })
-      .limit(365)
-      .lean();
+    const activities = await DailyActivity.find({ userId }).sort({ date: -1 }).limit(365).lean();
 
     if (!activities.length) {
       return { currentStreak: 0, longestStreak: 0, totalActiveDays: 0, lastActiveDate: '' };
     }
 
-    const totalActiveDays = await DailyActivity.countDocuments({ userId, 'counts.total': { $gt: 0 } });
-    const dates = new Set(activities.map((a) => a.date));
+    const totalActiveDays = await DailyActivity.countDocuments({
+      userId,
+      'counts.total': { $gt: 0 },
+    });
+    const dates = new Set(activities.map(a => a.date));
 
     // Helper to step backward by exact calendar days (YYYY-MM-DD) without server-local DST drift
-    const prevCalendarDay = (ymd) => {
+    const prevCalendarDay = ymd => {
       const [y, m, d] = ymd.split('-').map(Number);
       const dt = new Date(Date.UTC(y, m - 1, d - 1));
       return dt.toISOString().slice(0, 10);
@@ -160,7 +160,9 @@ export class ProfileSnapshotService {
       mediumCount: summary.codingStats?.mediumCount || 0,
       hardCount: summary.codingStats?.hardCount || 0,
       accuracy: summary.codingStats?.accuracyRate || 0,
-      ranking: summary.codingStats?.solvedCount ? Math.max(1, 500 - summary.codingStats.solvedCount * 3) : 0,
+      ranking: summary.codingStats?.solvedCount
+        ? Math.max(1, 500 - summary.codingStats.solvedCount * 3)
+        : 0,
     };
 
     const bestGateAttempt = await GateAttempt.findOne({ userId })
@@ -168,28 +170,25 @@ export class ProfileSnapshotService {
       .populate('testId', 'subject title')
       .lean();
 
-    const gateAccuracy =
-      summary.gateStats?.accuracyRate ??
-      bestGateAttempt?.accuracyRate ??
-      0;
-    const gateBestScore =
-      bestGateAttempt?.score ??
-      summary.gateStats?.averageScore ??
-      0;
+    const gateAccuracy = summary.gateStats?.accuracyRate ?? bestGateAttempt?.accuracyRate ?? 0;
+    const gateBestScore = bestGateAttempt?.score ?? summary.gateStats?.averageScore ?? 0;
 
     const gateStats = {
       testsTaken: summary.gateStats?.testsAttempted || 0,
       averageScore: summary.gateStats?.averageScore || 0,
       bestScore: gateBestScore,
       accuracy: gateAccuracy,
-      percentile: summary.gateStats?.averageScore ? Math.min(99, Math.round(summary.gateStats.averageScore * 1.1)) : 0,
+      percentile: summary.gateStats?.averageScore
+        ? Math.min(99, Math.round(summary.gateStats.averageScore * 1.1))
+        : 0,
       topSubject: bestGateAttempt?.testId?.subject || '',
     };
 
     const interviewStats = {
       completedCount: summary.interviewStats?.sessionsCompleted || 0,
       averageReadiness: summary.interviewStats?.averageReadinessScore || 0,
-      level: (summary.interviewStats?.averageReadinessScore || 0) >= 80 ? 'Advanced' : 'Intermediate',
+      level:
+        (summary.interviewStats?.averageReadinessScore || 0) >= 80 ? 'Advanced' : 'Intermediate',
     };
 
     const academicStats = {
@@ -231,17 +230,12 @@ export class ProfileSnapshotService {
     const userBadges = await UserBadge.find({ userId }).sort({ earnedAt: -1 }).lean();
 
     // Query 365-day activity rollup
-    const dailyRollups = await DailyActivity.find({ userId })
-      .sort({ date: -1 })
-      .limit(365)
-      .lean();
+    const dailyRollups = await DailyActivity.find({ userId }).sort({ date: -1 }).limit(365).lean();
 
-    const recentActivity = [...dailyRollups]
-      .reverse()
-      .map((d) => ({
-        date: d.date,
-        count: d.counts?.total || 0,
-      }));
+    const recentActivity = [...dailyRollups].reverse().map(d => ({
+      date: d.date,
+      count: d.counts?.total || 0,
+    }));
 
     // Derived domain skills (mark verified only when real progress > 0 exists)
     const codingSkillScore = Math.min(100, (codingStats.solvedCount || 0) * 4);
@@ -250,14 +244,38 @@ export class ProfileSnapshotService {
     const interviewSkillScore = interviewStats.averageReadiness || 0;
 
     const topSkills = [
-      { name: 'Algorithms & Data Structures', category: 'coding', score: codingSkillScore, level: codingStats.solvedCount > 25 ? 'Master' : 'Proficient', verified: codingSkillScore > 0 },
-      { name: 'GATE Core Concepts', category: 'gate', score: gateSkillScore, level: gateSkillScore > 70 ? 'Advanced' : 'Practicing', verified: gateSkillScore > 0 },
-      { name: 'Semester Academics', category: 'academics', score: academicSkillScore, level: `${academicSkillScore}% Done`, verified: academicSkillScore > 0 },
-      { name: 'Technical Communication', category: 'interviews', score: interviewSkillScore, level: interviewStats.level, verified: interviewSkillScore > 0 },
+      {
+        name: 'Algorithms & Data Structures',
+        category: 'coding',
+        score: codingSkillScore,
+        level: codingStats.solvedCount > 25 ? 'Master' : 'Proficient',
+        verified: codingSkillScore > 0,
+      },
+      {
+        name: 'GATE Core Concepts',
+        category: 'gate',
+        score: gateSkillScore,
+        level: gateSkillScore > 70 ? 'Advanced' : 'Practicing',
+        verified: gateSkillScore > 0,
+      },
+      {
+        name: 'Semester Academics',
+        category: 'academics',
+        score: academicSkillScore,
+        level: `${academicSkillScore}% Done`,
+        verified: academicSkillScore > 0,
+      },
+      {
+        name: 'Technical Communication',
+        category: 'interviews',
+        score: interviewSkillScore,
+        level: interviewStats.level,
+        verified: interviewSkillScore > 0,
+      },
     ];
 
     const topicTags = Array.isArray(summary.codingStats?.topicCoverage)
-      ? summary.codingStats.topicCoverage.filter((tag) => typeof tag === 'string' && tag.trim())
+      ? summary.codingStats.topicCoverage.filter(tag => typeof tag === 'string' && tag.trim())
       : [];
 
     const snapshotData = {
@@ -285,7 +303,7 @@ export class ProfileSnapshotService {
       topicTags,
       badges: userBadges,
       recentActivity,
-      version: (user.avatarVersion || 1),
+      version: user.avatarVersion || 1,
       lastAggregatedAt: new Date(),
     };
 

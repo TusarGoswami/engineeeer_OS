@@ -29,22 +29,48 @@ router.get('/problems/:id', AdminController.getProblemById);
 router.post('/problems', validate({ body: createProblemSchema }), AdminController.createProblem);
 router.put('/problems/:id', validate({ body: updateProblemSchema }), AdminController.updateProblem);
 router.delete('/problems/:id', AdminController.deleteProblem);
-router.post('/problems/:id/testcases', validate({ body: createTestCaseSchema }), AdminController.addTestCase);
+router.post(
+  '/problems/:id/testcases',
+  validate({ body: createTestCaseSchema }),
+  AdminController.addTestCase
+);
 router.delete('/problems/:id/testcases/:testCaseId', AdminController.deleteTestCase);
 
 // Assessment Creator & Scheduler
 router.get('/assessments', AdminController.getAssessments);
-router.post('/assessments', validate({ body: createAssessmentSchema }), AdminController.createAssessment);
-router.put('/assessments/:id', validate({ body: updateAssessmentSchema }), AdminController.updateAssessment);
+router.post(
+  '/assessments',
+  validate({ body: createAssessmentSchema }),
+  AdminController.createAssessment
+);
+router.put(
+  '/assessments/:id',
+  validate({ body: updateAssessmentSchema }),
+  AdminController.updateAssessment
+);
 router.delete('/assessments/:id', AdminController.deleteAssessment);
 
 // Student Integrity Moderation Queue
 router.get('/integrity-signals', AdminController.getIntegritySignals);
-router.post('/attempts/:attemptId/verdict', validate({ body: integrityVerdictSchema }), AdminController.resolveIntegrityVerdict);
+router.post(
+  '/attempts/:attemptId/verdict',
+  validate({ body: integrityVerdictSchema }),
+  AdminController.resolveIntegrityVerdict
+);
 
 // User & Alumni Governance (restricted to platformAdmin to prevent privilege escalation)
 router.get('/users', requireRole('platformAdmin'), AdminController.getUsers);
-router.patch('/users/:userId/role', requireRole('platformAdmin'), validate({ body: updateUserRoleSchema }), AdminController.updateUserRole);
-router.post('/users/:userId/alumni-status', requireRole('platformAdmin'), validate({ body: verifyAlumniSchema }), AdminController.verifyAlumniStatus);
+router.patch(
+  '/users/:userId/role',
+  requireRole('platformAdmin'),
+  validate({ body: updateUserRoleSchema }),
+  AdminController.updateUserRole
+);
+router.post(
+  '/users/:userId/alumni-status',
+  requireRole('platformAdmin'),
+  validate({ body: verifyAlumniSchema }),
+  AdminController.verifyAlumniStatus
+);
 
 export default router;

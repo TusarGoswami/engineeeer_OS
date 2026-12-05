@@ -54,4 +54,3 @@ export class LocalStorageAdapter extends IStorageAdapter {
 }
 
 export default LocalStorageAdapter;
-

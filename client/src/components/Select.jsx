@@ -28,8 +28,7 @@ export const Select = forwardRef(
     const errorId = `${selectId}-error`;
     const helperId = `${selectId}-helper`;
     const describedBy =
-      props['aria-describedby'] ||
-      (error ? errorId : helperText ? helperId : undefined);
+      props['aria-describedby'] || (error ? errorId : helperText ? helperId : undefined);
 
     return (
       <div className="w-full flex flex-col space-y-1.5">
@@ -39,7 +38,10 @@ export const Select = forwardRef(
               {label}
             </label>
             {props.required && (
-              <span className="text-rose-600 dark:text-rose-400 text-[13px] font-medium" aria-hidden="true">
+              <span
+                className="text-rose-600 dark:text-rose-400 text-[13px] font-medium"
+                aria-hidden="true"
+              >
                 *
               </span>
             )}
@@ -65,17 +67,24 @@ export const Select = forwardRef(
             {...props}
           >
             {Array.isArray(options)
-              ? options.map((opt) => (
+              ? options.map(opt => (
                   <option key={opt.value} value={opt.value} disabled={opt.disabled}>
                     {opt.label}
                   </option>
                 ))
               : children}
           </select>
-          <ChevronDown className="pointer-events-none absolute right-3 w-4 h-4 text-surface-400" aria-hidden="true" />
+          <ChevronDown
+            className="pointer-events-none absolute right-3 w-4 h-4 text-surface-400"
+            aria-hidden="true"
+          />
         </div>
         {error ? (
-          <p id={errorId} role="alert" className="text-xs font-medium text-rose-600 dark:text-rose-400">
+          <p
+            id={errorId}
+            role="alert"
+            className="text-xs font-medium text-rose-600 dark:text-rose-400"
+          >
             {error}
           </p>
         ) : helperText ? (
@@ -90,4 +99,3 @@ export const Select = forwardRef(
 
 Select.displayName = 'Select';
 export default Select;
-

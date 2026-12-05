@@ -13,14 +13,14 @@ const ToastContext = createContext(null);
 export const ToastProvider = ({ children }) => {
   const [toasts, setToasts] = useState([]);
 
-  const removeToast = useCallback((id) => {
-    setToasts((prev) => prev.filter((t) => t.id !== id));
+  const removeToast = useCallback(id => {
+    setToasts(prev => prev.filter(t => t.id !== id));
   }, []);
 
   const addToast = useCallback(
     ({ title, message, type = 'info', duration = 4000 }) => {
       const id = Date.now().toString() + Math.random().toString(36).slice(2, 6);
-      setToasts((prev) => [...prev, { id, title, message, type }]);
+      setToasts(prev => [...prev, { id, title, message, type }]);
 
       if (duration > 0) {
         setTimeout(() => {
@@ -41,10 +41,10 @@ export const ToastProvider = ({ children }) => {
         type === 'success'
           ? 'Success'
           : type === 'error'
-          ? 'Error'
-          : type === 'warning'
-          ? 'Warning'
-          : 'Info';
+            ? 'Error'
+            : type === 'warning'
+              ? 'Warning'
+              : 'Info';
       return addToast({
         message: String(messageOrOptions || ''),
         type: type || 'info',
@@ -87,7 +87,7 @@ export const ToastProvider = ({ children }) => {
         aria-label="Notifications"
         className="fixed bottom-20 lg:bottom-5 right-4 z-50 flex flex-col gap-2 max-w-sm w-[calc(100vw-2rem)] sm:w-full pointer-events-none"
       >
-        {toasts.map((t) => {
+        {toasts.map(t => {
           const Icon = icons[t.type] || Info;
           return (
             <div
@@ -101,7 +101,9 @@ export const ToastProvider = ({ children }) => {
               <Icon className="w-4 h-4 flex-shrink-0 mt-0.5" />
               <div className="flex-1 min-w-0 text-xs">
                 {t.title && <h5 className="font-semibold text-surface-100">{t.title}</h5>}
-                {t.message && <p className="text-surface-400 mt-0.5 leading-relaxed">{t.message}</p>}
+                {t.message && (
+                  <p className="text-surface-400 mt-0.5 leading-relaxed">{t.message}</p>
+                )}
               </div>
               <button
                 type="button"

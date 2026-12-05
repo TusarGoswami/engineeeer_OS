@@ -34,7 +34,10 @@ export class AdminService {
       CodingSubmission.countDocuments(),
       Assessment.countDocuments(),
       AssessmentAttempt.countDocuments(),
-      AssessmentAttempt.countDocuments({ isFlaggedForReview: true, 'facultyReview.verdict': 'pending' }),
+      AssessmentAttempt.countDocuments({
+        isFlaggedForReview: true,
+        'facultyReview.verdict': 'pending',
+      }),
     ]);
 
     return {
@@ -87,14 +90,14 @@ export class AdminService {
     ]);
 
     // Attach test case count per problem
-    const problemIds = problems.map((p) => p._id);
+    const problemIds = problems.map(p => p._id);
     const testCaseCounts = await CodingTestCase.aggregate([
       { $match: { problemId: { $in: problemIds } } },
       { $group: { _id: '$problemId', count: { $sum: 1 } } },
     ]);
-    const countsMap = new Map(testCaseCounts.map((t) => [t._id.toString(), t.count]));
+    const countsMap = new Map(testCaseCounts.map(t => [t._id.toString(), t.count]));
 
-    const enriched = problems.map((p) => ({
+    const enriched = problems.map(p => ({
       ...p,
       testCaseCount: countsMap.get(p._id.toString()) || 0,
     }));
@@ -130,10 +133,15 @@ export class AdminService {
   static async updateProblem(id, data) {
     if (data.slug) {
       const existing = await CodingProblem.findOne({ slug: data.slug, _id: { $ne: id } });
-      if (existing) throw new ConflictError(`Slug '${data.slug}' is already taken by another problem`);
+      if (existing)
+        throw new ConflictError(`Slug '${data.slug}' is already taken by another problem`);
     }
 
-    const problem = await CodingProblem.findByIdAndUpdate(id, { $set: data }, { new: true, runValidators: true });
+    const problem = await CodingProblem.findByIdAndUpdate(
+      id,
+      { $set: data },
+      { new: true, runValidators: true }
+    );
     if (!problem) throw new NotFoundError('Coding problem not found');
 
     logger.info({ problemId: problem._id }, '[Admin] Updated coding problem');
@@ -195,7 +203,7 @@ export class AdminService {
     ]);
 
     // Attach attempt stats
-    const assessmentIds = assessments.map((a) => a._id);
+    const assessmentIds = assessments.map(a => a._id);
     const attemptStats = await AssessmentAttempt.aggregate([
       { $match: { assessmentId: { $in: assessmentIds } } },
       {
@@ -208,9 +216,9 @@ export class AdminService {
       },
     ]);
 
-    const statsMap = new Map(attemptStats.map((s) => [s._id.toString(), s]));
+    const statsMap = new Map(attemptStats.map(s => [s._id.toString(), s]));
 
-    const enriched = assessments.map((a) => ({
+    const enriched = assessments.map(a => ({
       ...a,
       stats: statsMap.get(a._id.toString()) || { totalAttempts: 0, flaggedCount: 0, avgScore: 0 },
     }));
@@ -234,7 +242,10 @@ export class AdminService {
     };
 
     const assessment = await Assessment.create(assessmentData);
-    logger.info({ assessmentId: assessment._id, title: assessment.title }, '[Admin] Created assessment');
+    logger.info(
+      { assessmentId: assessment._id, title: assessment.title },
+      '[Admin] Created assessment'
+    );
     return assessment;
   }
 
@@ -243,7 +254,11 @@ export class AdminService {
       data.questionsCount = data.questions.length;
     }
 
-    const assessment = await Assessment.findByIdAndUpdate(id, { $set: data }, { new: true, runValidators: true });
+    const assessment = await Assessment.findByIdAndUpdate(
+      id,
+      { $set: data },
+      { new: true, runValidators: true }
+    );
     if (!assessment) throw new NotFoundError('Assessment not found');
     return assessment;
   }
@@ -258,12 +273,14 @@ export class AdminService {
   // Student Integrity Moderation Queue
   // ==========================================
 
-  static async getIntegritySignals({ page = 1, limit = 20, assessmentId, verdict = 'pending' } = {}) {
+  static async getIntegritySignals({
+    page = 1,
+    limit = 20,
+    assessmentId,
+    verdict = 'pending',
+  } = {}) {
     const filter = {
-      $or: [
-        { isFlaggedForReview: true },
-        { reviewSignalsCount: { $gt: 0 } },
-      ],
+      $or: [{ isFlaggedForReview: true }, { reviewSignalsCount: { $gt: 0 } }],
     };
 
     if (assessmentId) filter.assessmentId = assessmentId;
@@ -286,20 +303,20 @@ export class AdminService {
     ]);
 
     // Attach the most recent monitoring events per attempt
-    const attemptIds = attempts.map((a) => a._id);
+    const attemptIds = attempts.map(a => a._id);
     const events = await MonitoringEvent.find({ attemptId: { $in: attemptIds } })
       .sort({ occurredAt: -1 })
       .limit(200)
       .lean();
 
     const eventsMap = new Map();
-    events.forEach((ev) => {
+    events.forEach(ev => {
       const key = ev.attemptId.toString();
       if (!eventsMap.has(key)) eventsMap.set(key, []);
       eventsMap.get(key).push(ev);
     });
 
-    const enriched = attempts.map((att) => ({
+    const enriched = attempts.map(att => ({
       ...att,
       events: eventsMap.get(att._id.toString()) || [],
     }));
@@ -315,7 +332,11 @@ export class AdminService {
     };
   }
 
-  static async resolveIntegrityVerdict(attemptId, { action, penaltyMarks = 0, notes = '' }, reviewerId) {
+  static async resolveIntegrityVerdict(
+    attemptId,
+    { action, penaltyMarks = 0, notes = '' },
+    reviewerId
+  ) {
     const attempt = await AssessmentAttempt.findById(attemptId);
     if (!attempt) throw new NotFoundError('Assessment attempt not found');
 
@@ -369,7 +390,9 @@ export class AdminService {
     const skip = (safePage - 1) * safeLimit;
     const [users, total] = await Promise.all([
       User.find(filter)
-        .select('name email username role isAlumni university branch semester profile avatarKey createdAt')
+        .select(
+          'name email username role isAlumni university branch semester profile avatarKey createdAt'
+        )
         .sort({ createdAt: -1 })
         .skip(skip)
         .limit(safeLimit)
@@ -400,7 +423,10 @@ export class AdminService {
     return user;
   }
 
-  static async verifyAlumniStatus(userId, { isAlumni, currentCompany = '', graduationYear = null }) {
+  static async verifyAlumniStatus(
+    userId,
+    { isAlumni, currentCompany = '', graduationYear = null }
+  ) {
     const user = await User.findById(userId);
     if (!user) throw new NotFoundError('User not found');
 

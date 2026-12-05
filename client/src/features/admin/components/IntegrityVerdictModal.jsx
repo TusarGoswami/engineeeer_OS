@@ -37,7 +37,7 @@ export const IntegrityVerdictModal = ({ isOpen, onClose, attempt, onResolve }) =
 
   if (!attempt) return null;
 
-  const handleSubmit = async (e) => {
+  const handleSubmit = async e => {
     e.preventDefault();
     setError('');
 
@@ -194,23 +194,20 @@ export const IntegrityVerdictModal = ({ isOpen, onClose, attempt, onResolve }) =
             label="Marks Deduction Penalty"
             type="number"
             value={penaltyMarks}
-            onChange={(e) => setPenaltyMarks(e.target.value)}
+            onChange={e => setPenaltyMarks(e.target.value)}
             required
           />
         )}
 
         <div className="space-y-1.5">
-          <label
-            htmlFor="verdict-notes"
-            className="block text-[13px] font-medium text-surface-100"
-          >
+          <label htmlFor="verdict-notes" className="block text-[13px] font-medium text-surface-100">
             Faculty Remarks &amp; Reason
           </label>
           <textarea
             id="verdict-notes"
             rows={2}
             value={notes}
-            onChange={(e) => setNotes(e.target.value)}
+            onChange={e => setNotes(e.target.value)}
             placeholder="e.g. Cleared: verified genuine answer or penalty applied per exam guidelines..."
             className="w-full p-2.5 rounded-lg bg-auth-input border border-surface-600 text-surface-100 placeholder:text-surface-500 text-xs focus:outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-500/15"
           />

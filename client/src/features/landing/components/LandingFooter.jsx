@@ -13,17 +13,14 @@ export const LandingFooter = () => {
           <span>© 2026 EngineerOS</span>
         </div>
 
-        <nav aria-label="Footer links" className="flex flex-wrap items-center gap-5 text-xs sm:text-sm">
-          <Link
-            to="/login"
-            className="text-surface-300 hover:text-surface-100 transition-colors"
-          >
+        <nav
+          aria-label="Footer links"
+          className="flex flex-wrap items-center gap-5 text-xs sm:text-sm"
+        >
+          <Link to="/login" className="text-surface-300 hover:text-surface-100 transition-colors">
             Log In
           </Link>
-          <Link
-            to="/signup"
-            className="text-surface-300 hover:text-surface-100 transition-colors"
-          >
+          <Link to="/signup" className="text-surface-300 hover:text-surface-100 transition-colors">
             Sign Up
           </Link>
           <a

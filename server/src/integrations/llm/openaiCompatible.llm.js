@@ -10,9 +10,7 @@ export class OpenAICompatibleLLMAdapter extends ILLMAdapter {
     this.apiKey = env.LLM_API_KEY;
     this.baseUrl = (env.LLM_BASE_URL || 'https://api.groq.com/openai/v1').replace(/\/$/, '');
     this.model =
-      env.LLM_MODEL && !env.LLM_MODEL.startsWith('claude-')
-        ? env.LLM_MODEL
-        : 'openai/gpt-oss-20b';
+      env.LLM_MODEL && !env.LLM_MODEL.startsWith('claude-') ? env.LLM_MODEL : 'openai/gpt-oss-20b';
     this.fallbackAdapter = new MockLLMAdapter();
 
     const breakerOptions = {
@@ -31,7 +29,13 @@ export class OpenAICompatibleLLMAdapter extends ILLMAdapter {
     });
   }
 
-  async _callChatApi({ prompt, systemPrompt = '', temperature = 0.2, maxTokens = 2048, jsonMode = false }) {
+  async _callChatApi({
+    prompt,
+    systemPrompt = '',
+    temperature = 0.2,
+    maxTokens = 2048,
+    jsonMode = false,
+  }) {
     const messages = [];
     if (systemPrompt) {
       messages.push({ role: 'system', content: systemPrompt });
@@ -110,7 +114,13 @@ export class OpenAICompatibleLLMAdapter extends ILLMAdapter {
 
   async streamText({ prompt, systemPrompt = '', onToken, onComplete, onError }) {
     if (!this.apiKey) {
-      return this.fallbackAdapter.streamText({ prompt, systemPrompt, onToken, onComplete, onError });
+      return this.fallbackAdapter.streamText({
+        prompt,
+        systemPrompt,
+        onToken,
+        onComplete,
+        onError,
+      });
     }
 
     try {
@@ -155,7 +165,7 @@ export class OpenAICompatibleLLMAdapter extends ILLMAdapter {
         }
 
         const lines = buffer.split('\n');
-        buffer = streamDone ? '' : (lines.pop() || '');
+        buffer = streamDone ? '' : lines.pop() || '';
 
         for (const line of lines) {
           const trimmed = line.trim();

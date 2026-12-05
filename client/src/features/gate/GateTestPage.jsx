@@ -76,7 +76,10 @@ function evaluateArithmeticExpression(expr) {
     }
     const start = pos;
     let dotCount = 0;
-    while (pos < cleaned.length && ((cleaned[pos] >= '0' && cleaned[pos] <= '9') || cleaned[pos] === '.')) {
+    while (
+      pos < cleaned.length &&
+      ((cleaned[pos] >= '0' && cleaned[pos] <= '9') || cleaned[pos] === '.')
+    ) {
       if (cleaned[pos] === '.') dotCount++;
       pos++;
     }
@@ -116,7 +119,7 @@ function QuestionPaletteContent({
   onNavigate,
   onOpenSubmit,
 }) {
-  const answeredCount = questions.filter((q) => isQuestionAnswered(q.questionId)).length;
+  const answeredCount = questions.filter(q => isQuestionAnswered(q.questionId)).length;
   const markedCount = reviewMarked.size;
   const notVisitedCount = Math.max(0, questions.length - visitedQuestions.size);
 
@@ -180,14 +183,11 @@ function QuestionPaletteContent({
               btnClass =
                 'ring-2 ring-brand-500 bg-brand-500/15 border-brand-500 text-brand-700 font-bold';
             } else if (marked) {
-              btnClass =
-                'bg-amber-500 text-white border-amber-500 font-semibold';
+              btnClass = 'bg-amber-500 text-white border-amber-500 font-semibold';
             } else if (answered) {
-              btnClass =
-                'bg-compiler-500 text-white border-compiler-500 font-semibold';
+              btnClass = 'bg-compiler-500 text-white border-compiler-500 font-semibold';
             } else if (visited) {
-              btnClass =
-                'bg-elevated text-surface-200 border-surface-600';
+              btnClass = 'bg-elevated text-surface-200 border-surface-600';
             }
 
             return (
@@ -454,7 +454,7 @@ export function GateTestPage() {
     if (!timerActive) return undefined;
 
     const interval = setInterval(() => {
-      setTimeRemaining((prev) => {
+      setTimeRemaining(prev => {
         if (prev <= 1) {
           clearInterval(interval);
           timeRemainingRef.current = 0;
@@ -473,13 +473,13 @@ export function GateTestPage() {
   const currentQ = test?.questions?.[currentIdx];
   const totalQuestions = test?.questions?.length || 0;
 
-  const updateAnswers = (newAnswers) => {
+  const updateAnswers = newAnswers => {
     answersRef.current = newAnswers;
     setAnswers(newAnswers);
     localStorage.setItem(`gate_attempt_${id}`, JSON.stringify(newAnswers));
   };
 
-  const handleSelectOption = (optId) => {
+  const handleSelectOption = optId => {
     if (!currentQ || !optId) return;
     const qId = currentQ.questionId;
     const existing = answers[qId] || { selectedOptions: [], natAnswer: null };
@@ -492,7 +492,7 @@ export function GateTestPage() {
     } else if (currentQ.type === 'msq') {
       const currentOpts = existing.selectedOptions || [];
       const updated = currentOpts.includes(optId)
-        ? currentOpts.filter((o) => o !== optId)
+        ? currentOpts.filter(o => o !== optId)
         : [...currentOpts, optId];
       updateAnswers({
         ...answers,
@@ -501,7 +501,7 @@ export function GateTestPage() {
     }
   };
 
-  const handleNatChange = (val) => {
+  const handleNatChange = val => {
     if (!currentQ) return;
     const qId = currentQ.questionId;
     const existing = answers[qId] || { selectedOptions: [], natAnswer: null };
@@ -531,10 +531,10 @@ export function GateTestPage() {
     setReviewMarked(copy);
   };
 
-  const handleQuestionNavigate = (index) => {
+  const handleQuestionNavigate = index => {
     if (index < 0 || index >= totalQuestions) return;
     setCurrentIdx(index);
-    setVisitedQuestions((prev) => new Set(prev).add(index));
+    setVisitedQuestions(prev => new Set(prev).add(index));
     setMobilePaletteOpen(false);
   };
 
@@ -549,7 +549,7 @@ export function GateTestPage() {
     }
   };
 
-  const isQuestionAnswered = (qId) => {
+  const isQuestionAnswered = qId => {
     const a = answers[qId];
     if (!a) return false;
     return (
@@ -559,11 +559,11 @@ export function GateTestPage() {
   };
 
   // Virtual Scientific Calculator keypress handler
-  const handleCalcPress = (key) => {
+  const handleCalcPress = key => {
     if (key === 'C') {
       setCalcInput('');
     } else if (key === 'DEL') {
-      setCalcInput((prev) => (prev === 'Error' ? '' : prev.slice(0, -1)));
+      setCalcInput(prev => (prev === 'Error' ? '' : prev.slice(0, -1)));
     } else if (key === '=') {
       try {
         const result = evaluateArithmeticExpression(calcInput);
@@ -595,7 +595,7 @@ export function GateTestPage() {
         setCalcInput('Error');
       }
     } else {
-      setCalcInput((prev) => (prev === 'Error' ? key : prev + key));
+      setCalcInput(prev => (prev === 'Error' ? key : prev + key));
     }
   };
 
@@ -612,7 +612,7 @@ export function GateTestPage() {
 
   if (!test) return null;
 
-  const answeredCount = test.questions.filter((q) => isQuestionAnswered(q.questionId)).length;
+  const answeredCount = test.questions.filter(q => isQuestionAnswered(q.questionId)).length;
   const reviewCount = reviewMarked.size;
 
   const questionStatement = currentQ?.questionText || currentQ?.text || '';
@@ -620,8 +620,8 @@ export function GateTestPage() {
     currentQ?.type === 'mcq'
       ? 'Single correct option'
       : currentQ?.type === 'msq'
-      ? 'Select all correct options'
-      : 'Enter exact numeric value';
+        ? 'Select all correct options'
+        : 'Enter exact numeric value';
 
   return (
     <div className="flex flex-col min-h-[calc(100dvh-7.5rem)] lg:h-[calc(100dvh-6rem)] space-y-3 pb-2 max-w-7xl mx-auto w-full">
@@ -719,9 +719,7 @@ export function GateTestPage() {
           >
             <Clock
               className={`w-4 h-4 ${
-                timeRemaining < 300
-                  ? 'text-rose-700 dark:text-rose-400'
-                  : 'text-brand-700'
+                timeRemaining < 300 ? 'text-rose-700 dark:text-rose-400' : 'text-brand-700'
               }`}
             />
             <span>{formatTime(timeRemaining)}</span>
@@ -824,7 +822,7 @@ export function GateTestPage() {
               {/* MCQ / MSQ Option Buttons */}
               {(currentQ.type === 'mcq' || currentQ.type === 'msq') && (
                 <div className="space-y-2.5 pt-1">
-                  {currentQ.options?.map((opt) => {
+                  {currentQ.options?.map(opt => {
                     const optKey = opt.optionId || opt.id || '';
                     const isSelected = (
                       answers[currentQ.questionId]?.selectedOptions || []
@@ -879,7 +877,7 @@ export function GateTestPage() {
                         ? answers[currentQ.questionId].natAnswer
                         : ''
                     }
-                    onChange={(e) => handleNatChange(e.target.value)}
+                    onChange={e => handleNatChange(e.target.value)}
                     placeholder="Enter numerical value..."
                     className="w-full px-3.5 py-2.5 rounded-lg bg-auth-input border border-surface-600 text-surface-100 font-mono text-sm focus:outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-500/15"
                   />
@@ -931,9 +929,7 @@ export function GateTestPage() {
                 type="button"
                 size="sm"
                 variant="primary"
-                onClick={() =>
-                  handleQuestionNavigate(Math.min(totalQuestions - 1, currentIdx + 1))
-                }
+                onClick={() => handleQuestionNavigate(Math.min(totalQuestions - 1, currentIdx + 1))}
                 disabled={currentIdx >= totalQuestions - 1}
                 rightIcon={ArrowRight}
                 className="flex-1 sm:flex-initial justify-center"
@@ -1055,13 +1051,30 @@ export function GateTestPage() {
 
           <div className="grid grid-cols-4 gap-2">
             {[
-              'C', 'DEL', '(', ')',
-              'sqrt', 'x²', '1/x', '/',
-              '7', '8', '9', '*',
-              '4', '5', '6', '-',
-              '1', '2', '3', '+',
-              '0', '.', '=',
-            ].map((key) => (
+              'C',
+              'DEL',
+              '(',
+              ')',
+              'sqrt',
+              'x²',
+              '1/x',
+              '/',
+              '7',
+              '8',
+              '9',
+              '*',
+              '4',
+              '5',
+              '6',
+              '-',
+              '1',
+              '2',
+              '3',
+              '+',
+              '0',
+              '.',
+              '=',
+            ].map(key => (
               <button
                 key={key}
                 type="button"
@@ -1071,10 +1084,10 @@ export function GateTestPage() {
                   key === '='
                     ? 'col-span-2 bg-brand-500 hover:bg-brand-600 border-brand-500 text-white'
                     : key === 'C'
-                    ? 'bg-rose-500/12 text-rose-700 dark:text-rose-400 border-rose-500/25 hover:bg-rose-500/20'
-                    : key === 'DEL'
-                    ? 'bg-amber-500/12 text-amber-800 dark:text-amber-300 border-amber-500/25 hover:bg-amber-500/20'
-                    : 'bg-card hover:bg-elevated border-surface-700 text-surface-100'
+                      ? 'bg-rose-500/12 text-rose-700 dark:text-rose-400 border-rose-500/25 hover:bg-rose-500/20'
+                      : key === 'DEL'
+                        ? 'bg-amber-500/12 text-amber-800 dark:text-amber-300 border-amber-500/25 hover:bg-amber-500/20'
+                        : 'bg-card hover:bg-elevated border-surface-700 text-surface-100'
                 }`}
               >
                 {key === 'DEL' ? <Delete className="w-4 h-4" /> : key}
@@ -1143,7 +1156,9 @@ export function GateTestPage() {
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2 font-bold text-rose-700 dark:text-rose-300 uppercase tracking-wide">
                 <ShieldAlert className="w-4 h-4 shrink-0" />
-                <span>Warning {Math.min(violations, MAX_VIOLATION_CHANCES)} of {MAX_VIOLATION_CHANCES}</span>
+                <span>
+                  Warning {Math.min(violations, MAX_VIOLATION_CHANCES)} of {MAX_VIOLATION_CHANCES}
+                </span>
               </div>
               <Badge variant="fault" size="sm">
                 {Math.max(0, MAX_VIOLATION_CHANCES - violations)} chance

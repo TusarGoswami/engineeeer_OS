@@ -15,8 +15,7 @@ export const ClosingInvitation = () => {
           id="closing-heading"
           className="eos-serif text-[3rem] sm:text-[4.5rem] lg:text-[5.5rem] leading-[0.94] tracking-[-0.025em] text-surface-100"
         >
-          Enter your{' '}
-          <span className="italic text-brand-700 dark:text-brand-400">workspace.</span>
+          Enter your <span className="italic text-brand-700 dark:text-brand-400">workspace.</span>
         </h2>
 
         <p className="mt-5 text-base sm:text-lg text-surface-300 leading-relaxed max-w-xl mx-auto">

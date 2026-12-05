@@ -1,24 +1,11 @@
 import { useState } from 'react';
-import {
-  Download,
-  Copy,
-  Check,
-  Share2,
-  Linkedin,
-  Twitter,
-  MessageCircle,
-} from 'lucide-react';
+import { Download, Copy, Check, Share2, Linkedin, Twitter, MessageCircle } from 'lucide-react';
 import { Modal, Button, useToast } from '../../../components/index.js';
 
 /**
  * Modal for exporting EngineerOS profile card as PNG/clipboard image or sharing via URL and social intents.
  */
-export const CardExportModal = ({
-  isOpen,
-  onClose,
-  cardElementRef,
-  profile,
-}) => {
+export const CardExportModal = ({ isOpen, onClose, cardElementRef, profile }) => {
   const { showToast } = useToast();
   const [isExportingPng, setIsExportingPng] = useState(false);
   const [isCopyingImage, setIsCopyingImage] = useState(false);
@@ -29,8 +16,7 @@ export const CardExportModal = ({
     profile?.settings ||
     resolved?.profileSettings ||
     (profile?.theme || profile?.visibility ? profile : undefined);
-  const username =
-    resolved?.identity?.username || resolved?.username || 'engineer';
+  const username = resolved?.identity?.username || resolved?.username || 'engineer';
   const visibility = settings?.visibility || 'public';
   const shareToken = profile?.shareToken || resolved?.shareToken;
 
@@ -84,9 +70,7 @@ export const CardExportModal = ({
         backgroundColor: getExportBackground(),
       });
       if (blob && navigator.clipboard && window.ClipboardItem) {
-        await navigator.clipboard.write([
-          new window.ClipboardItem({ 'image/png': blob }),
-        ]);
+        await navigator.clipboard.write([new window.ClipboardItem({ 'image/png': blob })]);
         showToast('Card image copied to clipboard', 'success');
       } else {
         showToast('Image clipboard copying not supported on this browser', 'error');

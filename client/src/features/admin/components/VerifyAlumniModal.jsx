@@ -23,7 +23,7 @@ export const VerifyAlumniModal = ({ isOpen, onClose, user, onVerify }) => {
 
   if (!user) return null;
 
-  const handleSubmit = async (e) => {
+  const handleSubmit = async e => {
     e.preventDefault();
     setError('');
 
@@ -63,12 +63,8 @@ export const VerifyAlumniModal = ({ isOpen, onClose, user, onVerify }) => {
         {/* User Card */}
         <div className="p-3.5 rounded-xl bg-elevated/60 border border-surface-700 space-y-1">
           <div className="flex items-center justify-between gap-2">
-            <span className="font-display font-semibold text-surface-100 text-sm">
-              {user.name}
-            </span>
-            <span className="text-[11px] font-mono text-brand-700">
-              @{user.username || 'user'}
-            </span>
+            <span className="font-display font-semibold text-surface-100 text-sm">{user.name}</span>
+            <span className="text-[11px] font-mono text-brand-700">@{user.username || 'user'}</span>
           </div>
           <div className="text-[11px] text-surface-400">
             {user.university || 'Engineering College'} · {user.branch || 'Engineering'}
@@ -80,7 +76,7 @@ export const VerifyAlumniModal = ({ isOpen, onClose, user, onVerify }) => {
           <input
             type="checkbox"
             checked={isAlumni}
-            onChange={(e) => setIsAlumni(e.target.checked)}
+            onChange={e => setIsAlumni(e.target.checked)}
             className="mt-0.5 rounded border-amber-600/40 text-amber-600 focus:ring-amber-500"
           />
           <div>
@@ -89,7 +85,8 @@ export const VerifyAlumniModal = ({ isOpen, onClose, user, onVerify }) => {
               Verified Alumni Mentor
             </span>
             <span className="text-[11px] text-amber-800/80 dark:text-amber-300/85 leading-relaxed block mt-0.5">
-              Awards the <strong>Verified Alumni Mentor</strong> badge and enables student mentorship visibility across the Community Network.
+              Awards the <strong>Verified Alumni Mentor</strong> badge and enables student
+              mentorship visibility across the Community Network.
             </span>
           </div>
         </label>
@@ -100,7 +97,7 @@ export const VerifyAlumniModal = ({ isOpen, onClose, user, onVerify }) => {
           placeholder="e.g. Google (Software Engineer II)"
           leftIcon={Building2}
           value={currentCompany}
-          onChange={(e) => setCurrentCompany(e.target.value)}
+          onChange={e => setCurrentCompany(e.target.value)}
         />
 
         <Input
@@ -110,7 +107,7 @@ export const VerifyAlumniModal = ({ isOpen, onClose, user, onVerify }) => {
           placeholder="e.g. 2024"
           leftIcon={Calendar}
           value={graduationYear}
-          onChange={(e) => setGraduationYear(e.target.value)}
+          onChange={e => setGraduationYear(e.target.value)}
         />
 
         <div className="flex items-center justify-end gap-2.5 pt-3 border-t border-surface-700">

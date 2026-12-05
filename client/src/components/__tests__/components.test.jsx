@@ -110,7 +110,7 @@ describe('Shared Component Library (Phase 7 Design System)', () => {
   });
 
   it('maps activity counts deterministically across all 6 orange intensity levels and shows hover tooltip', () => {
-    const dayStr = (offsetDays) => {
+    const dayStr = offsetDays => {
       const d = new Date();
       d.setDate(d.getDate() - offsetDays);
       return d.toISOString().slice(0, 10);
@@ -118,11 +118,11 @@ describe('Shared Component Library (Phase 7 Design System)', () => {
 
     const countsByOffset = [
       [0, 10], // Level 5 (9+)
-      [1, 6],  // Level 4 (6-8)
-      [2, 4],  // Level 3 (4-5)
-      [3, 2],  // Level 2 (2-3)
-      [4, 1],  // Level 1 (1)
-      [5, 0],  // Level 0 (0)
+      [1, 6], // Level 4 (6-8)
+      [2, 4], // Level 3 (4-5)
+      [3, 2], // Level 2 (2-3)
+      [4, 1], // Level 1 (1)
+      [5, 0], // Level 0 (0)
     ];
 
     const mockData = countsByOffset.map(([offset, count]) => ({
@@ -130,10 +130,12 @@ describe('Shared Component Library (Phase 7 Design System)', () => {
       count,
     }));
 
-    const { container } = render(<Heatmap data={mockData} weeks={2} currentStreak={5} longestStreak={9} />);
+    const { container } = render(
+      <Heatmap data={mockData} weeks={2} currentStreak={5} longestStreak={9} />
+    );
 
     // All 6 legend squares exist with matching hm-level-0..5 classes
-    [0, 1, 2, 3, 4, 5].forEach((lvl) => {
+    [0, 1, 2, 3, 4, 5].forEach(lvl => {
       expect(container.querySelector(`.hm-cell.hm-level-${lvl}`)).toBeTruthy();
     });
 
@@ -276,10 +278,7 @@ describe('Shared Component Library (Phase 7 Design System)', () => {
     const TestConsumer = () => {
       const { showToast } = useToast();
       return (
-        <button
-          type="button"
-          onClick={() => showToast('All sample test cases passed!', 'success')}
-        >
+        <button type="button" onClick={() => showToast('All sample test cases passed!', 'success')}>
           Run Code
         </button>
       );
@@ -337,7 +336,10 @@ describe('Shared Component Library (Phase 7 Design System)', () => {
       </BrowserRouter>
     );
     expect(screen.getByRole('heading', { name: 'Command Center' })).toBeInTheDocument();
-    expect(screen.getByRole('progressbar', { name: 'Curriculum' })).toHaveAttribute('aria-valuenow', '65');
+    expect(screen.getByRole('progressbar', { name: 'Curriculum' })).toHaveAttribute(
+      'aria-valuenow',
+      '65'
+    );
     expect(screen.getByText('65%')).toBeInTheDocument();
     expect(screen.getByText('42')).toBeInTheDocument();
     expect(screen.getByText('Activity Trend')).toBeInTheDocument();
@@ -370,4 +372,3 @@ describe('Shared Component Library (Phase 7 Design System)', () => {
     expect(screen.queryByRole('menu')).not.toBeInTheDocument();
   });
 });
-

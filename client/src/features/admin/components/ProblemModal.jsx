@@ -60,7 +60,7 @@ export const ProblemModal = ({ isOpen, onClose, problem, onSave }) => {
     setError('');
   }, [problem, isOpen]);
 
-  const handleTitleChange = (e) => {
+  const handleTitleChange = e => {
     const val = e.target.value;
     setTitle(val);
     if (!isEditing) {
@@ -77,7 +77,7 @@ export const ProblemModal = ({ isOpen, onClose, problem, onSave }) => {
     setSampleCases([...sampleCases, { input: '', output: '', explanation: '' }]);
   };
 
-  const handleRemoveSample = (idx) => {
+  const handleRemoveSample = idx => {
     setSampleCases(sampleCases.filter((_, i) => i !== idx));
   };
 
@@ -85,11 +85,11 @@ export const ProblemModal = ({ isOpen, onClose, problem, onSave }) => {
     setHiddenCases([...hiddenCases, { input: '', expectedOutput: '', isHidden: true }]);
   };
 
-  const handleRemoveHiddenCase = (idx) => {
+  const handleRemoveHiddenCase = idx => {
     setHiddenCases(hiddenCases.filter((_, i) => i !== idx));
   };
 
-  const handleSubmit = async (e) => {
+  const handleSubmit = async e => {
     e.preventDefault();
     setError('');
 
@@ -106,7 +106,7 @@ export const ProblemModal = ({ isOpen, onClose, problem, onSave }) => {
         difficulty,
         tags: tags
           .split(',')
-          .map((t) => t.trim().toLowerCase())
+          .map(t => t.trim().toLowerCase())
           .filter(Boolean),
         statementMarkdown: statement.trim(),
         constraints: {
@@ -117,12 +117,12 @@ export const ProblemModal = ({ isOpen, onClose, problem, onSave }) => {
           ...(problem?.starterCode || {}),
           python: starterPython,
         },
-        sampleTestCases: sampleCases.filter((c) => c.input && c.output),
+        sampleTestCases: sampleCases.filter(c => c.input && c.output),
       };
 
       await onSave(
         payload,
-        hiddenCases.filter((c) => c.input && c.expectedOutput)
+        hiddenCases.filter(c => c.input && c.expectedOutput)
       );
       onClose();
     } catch (err) {
@@ -164,7 +164,7 @@ export const ProblemModal = ({ isOpen, onClose, problem, onSave }) => {
             id="problem-slug"
             label="URL Slug (Unique)"
             value={slug}
-            onChange={(e) => setSlug(e.target.value)}
+            onChange={e => setSlug(e.target.value)}
             placeholder="e.g. reverse-linked-list"
             required
           />
@@ -175,7 +175,7 @@ export const ProblemModal = ({ isOpen, onClose, problem, onSave }) => {
             id="problem-difficulty"
             label="Difficulty"
             value={difficulty}
-            onChange={(e) => setDifficulty(e.target.value)}
+            onChange={e => setDifficulty(e.target.value)}
             options={[
               { value: 'easy', label: 'Easy' },
               { value: 'medium', label: 'Medium' },
@@ -187,7 +187,7 @@ export const ProblemModal = ({ isOpen, onClose, problem, onSave }) => {
             id="problem-tags"
             label="Topic Tags (comma-separated)"
             value={tags}
-            onChange={(e) => setTags(e.target.value)}
+            onChange={e => setTags(e.target.value)}
             placeholder="arrays, two-pointers, hash-table"
           />
 
@@ -196,7 +196,7 @@ export const ProblemModal = ({ isOpen, onClose, problem, onSave }) => {
             label="Time Limit (ms)"
             type="number"
             value={timeLimitMs}
-            onChange={(e) => setTimeLimitMs(e.target.value)}
+            onChange={e => setTimeLimitMs(e.target.value)}
           />
         </div>
 
@@ -211,7 +211,7 @@ export const ProblemModal = ({ isOpen, onClose, problem, onSave }) => {
             id="problem-statement"
             rows={5}
             value={statement}
-            onChange={(e) => setStatement(e.target.value)}
+            onChange={e => setStatement(e.target.value)}
             placeholder="Write full problem description, input/output specifications, and constraints..."
             className="w-full p-3 rounded-lg bg-auth-input border border-surface-600 text-surface-100 placeholder:text-surface-500 font-mono text-xs focus:outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-500/15"
             required
@@ -229,7 +229,7 @@ export const ProblemModal = ({ isOpen, onClose, problem, onSave }) => {
             id="problem-starter-python"
             rows={4}
             value={starterPython}
-            onChange={(e) => setStarterPython(e.target.value)}
+            onChange={e => setStarterPython(e.target.value)}
             className="w-full p-3 rounded-lg bg-auth-input border border-surface-600 text-surface-100 font-mono text-xs focus:outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-500/15"
           />
         </div>
@@ -257,9 +257,7 @@ export const ProblemModal = ({ isOpen, onClose, problem, onSave }) => {
               className="p-3 rounded-xl bg-elevated/60 border border-surface-700 space-y-2"
             >
               <div className="flex items-center justify-between">
-                <span className="text-surface-400 font-mono text-[11px]">
-                  Sample #{idx + 1}
-                </span>
+                <span className="text-surface-400 font-mono text-[11px]">Sample #{idx + 1}</span>
                 {sampleCases.length > 1 && (
                   <button
                     type="button"
@@ -277,7 +275,7 @@ export const ProblemModal = ({ isOpen, onClose, problem, onSave }) => {
                   aria-label={`Sample ${idx + 1} input`}
                   placeholder="Input"
                   value={c.input}
-                  onChange={(e) => {
+                  onChange={e => {
                     const next = [...sampleCases];
                     next[idx].input = e.target.value;
                     setSampleCases(next);
@@ -289,7 +287,7 @@ export const ProblemModal = ({ isOpen, onClose, problem, onSave }) => {
                   aria-label={`Sample ${idx + 1} expected output`}
                   placeholder="Expected Output"
                   value={c.output}
-                  onChange={(e) => {
+                  onChange={e => {
                     const next = [...sampleCases];
                     next[idx].output = e.target.value;
                     setSampleCases(next);
@@ -344,7 +342,7 @@ export const ProblemModal = ({ isOpen, onClose, problem, onSave }) => {
                   aria-label={`Hidden case ${idx + 1} input`}
                   placeholder="Secret Input"
                   value={c.input}
-                  onChange={(e) => {
+                  onChange={e => {
                     const next = [...hiddenCases];
                     next[idx].input = e.target.value;
                     setHiddenCases(next);
@@ -356,7 +354,7 @@ export const ProblemModal = ({ isOpen, onClose, problem, onSave }) => {
                   aria-label={`Hidden case ${idx + 1} expected output`}
                   placeholder="Expected Secret Output"
                   value={c.expectedOutput}
-                  onChange={(e) => {
+                  onChange={e => {
                     const next = [...hiddenCases];
                     next[idx].expectedOutput = e.target.value;
                     setHiddenCases(next);

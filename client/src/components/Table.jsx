@@ -33,7 +33,12 @@ export const TableBody = ({ children, className = '' }) => (
 );
 
 export const TableFooter = ({ children, className = '' }) => (
-  <tfoot className={cn('border-t border-surface-700 bg-elevated/60 font-medium text-surface-300', className)}>
+  <tfoot
+    className={cn(
+      'border-t border-surface-700 bg-elevated/60 font-medium text-surface-300',
+      className
+    )}
+  >
     {children}
   </tfoot>
 );
@@ -56,7 +61,12 @@ export const TableHead = ({ children, className = '' }) => (
 );
 
 export const TableCell = ({ children, className = '' }) => (
-  <td className={cn('px-4 py-3.5 align-middle text-surface-200 [&:has([role=checkbox])]:pr-0', className)}>
+  <td
+    className={cn(
+      'px-4 py-3.5 align-middle text-surface-200 [&:has([role=checkbox])]:pr-0',
+      className
+    )}
+  >
     {children}
   </td>
 );

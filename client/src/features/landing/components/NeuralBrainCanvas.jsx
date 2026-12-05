@@ -86,7 +86,10 @@ export const NeuralBrainCanvas = ({ className = '' }) => {
     const { nodes, edges, signals, particles } = topology;
 
     const sprites = {
-      dark: createGlowSprite(THEME_PALETTES.dark.glowSpriteInner, THEME_PALETTES.dark.glowSpriteMid),
+      dark: createGlowSprite(
+        THEME_PALETTES.dark.glowSpriteInner,
+        THEME_PALETTES.dark.glowSpriteMid
+      ),
       light: createGlowSprite(
         THEME_PALETTES.light.glowSpriteInner,
         THEME_PALETTES.light.glowSpriteMid
@@ -154,7 +157,19 @@ export const NeuralBrainCanvas = ({ className = '' }) => {
       if (n.region === 'core' || idx % 13 === 0) n.excitation = 0.65;
     });
 
-    const projectPoint = (x, y, z, yaw, pitch, roll, breath, focal, centerX, centerY, sizeScale) => {
+    const projectPoint = (
+      x,
+      y,
+      z,
+      yaw,
+      pitch,
+      roll,
+      breath,
+      focal,
+      centerX,
+      centerY,
+      sizeScale
+    ) => {
       // Scale organic breathing
       const bx = x * breath;
       const by = y * breath;
@@ -206,7 +221,14 @@ export const NeuralBrainCanvas = ({ className = '' }) => {
 
       // Subtle atmospheric radial hub glow centered softly behind thalamus
       const bgRadius = sizeScale * 1.45;
-      const bgGrad = ctx.createRadialGradient(centerX, centerY, sizeScale * 0.1, centerX, centerY, bgRadius);
+      const bgGrad = ctx.createRadialGradient(
+        centerX,
+        centerY,
+        sizeScale * 0.1,
+        centerX,
+        centerY,
+        bgRadius
+      );
       bgGrad.addColorStop(0, palette.coreGlowInner);
       bgGrad.addColorStop(0.55, palette.coreGlowMid);
       bgGrad.addColorStop(1, palette.coreGlowOuter);
@@ -247,7 +269,19 @@ export const NeuralBrainCanvas = ({ className = '' }) => {
       // Project all nodes & edge control points
       for (let i = 0; i < nLen; i += 1) {
         const node = nodes[i];
-        const pt = projectPoint(node.x, node.y, node.z, yaw, pitch, roll, breath, focal, centerX, centerY, sizeScale);
+        const pt = projectPoint(
+          node.x,
+          node.y,
+          node.z,
+          yaw,
+          pitch,
+          roll,
+          breath,
+          focal,
+          centerX,
+          centerY,
+          sizeScale
+        );
         pX[i] = pt.sx;
         pY[i] = pt.sy;
         pZ[i] = pt.sz;
@@ -256,7 +290,19 @@ export const NeuralBrainCanvas = ({ className = '' }) => {
 
       for (let i = 0; i < eLen; i += 1) {
         const edge = edges[i];
-        const c = projectPoint(edge.cx, edge.cy, edge.cz, yaw, pitch, roll, breath, focal, centerX, centerY, sizeScale);
+        const c = projectPoint(
+          edge.cx,
+          edge.cy,
+          edge.cz,
+          yaw,
+          pitch,
+          roll,
+          breath,
+          focal,
+          centerX,
+          centerY,
+          sizeScale
+        );
         ctrlX[i] = c.sx;
         ctrlY[i] = c.sy;
         edgeDepth[i] = (pZ[edge.a] + pZ[edge.b]) * 0.5;
@@ -349,7 +395,13 @@ export const NeuralBrainCanvas = ({ className = '' }) => {
         if ((excite > 0.12 || node.region === 'core') && glowSprite) {
           const spriteSize = (15 + excite * 19) * (0.65 + depthNorm * 0.5);
           ctx.globalAlpha = Math.min(0.95, 0.25 + excite * 0.72);
-          ctx.drawImage(glowSprite, sx - spriteSize * 0.5, sy - spriteSize * 0.5, spriteSize, spriteSize);
+          ctx.drawImage(
+            glowSprite,
+            sx - spriteSize * 0.5,
+            sy - spriteSize * 0.5,
+            spriteSize,
+            spriteSize
+          );
           ctx.globalAlpha = 1;
         }
 
@@ -371,7 +423,19 @@ export const NeuralBrainCanvas = ({ className = '' }) => {
         const dy = pt.baseY + Math.cos(elapsedSec * pt.driftSpeed * 0.8 + pt.driftPhase) * 0.06;
         const dz = pt.baseZ + Math.sin(elapsedSec * pt.driftSpeed * 0.65 - pt.driftPhase) * 0.07;
 
-        const proj = projectPoint(dx, dy, dz, yaw * 0.72, pitch, roll, 1, focal, centerX, centerY, sizeScale);
+        const proj = projectPoint(
+          dx,
+          dy,
+          dz,
+          yaw * 0.72,
+          pitch,
+          roll,
+          1,
+          focal,
+          centerX,
+          centerY,
+          sizeScale
+        );
         const depthAlpha = Math.max(0.12, Math.min(0.62, (1.5 - proj.sz) / 3));
 
         ctx.fillStyle = pt.warm
@@ -398,7 +462,7 @@ export const NeuralBrainCanvas = ({ className = '' }) => {
         return;
       }
 
-      const tick = (now) => {
+      const tick = now => {
         if (isDocHidden || !isInViewport) {
           rafId = null;
           lastTimestamp = 0;
@@ -429,7 +493,7 @@ export const NeuralBrainCanvas = ({ className = '' }) => {
     let observer = null;
     if (typeof IntersectionObserver !== 'undefined') {
       observer = new IntersectionObserver(
-        (entries) => {
+        entries => {
           const entry = entries[0];
           isInViewport = Boolean(entry?.isIntersecting);
           if (isInViewport) startLoop();
@@ -466,10 +530,7 @@ export const NeuralBrainCanvas = ({ className = '' }) => {
       aria-label="Animated 3D human neural brain network representing interconnected EngineerOS workflows"
       className={`relative w-full h-full flex items-center justify-center select-none ${className}`}
     >
-      <canvas
-        ref={canvasRef}
-        className="w-full h-full block"
-      />
+      <canvas ref={canvasRef} className="w-full h-full block" />
     </div>
   );
 };

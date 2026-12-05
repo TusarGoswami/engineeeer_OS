@@ -8,9 +8,7 @@ import { RouteFallback } from '../components/RouteFallback.jsx';
 /**
  * Shared brand wordmark linking to application root.
  */
-const EngineerOSLogo = ({ size = 'md' }) => (
-  <BrandLogo to="/" size={size} />
-);
+const EngineerOSLogo = ({ size = 'md' }) => <BrandLogo to="/" size={size} />;
 
 /**
  * Two-column authentication layout with BongoCatCoder showcase and semantic light/dark surfaces.
@@ -55,18 +53,18 @@ const AuthLayout = ({ children }) => {
           </div>
 
           <h1 className="font-display text-[1.75rem] font-bold leading-[1.15] tracking-tight text-surface-100 lg:text-[2.15rem] xl:text-[2.45rem]">
-            Learn, Build, and{' '}
-            <span className="text-brand-500">Grow</span>
+            Learn, Build, and <span className="text-brand-500">Grow</span>
             <br />
             with EngineerOS
           </h1>
 
           <p className="mt-2.5 max-w-sm text-[13px] lg:text-sm leading-relaxed text-surface-400">
-            One unified engineering workspace for DSA practice, academics, GATE prep, and mock interviews.
+            One unified engineering workspace for DSA practice, academics, GATE prep, and mock
+            interviews.
           </p>
 
           <div className="mt-4 flex flex-wrap gap-1.5 lg:gap-2">
-            {['Academics', 'Coding', 'GATE Prep', 'AI Assistant', 'Mock Interviews'].map((item) => (
+            {['Academics', 'Coding', 'GATE Prep', 'AI Assistant', 'Mock Interviews'].map(item => (
               <span
                 key={item}
                 className="inline-flex items-center gap-1.5 rounded-md border border-surface-700 bg-elevated/80 px-2.5 py-1 text-[11px] font-medium text-surface-300"

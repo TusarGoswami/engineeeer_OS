@@ -272,7 +272,7 @@ describe('GATE Hub Module (Module 6)', () => {
 
     // Test Virtual Scientific Calculator
     fireEvent.click(screen.getByLabelText('Open scientific calculator'));
-    const pressCalc = (k) => fireEvent.click(screen.getByRole('button', { name: k }));
+    const pressCalc = k => fireEvent.click(screen.getByRole('button', { name: k }));
     pressCalc('6');
     pressCalc('*');
     pressCalc('7');
@@ -358,4 +358,3 @@ describe('GATE Hub Module (Module 6)', () => {
     expect(await screen.findByText(/Result Analysis/i)).toBeInTheDocument();
   });
 });
-

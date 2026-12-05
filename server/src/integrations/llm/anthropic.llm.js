@@ -126,7 +126,7 @@ export class AnthropicLLMAdapter extends ILLMAdapter {
 
         const lines = buffer.split('\n');
         // Keep trailing incomplete line in buffer until next chunk or stream end
-        buffer = streamDone ? '' : (lines.pop() || '');
+        buffer = streamDone ? '' : lines.pop() || '';
 
         for (const line of lines) {
           const trimmed = line.trim();

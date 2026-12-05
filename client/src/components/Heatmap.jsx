@@ -7,7 +7,7 @@ const cn = (...inputs) => twMerge(clsx(inputs));
 const HEATMAP_LEVELS = [0, 1, 2, 3, 4, 5];
 
 // Deterministic 6-level orange intensity mapper (CSS vars swap automatically between light/dark)
-const getIntensityLevel = (count) => {
+const getIntensityLevel = count => {
   if (!count || count <= 0) return 0;
   if (count === 1) return 1;
   if (count <= 3) return 2;
@@ -32,7 +32,7 @@ export const Heatmap = ({
   const countMap = useMemo(() => {
     const map = new Map();
     if (Array.isArray(data)) {
-      data.forEach((item) => {
+      data.forEach(item => {
         if (item && item.date) {
           map.set(item.date.slice(0, 10), item.count || item.total || 0);
         }
@@ -116,7 +116,7 @@ export const Heatmap = ({
 
         <div className="flex items-center gap-1.5 text-xs text-[var(--hm-text-secondary)]">
           <span>Less</span>
-          {HEATMAP_LEVELS.map((level) => (
+          {HEATMAP_LEVELS.map(level => (
             <div
               key={level}
               aria-hidden="true"
@@ -135,7 +135,7 @@ export const Heatmap = ({
         <div className="inline-flex md:flex md:w-full md:justify-between gap-1">
           {calendarGrid.map((week, colIdx) => (
             <div key={colIdx} className="flex flex-col gap-1">
-              {week.map((cell) => {
+              {week.map(cell => {
                 const level = getIntensityLevel(cell.count);
                 return (
                   <button
@@ -172,4 +172,3 @@ export const Heatmap = ({
 };
 
 export default Heatmap;
-

@@ -40,18 +40,18 @@ function FormattedContent({ text }) {
 
   const lines = text.trim().split('\n');
 
-  const isTable = lines.some((l) => l.includes('|') && l.includes('---'));
+  const isTable = lines.some(l => l.includes('|') && l.includes('---'));
   if (isTable) {
-    const tableLines = lines.filter((l) => l.trim().startsWith('|'));
+    const tableLines = lines.filter(l => l.trim().startsWith('|'));
     if (tableLines.length >= 3) {
       const headers = tableLines[0]
         .split('|')
-        .map((h) => h.trim())
+        .map(h => h.trim())
         .filter(Boolean);
-      const rows = tableLines.slice(2).map((line) =>
+      const rows = tableLines.slice(2).map(line =>
         line
           .split('|')
-          .map((c) => c.trim())
+          .map(c => c.trim())
           .filter(Boolean)
       );
 
@@ -133,9 +133,7 @@ function FormattedContent({ text }) {
               isSubBullet ? 'pl-6 text-xs text-surface-300' : isBullet ? 'pl-2' : ''
             }`}
           >
-            {isBullet && (
-              <span className="w-1.5 h-1.5 rounded-full bg-brand-500 mt-2 shrink-0" />
-            )}
+            {isBullet && <span className="w-1.5 h-1.5 rounded-full bg-brand-500 mt-2 shrink-0" />}
             <div className="flex-1 min-w-0">
               {parts.map((p, pIdx) => {
                 if (p.startsWith('**') && p.endsWith('**')) {
@@ -172,7 +170,7 @@ export function GateNotesReader({ note, allNotes = [], onClose, onSelectNote }) 
   const [activeSectionIdx, setActiveSectionIdx] = useState(0);
   const contentScrollRef = useRef(null);
 
-  const currentIndex = allNotes.findIndex((n) => n.id === note.id);
+  const currentIndex = allNotes.findIndex(n => n.id === note.id);
 
   const handleNextSubject = useCallback(() => {
     if (currentIndex < allNotes.length - 1) {
@@ -191,7 +189,7 @@ export function GateNotesReader({ note, allNotes = [], onClose, onSelectNote }) 
   }, [currentIndex, allNotes, onSelectNote]);
 
   useEffect(() => {
-    const handleKeyDown = (e) => {
+    const handleKeyDown = e => {
       if (e.key === 'Escape') {
         onClose();
       }
@@ -206,7 +204,7 @@ export function GateNotesReader({ note, allNotes = [], onClose, onSelectNote }) 
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [onClose, handleNextSubject, handlePrevSubject]);
 
-  const handleCopyFormula = (formulaText) => {
+  const handleCopyFormula = formulaText => {
     if (navigator.clipboard?.writeText) {
       navigator.clipboard.writeText(formulaText);
     }
@@ -221,15 +219,13 @@ export function GateNotesReader({ note, allNotes = [], onClose, onSelectNote }) 
     if (!searchQuery.trim()) return note.sections || [];
     const q = searchQuery.toLowerCase();
     return (note.sections || []).filter(
-      (sec) =>
-        sec.heading.toLowerCase().includes(q) ||
-        sec.content.toLowerCase().includes(q)
+      sec => sec.heading.toLowerCase().includes(q) || sec.content.toLowerCase().includes(q)
     );
   }, [note, searchQuery]);
 
   const subjectOptions = useMemo(
     () =>
-      allNotes.map((n) => ({
+      allNotes.map(n => ({
         value: n.id,
         label: `${n.title} (${n.code})`,
       })),
@@ -275,7 +271,7 @@ export function GateNotesReader({ note, allNotes = [], onClose, onSelectNote }) 
               aria-label="Search topic or formula"
               placeholder="Search topic or formula..."
               value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
+              onChange={e => setSearchQuery(e.target.value)}
               leftIcon={Search}
               className="text-xs py-1.5"
             />
@@ -329,8 +325,8 @@ export function GateNotesReader({ note, allNotes = [], onClose, onSelectNote }) 
               label="Core GATE Subject"
               aria-label="Select core GATE subject"
               value={note.id}
-              onChange={(e) => {
-                const target = allNotes.find((n) => n.id === e.target.value);
+              onChange={e => {
+                const target = allNotes.find(n => n.id === e.target.value);
                 if (target) {
                   onSelectNote(target);
                   setActiveSectionIdx(0);
@@ -350,7 +346,9 @@ export function GateNotesReader({ note, allNotes = [], onClose, onSelectNote }) 
             <button
               type="button"
               onClick={() => {
-                document.getElementById('formula-vault-section')?.scrollIntoView?.({ behavior: 'smooth' });
+                document
+                  .getElementById('formula-vault-section')
+                  ?.scrollIntoView?.({ behavior: 'smooth' });
               }}
               className="w-full flex items-center justify-between px-3 py-2 rounded-lg text-xs font-semibold text-brand-700 bg-brand-500/10 border border-brand-500/25 hover:bg-brand-500/15 transition-colors text-left"
             >
@@ -369,7 +367,9 @@ export function GateNotesReader({ note, allNotes = [], onClose, onSelectNote }) 
                 type="button"
                 onClick={() => {
                   setActiveSectionIdx(idx);
-                  document.getElementById(`section-${idx}`)?.scrollIntoView?.({ behavior: 'smooth' });
+                  document
+                    .getElementById(`section-${idx}`)
+                    ?.scrollIntoView?.({ behavior: 'smooth' });
                 }}
                 className={`w-full flex items-center justify-between px-3 py-2 rounded-lg text-xs font-medium transition-colors text-left border ${
                   activeSectionIdx === idx
@@ -410,8 +410,8 @@ export function GateNotesReader({ note, allNotes = [], onClose, onSelectNote }) 
             <Select
               label="Switch Subject Notes"
               value={note.id}
-              onChange={(e) => {
-                const target = allNotes.find((n) => n.id === e.target.value);
+              onChange={e => {
+                const target = allNotes.find(n => n.id === e.target.value);
                 if (target) {
                   onSelectNote(target);
                   setActiveSectionIdx(0);
@@ -438,12 +438,10 @@ export function GateNotesReader({ note, allNotes = [], onClose, onSelectNote }) 
             <h1 className="font-display text-2xl sm:text-3xl font-bold text-surface-100 tracking-tight">
               {note.title}
             </h1>
-            <p className="text-sm text-surface-300 max-w-3xl leading-relaxed">
-              {note.description}
-            </p>
+            <p className="text-sm text-surface-300 max-w-3xl leading-relaxed">{note.description}</p>
 
             <div className="flex flex-wrap gap-1.5 pt-2 border-t border-surface-700">
-              {(note.tags || []).map((t) => (
+              {(note.tags || []).map(t => (
                 <span
                   key={t}
                   className="px-2.5 py-0.5 rounded-md bg-elevated border border-surface-700 text-[11px] font-mono text-surface-300"
@@ -517,9 +515,7 @@ export function GateNotesReader({ note, allNotes = [], onClose, onSelectNote }) 
                     <span className="w-2 h-2 rounded-full bg-brand-500 shrink-0" />
                     <span>{sec.heading}</span>
                   </h4>
-                  <span className="text-xs font-mono text-surface-400">
-                    Section {sIdx + 1}
-                  </span>
+                  <span className="text-xs font-mono text-surface-400">Section {sIdx + 1}</span>
                 </div>
 
                 <FormattedContent text={sec.content} />

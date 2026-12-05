@@ -40,9 +40,7 @@ describe('LandingPage — Visual Depth, Infinite Showcase & Editorial Flow', () 
     );
 
     // Scene 1: Hero typography paired with animated 3D Neural Brain Network (dashboard card removed)
-    expect(
-      screen.getByRole('heading', { name: /Your engineering journey/i })
-    ).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: /Your engineering journey/i })).toBeInTheDocument();
     expect(screen.getByTestId('neural-brain-network')).toBeInTheDocument();
     expect(container.querySelector('[data-preview-slot="dashboard"]')).not.toBeInTheDocument();
     expect(screen.getByRole('link', { name: /Explore EngineerOS/i })).toHaveAttribute(
@@ -123,9 +121,7 @@ describe('LandingPage — Visual Depth, Infinite Showcase & Editorial Flow', () 
   it('switches cleanly between Light and Dark themes from minimal navbar and syncs NeuralBrainCanvas dataset', () => {
     renderLandingPage();
 
-    const brainCanvas = screen
-      .getByTestId('neural-brain-network')
-      .querySelector('canvas');
+    const brainCanvas = screen.getByTestId('neural-brain-network').querySelector('canvas');
     expect(brainCanvas).toHaveAttribute('data-theme-mode', 'light');
 
     const themeButton = screen.getByRole('button', { name: /Switch to (dark|light) theme/i });
@@ -137,10 +133,10 @@ describe('LandingPage — Visual Depth, Infinite Showcase & Editorial Flow', () 
   it('constructs a bilateral 3D brain topology with cortex lobes, cerebellum, callosum bridges, and signals', () => {
     const { nodes, edges, signals, particles } = createBrainTopology();
 
-    const leftCortex = nodes.filter((n) => n.region === 'cortex' && n.hemisphere === -1);
-    const rightCortex = nodes.filter((n) => n.region === 'cortex' && n.hemisphere === 1);
-    const cerebellum = nodes.filter((n) => n.region === 'cerebellum');
-    const commissures = edges.filter((e) => e.kind === 'commissure');
+    const leftCortex = nodes.filter(n => n.region === 'cortex' && n.hemisphere === -1);
+    const rightCortex = nodes.filter(n => n.region === 'cortex' && n.hemisphere === 1);
+    const cerebellum = nodes.filter(n => n.region === 'cerebellum');
+    const commissures = edges.filter(e => e.kind === 'commissure');
 
     expect(leftCortex.length).toBeGreaterThan(50);
     expect(rightCortex.length).toBeGreaterThan(50);

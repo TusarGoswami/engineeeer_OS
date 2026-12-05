@@ -45,4 +45,3 @@ export const RouteFallback = ({ fullScreen = false, label = 'Loading workspace v
 };
 
 export default RouteFallback;
-

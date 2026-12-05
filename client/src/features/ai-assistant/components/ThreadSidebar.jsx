@@ -20,7 +20,7 @@ export function ThreadSidebar({
   const subjectOptions = useMemo(
     () => [
       { value: '', label: 'All Engineering Subjects' },
-      ...subjects.map((s) => ({
+      ...subjects.map(s => ({
         value: s._id,
         label: `${s.code}: ${s.name}`,
       })),
@@ -32,7 +32,7 @@ export function ThreadSidebar({
     const q = threadSearch.trim().toLowerCase();
     if (!q) return conversations;
     return conversations.filter(
-      (c) =>
+      c =>
         (c.title || '').toLowerCase().includes(q) ||
         (c.subjectId?.name || '').toLowerCase().includes(q) ||
         (c.subjectId?.code || '').toLowerCase().includes(q)
@@ -57,7 +57,7 @@ export function ThreadSidebar({
           label="Ground in Syllabus"
           aria-label="Ground in syllabus subject"
           value={selectedSubjectId}
-          onChange={(e) => onSelectSubject(e.target.value)}
+          onChange={e => onSelectSubject(e.target.value)}
           leftIcon={BookOpen}
           options={subjectOptions}
           className="text-xs py-2"
@@ -80,7 +80,7 @@ export function ThreadSidebar({
             aria-label="Filter study threads"
             placeholder="Filter threads..."
             value={threadSearch}
-            onChange={(e) => setThreadSearch(e.target.value)}
+            onChange={e => setThreadSearch(e.target.value)}
             leftIcon={Search}
             className="text-xs py-1.5"
           />
@@ -89,7 +89,7 @@ export function ThreadSidebar({
         <div className="flex-1 overflow-y-auto space-y-1.5 pr-1">
           {isLoading ? (
             <div className="space-y-2 py-1">
-              {[1, 2, 3].map((i) => (
+              {[1, 2, 3].map(i => (
                 <Skeleton key={i} className="h-11 w-full rounded-lg" />
               ))}
             </div>
@@ -102,7 +102,7 @@ export function ThreadSidebar({
               No matching threads found.
             </p>
           ) : (
-            filteredConversations.map((c) => {
+            filteredConversations.map(c => {
               const isActive = activeConversationId === c._id;
               const dateLabel = c.lastActiveAt || c.updatedAt;
               return (
@@ -126,9 +126,7 @@ export function ThreadSidebar({
                     <div className="flex items-center justify-between gap-2 pl-5 text-[10px] font-mono text-surface-400">
                       <span className="truncate">{c.subjectId?.code || 'General'}</span>
                       {dateLabel && (
-                        <span className="shrink-0">
-                          {new Date(dateLabel).toLocaleDateString()}
-                        </span>
+                        <span className="shrink-0">{new Date(dateLabel).toLocaleDateString()}</span>
                       )}
                     </div>
                   )}
@@ -143,4 +141,3 @@ export function ThreadSidebar({
 }
 
 export default ThreadSidebar;
-

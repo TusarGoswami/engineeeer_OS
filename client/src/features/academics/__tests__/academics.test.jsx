@@ -243,13 +243,17 @@ describe('Academic Hub Module (Module 4)', () => {
 
     // Subject detail hero, syllabus unit cards, topic inspector with linked PYQ
     expect(await screen.findByText('1 / 2 Topics')).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: 'Design and Analysis of Algorithms' })).toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', { name: 'Design and Analysis of Algorithms' })
+    ).toBeInTheDocument();
     expect(screen.getByRole('progressbar', { name: 'Topic Completion Progress' })).toHaveAttribute(
       'aria-valuenow',
       '50'
     );
     expect(screen.getByText('Course Syllabus Units')).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: 'Unit II: Dynamic Programming' })).toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', { name: 'Unit II: Dynamic Programming' })
+    ).toBeInTheDocument();
     expect(screen.getByText('Topic 02 Details')).toBeInTheDocument();
     expect(screen.getByText('CS203 End-Sem PYQ 2024')).toBeInTheDocument();
 
@@ -296,7 +300,9 @@ describe('Academic Hub Module (Module 4)', () => {
     const dialog = await screen.findByRole('dialog');
     expect(dialog).toBeInTheDocument();
     expect(dialog).toHaveTextContent('Exam Year: 2024');
-    expect(dialog).toHaveTextContent('Solve 0/1 Knapsack using bottom-up dynamic programming table.');
+    expect(dialog).toHaveTextContent(
+      'Solve 0/1 Knapsack using bottom-up dynamic programming table.'
+    );
 
     fireEvent.click(screen.getByRole('button', { name: 'Close' }));
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();

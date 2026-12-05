@@ -27,7 +27,7 @@ const getCroppedImg = (imageSrc, pixelCrop) => {
       );
 
       canvas.toBlob(
-        (blob) => {
+        blob => {
           if (!blob) {
             reject(new Error('Canvas is empty'));
             return;
@@ -38,7 +38,7 @@ const getCroppedImg = (imageSrc, pixelCrop) => {
         0.92
       );
     };
-    image.onerror = (error) => reject(error);
+    image.onerror = error => reject(error);
   });
 };
 
@@ -57,7 +57,7 @@ export const AvatarCropperModal = ({ isOpen, onClose, onAvatarUpdated }) => {
     setCroppedAreaPixels(croppedPixels);
   }, []);
 
-  const handleFileChange = (e) => {
+  const handleFileChange = e => {
     if (e.target.files && e.target.files.length > 0) {
       const file = e.target.files[0];
       const allowedTypes = ['image/png', 'image/jpeg', 'image/webp'];
@@ -160,7 +160,7 @@ export const AvatarCropperModal = ({ isOpen, onClose, onAvatarUpdated }) => {
                 max={3}
                 step={0.05}
                 aria-label="Zoom"
-                onChange={(e) => setZoom(Number(e.target.value))}
+                onChange={e => setZoom(Number(e.target.value))}
                 className="w-full h-1.5 bg-elevated rounded-lg appearance-none cursor-pointer accent-brand-500"
               />
               <ZoomIn className="w-4 h-4 text-surface-400 shrink-0" />

@@ -25,7 +25,11 @@ export class ProfileRepository {
   }
 
   static async updateUser(userId, data) {
-    return User.findByIdAndUpdate(userId, { $set: data }, { new: true, runValidators: true }).lean();
+    return User.findByIdAndUpdate(
+      userId,
+      { $set: data },
+      { new: true, runValidators: true }
+    ).lean();
   }
 
   static async findBadgesByUserId(userId) {
@@ -38,4 +42,3 @@ export class ProfileRepository {
 }
 
 export default ProfileRepository;
-

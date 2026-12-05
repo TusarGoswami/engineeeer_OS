@@ -37,7 +37,10 @@ export const ProgressRing = ({
       aria-valuemin={0}
       aria-valuemax={100}
       aria-label={label || `${normalizedProgress}% progress`}
-      className={cn('inline-flex flex-col items-center justify-center relative select-none', className)}
+      className={cn(
+        'inline-flex flex-col items-center justify-center relative select-none',
+        className
+      )}
       {...props}
     >
       <svg width={size} height={size} className="transform -rotate-90">
@@ -56,7 +59,10 @@ export const ProgressRing = ({
           cx={size / 2}
           cy={size / 2}
           r={radius}
-          className={cn('transition-all duration-500 ease-out', colorVariants[variant] || colorVariants.brand)}
+          className={cn(
+            'transition-all duration-500 ease-out',
+            colorVariants[variant] || colorVariants.brand
+          )}
           strokeWidth={strokeWidth}
           strokeDasharray={circumference}
           strokeDashoffset={strokeDashoffset}

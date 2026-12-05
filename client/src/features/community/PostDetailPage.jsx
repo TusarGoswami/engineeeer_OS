@@ -98,9 +98,7 @@ export const PostDetailPage = () => {
     } catch (err) {
       setPost(null);
       setLoadError(
-        err?.response?.data?.message ||
-          err?.message ||
-          'Unable to load this discussion thread.'
+        err?.response?.data?.message || err?.message || 'Unable to load this discussion thread.'
       );
     } finally {
       setLoading(false);
@@ -140,7 +138,7 @@ export const PostDetailPage = () => {
   };
 
   const handleToggleReaction = (replyId, emoji) => {
-    setReactionCounts((prev) => {
+    setReactionCounts(prev => {
       const key = `${replyId}_${emoji}`;
       return {
         ...prev,
@@ -153,7 +151,7 @@ export const PostDetailPage = () => {
     try {
       const res = await communityService.upvotePost(id);
       const serverData = res?.data;
-      setPost((prev) => {
+      setPost(prev => {
         if (!prev) return null;
         if (serverData?.upvoteCount !== undefined) {
           return {
@@ -169,12 +167,12 @@ export const PostDetailPage = () => {
     }
   };
 
-  const handleUpvoteReply = async (replyId) => {
+  const handleUpvoteReply = async replyId => {
     try {
       const res = await communityService.upvoteReply(replyId);
       const serverData = res?.data;
-      setReplies((prev) =>
-        prev.map((r) => {
+      setReplies(prev =>
+        prev.map(r => {
           if (r._id !== replyId) return r;
           if (serverData?.upvoteCount !== undefined) {
             return {
@@ -191,25 +189,23 @@ export const PostDetailPage = () => {
     }
   };
 
-  const handleAcceptReply = async (replyId) => {
+  const handleAcceptReply = async replyId => {
     try {
       await communityService.acceptReply(id, replyId);
-      setReplies((prev) =>
-        prev.map((r) => ({
+      setReplies(prev =>
+        prev.map(r => ({
           ...r,
           isAccepted: r._id === replyId,
         }))
       );
-      setPost((prev) =>
-        prev ? { ...prev, isResolved: true, acceptedReplyId: replyId } : prev
-      );
+      setPost(prev => (prev ? { ...prev, isResolved: true, acceptedReplyId: replyId } : prev));
       showToast('Marked reply as accepted solution', 'success');
     } catch (err) {
       showToast(err?.response?.data?.message || 'Failed to accept solution', 'error');
     }
   };
 
-  const handleAddReply = async (e) => {
+  const handleAddReply = async e => {
     e.preventDefault();
     if (!replyContent.trim()) return;
 
@@ -217,10 +213,8 @@ export const PostDetailPage = () => {
     try {
       const res = await communityService.addReply(id, { content: replyContent.trim() });
       if (res?.data) {
-        setReplies((prev) => [...prev, res.data]);
-        setPost((prev) =>
-          prev ? { ...prev, repliesCount: (prev.repliesCount || 0) + 1 } : prev
-        );
+        setReplies(prev => [...prev, res.data]);
+        setPost(prev => (prev ? { ...prev, repliesCount: (prev.repliesCount || 0) + 1 } : prev));
       }
       setReplyContent('');
       setComposerTab('write');
@@ -272,12 +266,12 @@ export const PostDetailPage = () => {
   );
   const postUpvoteTotal = getUpvoteCount(post);
   const isPostSenior = postAuthor?.role === 'senior' || Boolean(postAuthor?.isAlumni);
-  const isResolved = Boolean(post.isResolved || replies.some((r) => r.isAccepted));
+  const isResolved = Boolean(post.isResolved || replies.some(r => r.isAccepted));
   const upvotedPostByMe =
     post.hasUpvotedByMe ||
     (Array.isArray(post.upvotes) &&
       currentUserId &&
-      post.upvotes.some((uid) => String(uid) === String(currentUserId)));
+      post.upvotes.some(uid => String(uid) === String(currentUserId)));
 
   return (
     <div className="max-w-4xl mx-auto space-y-6 pb-12">
@@ -377,7 +371,7 @@ export const PostDetailPage = () => {
         {/* Tags & Upvote Footer */}
         <div className="flex flex-wrap items-center justify-between gap-4 pt-4 border-t border-surface-700">
           <div className="flex flex-wrap items-center gap-1.5">
-            {(post.tags || []).map((t) => (
+            {(post.tags || []).map(t => (
               <span
                 key={t}
                 className="inline-flex items-center gap-1 text-[11px] font-mono text-surface-300 bg-elevated px-2.5 py-0.5 rounded-md border border-surface-700"
@@ -419,7 +413,7 @@ export const PostDetailPage = () => {
           />
         ) : (
           <div className="space-y-3.5">
-            {replies.map((reply) => {
+            {replies.map(reply => {
               const replyAuthor = getAuthor(reply);
               const replyUpvotes = getUpvoteCount(reply);
               const isReplySenior =
@@ -428,7 +422,7 @@ export const PostDetailPage = () => {
                 reply.hasUpvotedByMe ||
                 (Array.isArray(reply.upvotes) &&
                   currentUserId &&
-                  reply.upvotes.some((uid) => String(uid) === String(currentUserId)));
+                  reply.upvotes.some(uid => String(uid) === String(currentUserId)));
 
               return (
                 <Card
@@ -589,7 +583,7 @@ export const PostDetailPage = () => {
                 rows={4}
                 placeholder="Share your structured insights, code references (use ```code```), or interview guidance..."
                 value={replyContent}
-                onChange={(e) => setReplyContent(e.target.value)}
+                onChange={e => setReplyContent(e.target.value)}
                 required
                 className="w-full rounded-lg bg-auth-input border border-surface-600 p-3.5 text-xs sm:text-sm text-surface-100 placeholder:text-surface-500 focus:outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-500/15 font-mono leading-relaxed resize-none"
               />

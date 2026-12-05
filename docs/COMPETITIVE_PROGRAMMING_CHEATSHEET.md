@@ -1,6 +1,7 @@
 # Competitive Programming Quick Reference
 
 ## Time Complexity Bounds (1-Second Sandbox Budget: ~10^8 operations)
+
 - **N <= 10**: O(N!) or O(2^N) - Backtracking, bitmask DP
 - **N <= 20**: O(2^N * N) - Traveling salesperson, bitmask subsets
 - **N <= 500**: O(N^3) - Floyd-Warshall, matrix exponentiation

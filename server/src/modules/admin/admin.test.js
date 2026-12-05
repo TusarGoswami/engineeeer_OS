@@ -77,16 +77,15 @@ describe('Admin & Faculty Console Integration Tests (Phase 6)', () => {
       const payload = {
         title: 'Binary Tree Level Order Traversal II',
         slug: `binary-tree-level-order-${Date.now()}`,
-        statementMarkdown: 'Given the root of a binary tree, return bottom-up level order traversal.',
+        statementMarkdown:
+          'Given the root of a binary tree, return bottom-up level order traversal.',
         difficulty: 'medium',
         tags: ['tree', 'bfs', 'queue'],
         constraints: { timeLimitMs: 1500, memoryLimitKb: 256000 },
         starterCode: {
           python: 'def levelOrderBottom(root):\n    pass\n',
         },
-        sampleTestCases: [
-          { input: '[3,9,20,null,null,15,7]', output: '[[15,7],[9,20],[3]]' },
-        ],
+        sampleTestCases: [{ input: '[3,9,20,null,null,15,7]', output: '[[15,7],[9,20],[3]]' }],
       };
 
       const res = await request(app)
@@ -250,7 +249,9 @@ describe('Admin & Faculty Console Integration Tests (Phase 6)', () => {
 
       expect(res.status).toBe(200);
       expect(res.body.data.attempts.length).toBeGreaterThanOrEqual(1);
-      const target = res.body.data.attempts.find((a) => a._id.toString() === testAttempt._id.toString());
+      const target = res.body.data.attempts.find(
+        a => a._id.toString() === testAttempt._id.toString()
+      );
       expect(target).toBeDefined();
       expect(target.userId.name).toBe(studentUser.name);
     });

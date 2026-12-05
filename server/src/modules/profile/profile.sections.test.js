@@ -10,7 +10,7 @@ import { CommunityReply } from '../community/communityReply.model.js';
 import { DailyActivity } from '../progress/dailyActivity.model.js';
 import { UserBadge } from './userBadge.model.js';
 
-const chainLean = (val) => ({
+const chainLean = val => ({
   sort: () => ({
     limit: () => ({ lean: () => Promise.resolve(val) }),
     populate: () => ({ lean: () => Promise.resolve(val) }),
@@ -62,7 +62,9 @@ describe('Profile Displayed Sections — Backend Snapshot & Privacy Filtering', 
     };
 
     vi.spyOn(User, 'findById').mockReturnValue({ lean: () => Promise.resolve(mockUser) });
-    vi.spyOn(ProgressSummary, 'findOne').mockReturnValue({ lean: () => Promise.resolve(mockSummary) });
+    vi.spyOn(ProgressSummary, 'findOne').mockReturnValue({
+      lean: () => Promise.resolve(mockSummary),
+    });
     vi.spyOn(GateAttempt, 'findOne').mockReturnValue(
       chainLean({ score: 74, accuracyRate: 80, testId: { subject: 'Operating Systems' } })
     );
@@ -87,7 +89,10 @@ describe('Profile Displayed Sections — Backend Snapshot & Privacy Filtering', 
     );
 
     const upsertSpy = vi
-      .spyOn(await import('./profileSnapshot.model.js').then((m) => m.ProfileSnapshot), 'findOneAndUpdate')
+      .spyOn(
+        await import('./profileSnapshot.model.js').then(m => m.ProfileSnapshot),
+        'findOneAndUpdate'
+      )
       .mockImplementation((_q, update) => Promise.resolve(update.$set));
 
     const snapshot = await ProfileSnapshotService.rebuildSnapshot(mockUser._id);
@@ -104,8 +109,8 @@ describe('Profile Displayed Sections — Backend Snapshot & Privacy Filtering', 
     );
     expect(snapshot.topicTags).toEqual(['Arrays', 'Dynamic Programming']);
     // Earned coding/gate/academics skills are verified; 0-score interviews skill stays verified: false
-    expect(snapshot.topSkills.find((s) => s.category === 'coding')?.verified).toBe(true);
-    expect(snapshot.topSkills.find((s) => s.category === 'interviews')?.verified).toBe(false);
+    expect(snapshot.topSkills.find(s => s.category === 'coding')?.verified).toBe(true);
+    expect(snapshot.topSkills.find(s => s.category === 'interviews')?.verified).toBe(false);
     // Chronological order (oldest -> newest)
     expect(snapshot.recentActivity).toEqual([
       { date: '2026-11-27', count: 2 },
@@ -185,4 +190,3 @@ describe('Profile Displayed Sections — Backend Snapshot & Privacy Filtering', 
     expect(res.card.identity.name).toBe('Alex Johnson');
   });
 });
-

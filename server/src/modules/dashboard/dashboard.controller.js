@@ -21,11 +21,7 @@ export class DashboardController {
 
   static async updateTask(req, res, next) {
     try {
-      const updated = await DashboardService.updateTask(
-        req.user.id,
-        req.params.id,
-        req.body
-      );
+      const updated = await DashboardService.updateTask(req.user.id, req.params.id, req.body);
       res.status(200).json({ data: updated });
     } catch (error) {
       next(error);

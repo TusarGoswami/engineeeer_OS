@@ -96,7 +96,9 @@ export class CodeExecWorkerService {
         if (
           result.status?.id === JUDGE0_STATUS.RUNTIME_ERROR_NZEC ||
           result.status?.id === JUDGE0_STATUS.RUNTIME_ERROR_SIGSEGV ||
-          (result.status?.id >= 7 && result.status?.id <= 14 && result.status?.id !== JUDGE0_STATUS.TIME_LIMIT_EXCEEDED)
+          (result.status?.id >= 7 &&
+            result.status?.id <= 14 &&
+            result.status?.id !== JUDGE0_STATUS.TIME_LIMIT_EXCEEDED)
         ) {
           finalStatus = 'runtime_error';
           break;

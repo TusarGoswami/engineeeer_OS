@@ -7,16 +7,10 @@ import { useTheme } from '../context/ThemeContext.jsx';
 export const ThemeToggle = ({ className = '', showLabel = false, size = 'md' }) => {
   const { isDark, toggleTheme } = useTheme();
 
-  const label = isDark
-    ? 'Switch to light theme (Day Mode)'
-    : 'Switch to dark theme (Night Mode)';
+  const label = isDark ? 'Switch to light theme (Day Mode)' : 'Switch to dark theme (Night Mode)';
 
   const sizeClasses =
-    size === 'sm'
-      ? 'h-8 px-2 text-xs'
-      : size === 'lg'
-      ? 'h-10 px-3 text-sm'
-      : 'h-9 px-2.5 text-xs';
+    size === 'sm' ? 'h-8 px-2 text-xs' : size === 'lg' ? 'h-10 px-3 text-sm' : 'h-9 px-2.5 text-xs';
 
   const iconSize = size === 'sm' ? 'w-4 h-4' : size === 'lg' ? 'w-5 h-5' : 'w-4 h-4';
 
@@ -34,9 +28,7 @@ export const ThemeToggle = ({ className = '', showLabel = false, size = 'md' }) 
       ) : (
         <Moon className={`${iconSize} text-surface-300`} />
       )}
-      {showLabel && (
-        <span className="font-medium">{isDark ? 'Light' : 'Dark'}</span>
-      )}
+      {showLabel && <span className="font-medium">{isDark ? 'Light' : 'Dark'}</span>}
     </button>
   );
 };

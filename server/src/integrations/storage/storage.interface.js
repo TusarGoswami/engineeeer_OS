@@ -20,4 +20,3 @@ export class IStorageAdapter {
 }
 
 export default IStorageAdapter;
-

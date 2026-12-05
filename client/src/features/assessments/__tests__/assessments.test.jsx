@@ -176,7 +176,13 @@ describe('Assessments Module (Module 7)', () => {
         answers: [
           { questionId: 'q1', selectedOptions: ['B'], isCorrect: true, marksAwarded: 2 },
           { questionId: 'q2', selectedOptions: ['A', 'D'], isCorrect: true, marksAwarded: 4 },
-          { questionId: 'q3', selectedOptions: [], natAnswer: 512, isCorrect: false, marksAwarded: 0 },
+          {
+            questionId: 'q3',
+            selectedOptions: [],
+            natAnswer: 512,
+            isCorrect: false,
+            marksAwarded: 0,
+          },
         ],
       },
     });
@@ -380,4 +386,3 @@ describe('Assessments Module (Module 7)', () => {
     expect(await screen.findByText('CS301: Operating Systems Midterm')).toBeInTheDocument();
   });
 });
-

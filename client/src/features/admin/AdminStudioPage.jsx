@@ -171,29 +171,31 @@ export const AdminStudioPage = () => {
       refetchProblems();
       refetchStats();
     },
-    onError: (err) => {
+    onError: err => {
       showToast(
-        err.response?.data?.error?.message || err.response?.data?.message || 'Failed to save problem',
+        err.response?.data?.error?.message ||
+          err.response?.data?.message ||
+          'Failed to save problem',
         'error'
       );
     },
   });
 
   const deleteProblemMutation = useMutation({
-    mutationFn: (id) => adminService.deleteProblem(id),
+    mutationFn: id => adminService.deleteProblem(id),
     onSuccess: () => {
       showToast('Problem deleted successfully', 'info');
       setConfirmDelete(null);
       refetchProblems();
       refetchStats();
     },
-    onError: (err) => {
+    onError: err => {
       showToast(err.response?.data?.message || 'Failed to delete problem', 'error');
     },
   });
 
   const saveAssessmentMutation = useMutation({
-    mutationFn: (assessmentData) => {
+    mutationFn: assessmentData => {
       if (selectedAssessment?._id) {
         return adminService.updateAssessment(selectedAssessment._id, assessmentData);
       }
@@ -204,7 +206,7 @@ export const AdminStudioPage = () => {
       refetchAssessments();
       refetchStats();
     },
-    onError: (err) => {
+    onError: err => {
       showToast(
         err.response?.data?.error?.message ||
           err.response?.data?.message ||
@@ -215,14 +217,14 @@ export const AdminStudioPage = () => {
   });
 
   const deleteAssessmentMutation = useMutation({
-    mutationFn: (id) => adminService.deleteAssessment(id),
+    mutationFn: id => adminService.deleteAssessment(id),
     onSuccess: () => {
       showToast('Assessment deleted', 'info');
       setConfirmDelete(null);
       refetchAssessments();
       refetchStats();
     },
-    onError: (err) => {
+    onError: err => {
       showToast(err.response?.data?.message || 'Failed to delete assessment', 'error');
     },
   });
@@ -235,7 +237,7 @@ export const AdminStudioPage = () => {
       refetchIntegrity();
       refetchStats();
     },
-    onError: (err) => {
+    onError: err => {
       showToast(
         err.response?.data?.error?.message ||
           err.response?.data?.message ||
@@ -252,7 +254,7 @@ export const AdminStudioPage = () => {
       refetchUsers();
       refetchStats();
     },
-    onError: (err) => {
+    onError: err => {
       showToast(err.response?.data?.message || 'Failed to update user role', 'error');
     },
   });
@@ -264,7 +266,7 @@ export const AdminStudioPage = () => {
       refetchUsers();
       refetchStats();
     },
-    onError: (err) => {
+    onError: err => {
       showToast(err.response?.data?.message || 'Failed to verify alumni status', 'error');
     },
   });
@@ -411,7 +413,8 @@ export const AdminStudioPage = () => {
                   <span>Quick Faculty Workflows</span>
                 </CardTitle>
                 <CardDescription className="mt-1">
-                  Launch authoring workflows to publish coding challenges and schedule proctored assessments.
+                  Launch authoring workflows to publish coding challenges and schedule proctored
+                  assessments.
                 </CardDescription>
               </div>
 
@@ -485,7 +488,7 @@ export const AdminStudioPage = () => {
                 </div>
               ) : integrityAttempts.length > 0 ? (
                 <div className="space-y-2">
-                  {integrityAttempts.slice(0, 3).map((att) => (
+                  {integrityAttempts.slice(0, 3).map(att => (
                     <div
                       key={att._id}
                       className="flex items-center justify-between gap-3 p-3 rounded-xl bg-elevated/60 border border-surface-700 text-xs"
@@ -544,7 +547,7 @@ export const AdminStudioPage = () => {
                   aria-label="Search coding problems"
                   placeholder="Search problem title or tags..."
                   value={problemSearch}
-                  onChange={(e) => setProblemSearch(e.target.value)}
+                  onChange={e => setProblemSearch(e.target.value)}
                   leftIcon={Search}
                 />
               </div>
@@ -553,7 +556,7 @@ export const AdminStudioPage = () => {
                 <Select
                   aria-label="Filter by difficulty"
                   value={problemDifficulty}
-                  onChange={(e) => setProblemDifficulty(e.target.value)}
+                  onChange={e => setProblemDifficulty(e.target.value)}
                   options={[
                     { value: '', label: 'All Difficulties' },
                     { value: 'easy', label: 'Easy' },
@@ -610,7 +613,7 @@ export const AdminStudioPage = () => {
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {problems.map((p) => (
+                {problems.map(p => (
                   <TableRow key={p._id}>
                     <TableCell>
                       <div className="font-semibold text-surface-100">{p.title}</div>
@@ -622,8 +625,8 @@ export const AdminStudioPage = () => {
                           p.difficulty === 'easy'
                             ? 'success'
                             : p.difficulty === 'medium'
-                            ? 'warning'
-                            : 'danger'
+                              ? 'warning'
+                              : 'danger'
                         }
                         size="sm"
                         className="capitalize"
@@ -633,7 +636,7 @@ export const AdminStudioPage = () => {
                     </TableCell>
                     <TableCell>
                       <div className="flex flex-wrap gap-1">
-                        {p.tags?.map((t) => (
+                        {p.tags?.map(t => (
                           <span
                             key={t}
                             className="px-2 py-0.5 rounded-md bg-elevated border border-surface-700 font-mono text-[10px] text-surface-300"
@@ -705,7 +708,7 @@ export const AdminStudioPage = () => {
                 aria-label="Search assessments"
                 placeholder="Search scheduled assessments..."
                 value={assessmentSearch}
-                onChange={(e) => setAssessmentSearch(e.target.value)}
+                onChange={e => setAssessmentSearch(e.target.value)}
                 leftIcon={Search}
               />
             </div>
@@ -757,7 +760,7 @@ export const AdminStudioPage = () => {
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {assessments.map((a) => (
+                {assessments.map(a => (
                   <TableRow key={a._id}>
                     <TableCell>
                       <div className="font-semibold text-surface-100">{a.title}</div>
@@ -870,7 +873,7 @@ export const AdminStudioPage = () => {
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {integrityAttempts.map((att) => (
+                {integrityAttempts.map(att => (
                   <TableRow key={att._id}>
                     <TableCell>
                       <div className="font-semibold text-surface-100">{att.userId?.name}</div>
@@ -891,10 +894,7 @@ export const AdminStudioPage = () => {
                       </Badge>
                     </TableCell>
                     <TableCell>
-                      <Badge
-                        variant={att.status === 'submitted' ? 'success' : 'warning'}
-                        size="sm"
-                      >
+                      <Badge variant={att.status === 'submitted' ? 'success' : 'warning'} size="sm">
                         {att.status}
                       </Badge>
                     </TableCell>
@@ -928,7 +928,7 @@ export const AdminStudioPage = () => {
                 aria-label="Search students or faculty"
                 placeholder="Search students or faculty by name/email..."
                 value={userSearch}
-                onChange={(e) => setUserSearch(e.target.value)}
+                onChange={e => setUserSearch(e.target.value)}
                 leftIcon={Search}
               />
             </div>
@@ -937,7 +937,7 @@ export const AdminStudioPage = () => {
               <Select
                 aria-label="Filter users by role"
                 value={userRoleFilter}
-                onChange={(e) => setUserRoleFilter(e.target.value)}
+                onChange={e => setUserRoleFilter(e.target.value)}
                 options={[
                   { value: '', label: 'All Roles' },
                   { value: 'student', label: 'Student' },
@@ -975,12 +975,16 @@ export const AdminStudioPage = () => {
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {users.map((u) => (
+                {users.map(u => (
                   <TableRow key={u._id}>
                     <TableCell>
                       <div className="font-semibold text-surface-100">{u.name}</div>
-                      <div className="text-[11px] font-mono text-surface-400 max-w-[230px] truncate" title={u.email}>
-                        {u.email}{u.username ? ` · @${u.username}` : ''}
+                      <div
+                        className="text-[11px] font-mono text-surface-400 max-w-[230px] truncate"
+                        title={u.email}
+                      >
+                        {u.email}
+                        {u.username ? ` · @${u.username}` : ''}
                       </div>
                     </TableCell>
                     <TableCell>
@@ -989,7 +993,7 @@ export const AdminStudioPage = () => {
                         name={`role_${u._id}`}
                         aria-label={`Role for ${u.name}`}
                         value={u.role}
-                        onChange={(e) =>
+                        onChange={e =>
                           updateUserRoleMutation.mutate({ userId: u._id, role: e.target.value })
                         }
                         className="h-8 text-xs rounded-lg bg-auth-input border border-surface-600 text-surface-100 px-2.5 focus:outline-none focus:border-brand-500 focus-visible:ring-2 focus-visible:ring-brand-500/40 cursor-pointer"
@@ -1007,15 +1011,16 @@ export const AdminStudioPage = () => {
                       {u.isAlumni ? (
                         <Badge variant="gold" size="sm">
                           <Award className="w-3 h-3 shrink-0" />
-                          Verified Alumni{u.profile?.currentCompany ? ` · ${u.profile.currentCompany}` : ''}
+                          Verified Alumni
+                          {u.profile?.currentCompany ? ` · ${u.profile.currentCompany}` : ''}
                         </Badge>
                       ) : (
                         <span className="text-surface-400 text-xs">
                           {u.role === 'platformAdmin' || u.role === 'contentAdmin'
                             ? 'Faculty / Staff'
                             : u.role === 'senior'
-                            ? 'Senior Undergrad'
-                            : 'Undergraduate'}
+                              ? 'Senior Undergrad'
+                              : 'Undergraduate'}
                         </span>
                       )}
                     </TableCell>
@@ -1057,7 +1062,7 @@ export const AdminStudioPage = () => {
         onClose={() => setIsAssessmentModalOpen(false)}
         assessment={selectedAssessment}
         subjects={subjects}
-        onSave={(assessmentData) => saveAssessmentMutation.mutateAsync(assessmentData)}
+        onSave={assessmentData => saveAssessmentMutation.mutateAsync(assessmentData)}
       />
 
       <IntegrityVerdictModal
@@ -1073,9 +1078,7 @@ export const AdminStudioPage = () => {
         isOpen={isAlumniModalOpen}
         onClose={() => setIsAlumniModalOpen(false)}
         user={selectedUser}
-        onVerify={(userId, alumniData) =>
-          verifyAlumniMutation.mutateAsync({ userId, alumniData })
-        }
+        onVerify={(userId, alumniData) => verifyAlumniMutation.mutateAsync({ userId, alumniData })}
       />
 
       {/* Delete Confirmation Modal */}

@@ -24,7 +24,8 @@ export const Card = ({
       className={cn(
         'rounded-xl border p-5 sm:p-6 transition-all duration-150',
         variantClasses[variant] || variantClasses.default,
-        hover && 'hover:border-surface-600 hover:shadow-[var(--shadow-elevated)] hover:-translate-y-0.5',
+        hover &&
+          'hover:border-surface-600 hover:shadow-[var(--shadow-elevated)] hover:-translate-y-0.5',
         className
       )}
       {...props}
@@ -39,7 +40,12 @@ export const CardHeader = ({ children, className = '' }) => (
 );
 
 export const CardTitle = ({ children, className = '' }) => (
-  <h3 className={cn('font-display text-base sm:text-lg font-semibold tracking-tight text-surface-100', className)}>
+  <h3
+    className={cn(
+      'font-display text-base sm:text-lg font-semibold tracking-tight text-surface-100',
+      className
+    )}
+  >
     {children}
   </h3>
 );

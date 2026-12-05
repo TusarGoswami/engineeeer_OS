@@ -1,13 +1,5 @@
 import { useMemo } from 'react';
-import {
-  Play,
-  Pause,
-  RotateCcw,
-  Square,
-  Volume2,
-  VolumeX,
-  CheckCircle2,
-} from 'lucide-react';
+import { Play, Pause, RotateCcw, Square, Volume2, VolumeX, CheckCircle2 } from 'lucide-react';
 import { splitSentencesWithRanges } from '../../../hooks/useSpeechSynthesis.js';
 import './InterviewerAudioControls.css';
 
@@ -46,8 +38,7 @@ export const SentenceHighlightedText = ({
   return (
     <p className={className}>
       {sentences.map((seg, idx) => {
-        const isCurrent =
-          activeCharIndex >= seg.start && activeCharIndex < seg.end;
+        const isCurrent = activeCharIndex >= seg.start && activeCharIndex < seg.end;
         return (
           <span
             key={idx}
@@ -92,26 +83,22 @@ export const InterviewerAudioControls = ({ messageId, text, speech }) => {
   const statusMeta = isThisSpeaking
     ? {
         label: 'Speaking',
-        className:
-          'bg-brand-500/12 border-brand-500/35 text-brand-700',
+        className: 'bg-brand-500/12 border-brand-500/35 text-brand-700',
       }
     : isThisPaused
-    ? {
-        label: 'Paused',
-        className:
-          'bg-amber-500/12 border-amber-500/30 text-amber-800 dark:text-amber-300',
-      }
-    : isThisCompleted
-    ? {
-        label: 'Completed',
-        className:
-          'bg-compiler-500/10 border-compiler-500/25 badge-compiler',
-      }
-    : {
-        label: 'Idle',
-        className:
-          'bg-card border-surface-700 text-surface-400',
-      };
+      ? {
+          label: 'Paused',
+          className: 'bg-amber-500/12 border-amber-500/30 text-amber-800 dark:text-amber-300',
+        }
+      : isThisCompleted
+        ? {
+            label: 'Completed',
+            className: 'bg-compiler-500/10 border-compiler-500/25 badge-compiler',
+          }
+        : {
+            label: 'Idle',
+            className: 'bg-card border-surface-700 text-surface-400',
+          };
 
   const controlBtnClass =
     'inline-flex items-center gap-1 px-2 py-1 rounded-md border border-surface-700 bg-card hover:bg-elevated text-surface-200 hover:text-surface-100 text-[11px] font-mono font-medium transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/50';
@@ -210,4 +197,3 @@ export const InterviewerAudioControls = ({ messageId, text, speech }) => {
 };
 
 export default InterviewerAudioControls;
-

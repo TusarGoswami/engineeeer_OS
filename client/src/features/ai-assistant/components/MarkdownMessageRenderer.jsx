@@ -2,13 +2,68 @@ import { useState, Fragment } from 'react';
 import { Copy, Check, Terminal } from 'lucide-react';
 
 const CODE_KEYWORDS = new Set([
-  'async', 'await', 'break', 'case', 'catch', 'class', 'const', 'continue', 'def',
-  'default', 'delete', 'do', 'elif', 'else', 'enum', 'except', 'export', 'extends',
-  'false', 'finally', 'for', 'from', 'function', 'if', 'import', 'in', 'include',
-  'int', 'interface', 'lambda', 'let', 'match', 'new', 'null', 'None', 'pass',
-  'private', 'protected', 'public', 'raise', 'return', 'SELECT', 'FROM', 'WHERE',
-  'static', 'struct', 'super', 'switch', 'this', 'throw', 'true', 'True', 'False',
-  'try', 'type', 'typeof', 'using', 'var', 'void', 'while', 'with', 'yield',
+  'async',
+  'await',
+  'break',
+  'case',
+  'catch',
+  'class',
+  'const',
+  'continue',
+  'def',
+  'default',
+  'delete',
+  'do',
+  'elif',
+  'else',
+  'enum',
+  'except',
+  'export',
+  'extends',
+  'false',
+  'finally',
+  'for',
+  'from',
+  'function',
+  'if',
+  'import',
+  'in',
+  'include',
+  'int',
+  'interface',
+  'lambda',
+  'let',
+  'match',
+  'new',
+  'null',
+  'None',
+  'pass',
+  'private',
+  'protected',
+  'public',
+  'raise',
+  'return',
+  'SELECT',
+  'FROM',
+  'WHERE',
+  'static',
+  'struct',
+  'super',
+  'switch',
+  'this',
+  'throw',
+  'true',
+  'True',
+  'False',
+  'try',
+  'type',
+  'typeof',
+  'using',
+  'var',
+  'void',
+  'while',
+  'with',
+  'yield',
 ]);
 
 /**
@@ -197,13 +252,13 @@ function renderInlineMarkdown(text) {
  * Parses a markdown table segment into an accessible table element.
  */
 function parseTableBlock(tableLines, key) {
-  const splitRow = (row) =>
+  const splitRow = row =>
     row
       .trim()
       .replace(/^\|/, '')
       .replace(/\|$/, '')
       .split('|')
-      .map((cell) => cell.trim());
+      .map(cell => cell.trim());
 
   const headers = splitRow(tableLines[0]);
   const rows = tableLines.slice(2).map(splitRow);
@@ -262,8 +317,8 @@ function MarkdownTextSegment({ text }) {
         level === 1
           ? 'font-display text-base sm:text-lg font-bold text-surface-100 mt-3 mb-1.5'
           : level === 2
-          ? 'font-display text-sm sm:text-base font-semibold text-surface-100 mt-3 mb-1'
-          : 'font-display text-xs sm:text-sm font-semibold text-surface-100 mt-2.5 mb-1';
+            ? 'font-display text-sm sm:text-base font-semibold text-surface-100 mt-3 mb-1'
+            : 'font-display text-xs sm:text-sm font-semibold text-surface-100 mt-2.5 mb-1';
       blocks.push(
         <div key={blocks.length} className={cls}>
           {renderInlineMarkdown(content)}
@@ -324,7 +379,10 @@ function MarkdownTextSegment({ text }) {
         idx++;
       }
       blocks.push(
-        <ul key={blocks.length} className="my-2 list-disc pl-5 space-y-1 text-surface-200 leading-relaxed">
+        <ul
+          key={blocks.length}
+          className="my-2 list-disc pl-5 space-y-1 text-surface-200 leading-relaxed"
+        >
           {items.map((item, i) => (
             <li key={i}>{renderInlineMarkdown(item)}</li>
           ))}
@@ -341,7 +399,10 @@ function MarkdownTextSegment({ text }) {
         idx++;
       }
       blocks.push(
-        <ol key={blocks.length} className="my-2 list-decimal pl-5 space-y-1 text-surface-200 leading-relaxed">
+        <ol
+          key={blocks.length}
+          className="my-2 list-decimal pl-5 space-y-1 text-surface-200 leading-relaxed"
+        >
           {items.map((item, i) => (
             <li key={i}>{renderInlineMarkdown(item)}</li>
           ))}
@@ -421,4 +482,3 @@ export function MarkdownMessageRenderer({ content }) {
 }
 
 export default MarkdownMessageRenderer;
-

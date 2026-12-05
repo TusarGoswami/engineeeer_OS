@@ -233,7 +233,6 @@ Segregate community replies into an independent `communityReplies` collection:
 - **Positive**: Post documents remain constant size; zero risk of hitting 16MB limit. Fast pagination and threaded indexing.
 - **Negative**: Requires two index-backed queries or `$lookup` to fetch a thread with its replies.
 
-
 ---
 
 ## ADR-012: Phase 7 Design Tokens, "Spend Boldness in One Place", and Anti-Generic UI
@@ -278,7 +277,6 @@ Prior to Phase 7, certain components had scattered one-off inline styles and inc
 
 - **Positive**: Zero CLS during TanStack Query caching transitions. WCAG AA compliance.
 - **Positive**: Consistent developer ergonomics through barrel export `client/src/components/index.js`.
-
 
 ---
 
@@ -333,7 +331,6 @@ The shareable Profile Card and redesigned Dashboard require fast, comprehensive 
 - **Positive**: Sub-5ms response time for profile card and dashboard reads; zero heavy runtime aggregations.
 - **Positive**: Accurate, timezone-aware streaks that reflect the student's real local calendar day.
 
-
 ---
 
 ## ADR-016: Server-Side Privacy Filtering for Shareable Profiles & Unlisted Tokens
@@ -365,6 +362,7 @@ Allowing students to customize and share an EngineerOS Profile Card publicly or 
 ### Context
 
 The Profile Card serves as the student's personal brand passport on EngineerOS and recruiters' quick summary. It requires:
+
 1. Five visually distinct themes (`terminal`, `minimalist`, `silicon`, `varsity`, `blueprint`) catering to different engineering personas.
 2. High-DPI rasterization export for social media (LinkedIn, Twitter/X, WhatsApp) and resume attachments.
 3. Client-side circular image cropping before uploads to ensure clean, consistent avatars without sending raw megabyte-sized files.
@@ -390,6 +388,7 @@ The Profile Card serves as the student's personal brand passport on EngineerOS a
 ### Context
 
 The Dashboard in EngineerOS serves as the single daily landing page answering "What should I do today?". The previous dashboard suffered from:
+
 1. Disconnected stats and lack of direct tie-in to the student's personal identity.
 2. Passive recommendation lists that could not be checked off or snoozed.
 3. Lack of comprehensive 52-week activity visualization.
@@ -449,6 +448,7 @@ Up through Phase 5 and Phase 7, the `/admin` route displayed a placeholder (`Mod
 ### Decision
 
 Implement the complete Phase 6 Admin & Faculty Studio:
+
 1. **Backend Admin Module (`server/src/modules/admin/`)**:
    - Protected with RBAC requiring `contentAdmin` or `platformAdmin`.
    - `admin.service.js` provides:
@@ -474,4 +474,3 @@ Implement the complete Phase 6 Admin & Faculty Studio:
 - **Positive**: Eliminates the last placeholder in the platform. Delivers institutional controls for faculty.
 - **Positive**: Strict RBAC ensures students receive 403 Forbidden on both backend API and frontend protected routes.
 - **Positive**: Verified with 12/12 integration tests in `admin.test.js` and clean production build.
-

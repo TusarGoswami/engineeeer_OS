@@ -27,16 +27,8 @@ export const BlueprintBackdrop = ({ variant = 'hero' }) => {
         fill="none"
       >
         {/* Static architectural drafting rails */}
-        <path
-          d="M0 164H520L572 216H1440"
-          stroke="var(--eos-rail-stroke)"
-          strokeWidth="1.1"
-        />
-        <path
-          d="M0 540H960L1012 488H1440"
-          stroke="var(--eos-rail-stroke)"
-          strokeWidth="1.1"
-        />
+        <path d="M0 164H520L572 216H1440" stroke="var(--eos-rail-stroke)" strokeWidth="1.1" />
+        <path d="M0 540H960L1012 488H1440" stroke="var(--eos-rail-stroke)" strokeWidth="1.1" />
         <path
           d="M210 0V720M1230 0V720"
           stroke="var(--eos-rail-dash)"

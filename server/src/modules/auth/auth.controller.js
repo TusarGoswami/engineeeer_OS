@@ -5,9 +5,7 @@ const REFRESH_COOKIE_NAME = 'refreshToken';
 const isSecureRequest = req => {
   const forwardedProto = req?.headers?.['x-forwarded-proto'];
   const firstProto =
-    typeof forwardedProto === 'string'
-      ? forwardedProto.split(',')[0].trim().toLowerCase()
-      : '';
+    typeof forwardedProto === 'string' ? forwardedProto.split(',')[0].trim().toLowerCase() : '';
   return Boolean(req?.secure || firstProto === 'https');
 };
 

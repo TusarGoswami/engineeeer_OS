@@ -55,7 +55,9 @@ describe('Phase 3 API Reliability, Pagination & Security Guardrails', () => {
     const traversalAvatar = await request(app).get('/api/v1/users/avatar/..%2F..%2Fpackage.json');
     expect(traversalAvatar.status).toBe(404);
 
-    const crossNsResource = await request(app).get('/api/v1/academics/resources/file/avatar_123.webp');
+    const crossNsResource = await request(app).get(
+      '/api/v1/academics/resources/file/avatar_123.webp'
+    );
     expect(crossNsResource.status).toBe(404);
   });
 
@@ -176,4 +178,3 @@ describe('Phase 3 API Reliability, Pagination & Security Guardrails', () => {
     expect(platformUsers.status).toBe(200);
   });
 });
-

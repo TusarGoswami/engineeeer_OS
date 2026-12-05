@@ -54,9 +54,7 @@ export const AssessmentReviewPage = () => {
     } catch (err) {
       setSignals([]);
       setLoadError(
-        err?.response?.data?.message ||
-          err?.message ||
-          'Failed to fetch examinee review signals.'
+        err?.response?.data?.message || err?.message || 'Failed to fetch examinee review signals.'
       );
     } finally {
       setLoading(false);
@@ -69,7 +67,7 @@ export const AssessmentReviewPage = () => {
 
   const metrics = useMemo(() => {
     const flaggedCount = signals.filter(
-      (s) => s.isFlaggedForReview || (s.reviewSignalsCount || 0) > 0
+      s => s.isFlaggedForReview || (s.reviewSignalsCount || 0) > 0
     ).length;
     const cleanCount = signals.length - flaggedCount;
     return { total: signals.length, flaggedCount, cleanCount };
@@ -77,7 +75,7 @@ export const AssessmentReviewPage = () => {
 
   const displayedSignals = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
-    return signals.filter((s) => {
+    return signals.filter(s => {
       const matchesFlag =
         !filterOnlyFlagged || s.isFlaggedForReview || (s.reviewSignalsCount || 0) > 0;
       const matchesSearch =
@@ -88,9 +86,9 @@ export const AssessmentReviewPage = () => {
     });
   }, [signals, filterOnlyFlagged, searchQuery]);
 
-  const handleAcknowledgeSignal = (item) => {
+  const handleAcknowledgeSignal = item => {
     const key = item._id || item.attemptId;
-    setAcknowledgedIds((prev) => new Set(prev).add(key));
+    setAcknowledgedIds(prev => new Set(prev).add(key));
     showToast(`Marked attempt by ${item.userId?.name || 'Examinee'} as reviewed`, 'success');
   };
 
@@ -117,7 +115,7 @@ export const AssessmentReviewPage = () => {
               variant={filterOnlyFlagged ? 'primary' : 'outline'}
               size="sm"
               leftIcon={Filter}
-              onClick={() => setFilterOnlyFlagged((prev) => !prev)}
+              onClick={() => setFilterOnlyFlagged(prev => !prev)}
             >
               {filterOnlyFlagged ? 'Showing Flagged Only' : 'Filter Flagged'}
             </Button>
@@ -161,7 +159,7 @@ export const AssessmentReviewPage = () => {
           aria-label="Search examinees"
           placeholder="Filter by examinee name or university email..."
           value={searchQuery}
-          onChange={(e) => setSearchQuery(e.target.value)}
+          onChange={e => setSearchQuery(e.target.value)}
           leftIcon={Search}
         />
       </Card>
@@ -169,7 +167,7 @@ export const AssessmentReviewPage = () => {
       {/* Audit List */}
       {loading ? (
         <div className="space-y-3">
-          {[1, 2, 3].map((i) => (
+          {[1, 2, 3].map(i => (
             <Skeleton key={i} className="h-24 w-full rounded-xl" />
           ))}
         </div>
@@ -196,7 +194,7 @@ export const AssessmentReviewPage = () => {
         />
       ) : (
         <div className="space-y-3">
-          {displayedSignals.map((item) => {
+          {displayedSignals.map(item => {
             const key = item._id || item.attemptId;
             const isAck = acknowledgedIds.has(key);
 
@@ -204,9 +202,7 @@ export const AssessmentReviewPage = () => {
               <Card
                 key={key}
                 className={`p-4 sm:p-5 transition-colors ${
-                  item.isFlaggedForReview && !isAck
-                    ? 'border-amber-500/40 bg-amber-500/6'
-                    : ''
+                  item.isFlaggedForReview && !isAck ? 'border-amber-500/40 bg-amber-500/6' : ''
                 }`}
               >
                 <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
@@ -294,9 +290,7 @@ export const AssessmentReviewPage = () => {
         isOpen={!!selectedSignal}
         onClose={() => setSelectedSignal(null)}
         title={
-          selectedSignal
-            ? `Integrity Telemetry — ${selectedSignal.userId?.name || 'Examinee'}`
-            : ''
+          selectedSignal ? `Integrity Telemetry — ${selectedSignal.userId?.name || 'Examinee'}` : ''
         }
         description={selectedSignal?.userId?.email || ''}
         maxWidth="max-w-lg"

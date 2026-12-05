@@ -2,15 +2,7 @@ import { useState } from 'react';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
-import {
-  Modal,
-  Drawer,
-  CommandPalette,
-  Input,
-  Select,
-  Heatmap,
-  ErrorBoundary,
-} from '../index.js';
+import { Modal, Drawer, CommandPalette, Input, Select, Heatmap, ErrorBoundary } from '../index.js';
 
 describe('Accessibility & Resilience Primitives', () => {
   beforeEach(() => {
@@ -126,17 +118,8 @@ describe('Accessibility & Resilience Primitives', () => {
   it('connects Input and Select error messages via aria-describedby and role=alert', () => {
     render(
       <div>
-        <Input
-          id="email-field"
-          label="Email Address"
-          required
-          error="Please enter a valid email"
-        />
-        <Input
-          id="hint-field"
-          label="Handle"
-          helperText="Lowercase letters and digits only"
-        />
+        <Input id="email-field" label="Email Address" required error="Please enter a valid email" />
+        <Input id="hint-field" label="Handle" helperText="Lowercase letters and digits only" />
         <Select
           id="branch-field"
           label="Branch"
@@ -165,11 +148,7 @@ describe('Accessibility & Resilience Primitives', () => {
   it('reveals Heatmap tooltip details on keyboard focus and hides on blur', () => {
     const todayStr = new Date().toISOString().split('T')[0];
     const { container } = render(
-      <Heatmap
-        data={[{ date: todayStr, count: 5 }]}
-        currentStreak={12}
-        weeks={2}
-      />
+      <Heatmap data={[{ date: todayStr, count: 5 }]} currentStreak={12} weeks={2} />
     );
 
     expect(screen.getByText('12d 🔥')).toBeInTheDocument();
@@ -218,4 +197,3 @@ describe('Accessibility & Resilience Primitives', () => {
     consoleSpy.mockRestore();
   });
 });
-

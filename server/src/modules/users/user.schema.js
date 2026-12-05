@@ -2,7 +2,7 @@ import { z } from 'zod';
 
 export const CANONICAL_CARD_THEMES = ['terminal', 'minimalist', 'silicon', 'varsity', 'blueprint'];
 
-export const normalizeCardTheme = (theme) => {
+export const normalizeCardTheme = theme => {
   if (theme === 'brutal') return 'blueprint';
   if (CANONICAL_CARD_THEMES.includes(theme)) return theme;
   return 'terminal';
@@ -10,7 +10,7 @@ export const normalizeCardTheme = (theme) => {
 
 export const cardThemeSchema = z
   .enum(['terminal', 'minimalist', 'silicon', 'varsity', 'blueprint', 'brutal'])
-  .transform((val) => (val === 'brutal' ? 'blueprint' : val));
+  .transform(val => (val === 'brutal' ? 'blueprint' : val));
 
 export const RESERVED_USERNAMES = new Set([
   'admin',
@@ -43,8 +43,11 @@ export const updateProfileSchema = z.object({
     .string()
     .min(3)
     .max(30)
-    .regex(/^[a-zA-Z0-9_-]+$/, 'Username must only contain letters, numbers, underscores, and dashes')
-    .refine((val) => !RESERVED_USERNAMES.has(val.toLowerCase()), {
+    .regex(
+      /^[a-zA-Z0-9_-]+$/,
+      'Username must only contain letters, numbers, underscores, and dashes'
+    )
+    .refine(val => !RESERVED_USERNAMES.has(val.toLowerCase()), {
       message: 'This username is reserved by the platform',
     })
     .optional(),

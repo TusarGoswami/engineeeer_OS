@@ -26,8 +26,7 @@ export const Input = forwardRef(
     const errorId = `${inputId}-error`;
     const helperId = `${inputId}-helper`;
     const describedBy =
-      props['aria-describedby'] ||
-      (error ? errorId : helperText ? helperId : undefined);
+      props['aria-describedby'] || (error ? errorId : helperText ? helperId : undefined);
 
     return (
       <div className="w-full flex flex-col space-y-1.5">
@@ -37,7 +36,10 @@ export const Input = forwardRef(
               {label}
             </label>
             {props.required && (
-              <span className="text-rose-600 dark:text-rose-400 text-[13px] font-medium" aria-hidden="true">
+              <span
+                className="text-rose-600 dark:text-rose-400 text-[13px] font-medium"
+                aria-hidden="true"
+              >
                 *
               </span>
             )}
@@ -70,7 +72,11 @@ export const Input = forwardRef(
           )}
         </div>
         {error ? (
-          <p id={errorId} role="alert" className="text-xs font-medium text-rose-600 dark:text-rose-400">
+          <p
+            id={errorId}
+            role="alert"
+            className="text-xs font-medium text-rose-600 dark:text-rose-400"
+          >
             {error}
           </p>
         ) : helperText ? (

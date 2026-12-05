@@ -43,10 +43,10 @@ export const ThemeProvider = ({ children }) => {
   }, [theme]);
 
   const toggleTheme = () => {
-    setThemeState((prev) => (prev === 'dark' ? 'light' : 'dark'));
+    setThemeState(prev => (prev === 'dark' ? 'light' : 'dark'));
   };
 
-  const setTheme = (newTheme) => {
+  const setTheme = newTheme => {
     if (newTheme === 'dark' || newTheme === 'light') {
       setThemeState(newTheme);
     }

@@ -16,4 +16,3 @@ export const getHeatmapQuerySchema = z.object({
       message: 'Months must be a positive integer up to 24',
     }),
 });
-

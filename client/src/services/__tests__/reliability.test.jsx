@@ -38,7 +38,7 @@ describe('Phase 3 Frontend Reliability, Auth Session & Recovery Tests', () => {
     setAccessToken('expired-token');
 
     let protectedCalls = 0;
-    api.defaults.adapter = async (config) => {
+    api.defaults.adapter = async config => {
       if (config.headers.Authorization === 'Bearer expired-token') {
         protectedCalls += 1;
         const err = new Error('Unauthorized');
@@ -60,10 +60,7 @@ describe('Phase 3 Frontend Reliability, Auth Session & Recovery Tests', () => {
       data: { data: { accessToken: 'fresh-token-123' } },
     });
 
-    const [res1, res2] = await Promise.all([
-      api.get('/users/me'),
-      api.get('/dashboard/summary'),
-    ]);
+    const [res1, res2] = await Promise.all([api.get('/users/me'), api.get('/dashboard/summary')]);
 
     expect(protectedCalls).toBe(2);
     expect(axiosPostSpy).toHaveBeenCalledTimes(1);
@@ -301,9 +298,8 @@ describe('Phase 3 Frontend Reliability, Auth Session & Recovery Tests', () => {
     const mobileQuickNav = screen.getByRole('navigation', { name: /Mobile quick navigation/i });
     const links = mobileQuickNav.querySelectorAll('a');
     expect(links.length).toBeGreaterThanOrEqual(5);
-    links.forEach((link) => {
+    links.forEach(link => {
       expect(link.className).toContain('min-h-[44px]');
     });
   });
 });
-

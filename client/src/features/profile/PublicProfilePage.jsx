@@ -1,11 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
 import { useParams, useSearchParams, Link } from 'react-router-dom';
-import {
-  Lock,
-  ArrowLeft,
-  Share2,
-  Sparkles,
-} from 'lucide-react';
+import { Lock, ArrowLeft, Share2, Sparkles } from 'lucide-react';
 import profileService from '../../services/profile.service.js';
 import ProfileCard from './components/ProfileCard.jsx';
 import CardExportModal from './components/CardExportModal.jsx';
@@ -50,10 +45,7 @@ export const PublicProfilePage = () => {
         }
       } catch (err) {
         if (isMounted) {
-          setError(
-            err.response?.data?.message ||
-              'This profile is private or does not exist.'
-          );
+          setError(err.response?.data?.message || 'This profile is private or does not exist.');
         }
       } finally {
         if (isMounted) setLoading(false);
@@ -149,7 +141,9 @@ export const PublicProfilePage = () => {
 
       {/* Footer */}
       <footer className="border-t border-surface-700 bg-navbar/70 px-4 sm:px-6 py-5 text-center font-mono text-xs text-surface-400">
-        <p className="leading-relaxed">EngineerOS — The Complete Operating System for Engineering Students</p>
+        <p className="leading-relaxed">
+          EngineerOS — The Complete Operating System for Engineering Students
+        </p>
       </footer>
     </div>
   );

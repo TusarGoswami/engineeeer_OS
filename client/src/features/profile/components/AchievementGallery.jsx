@@ -2,11 +2,7 @@ import { useState } from 'react';
 import { Trophy, Lock } from 'lucide-react';
 import { Modal, ProgressBar } from '../../../components/index.js';
 import { AchievementBadge } from './AchievementBadge.jsx';
-import {
-  BADGE_CATALOGUE,
-  LOCKED_METAL_THEME,
-  METAL_THEMES,
-} from './badgeCatalogueClient.js';
+import { BADGE_CATALOGUE, LOCKED_METAL_THEME, METAL_THEMES } from './badgeCatalogueClient.js';
 
 const TIER_LABELS = {
   platinum: 'Platinum',
@@ -107,9 +103,7 @@ const BadgeDetailModal = ({ badge, isUnlocked, earnedDate, isOpen, onClose }) =>
     <Modal isOpen={isOpen} onClose={onClose} maxWidth="max-w-sm">
       <div className="eo-medal-card flex flex-col items-center gap-4 py-3">
         {/* Pedestal chamber */}
-        <div
-          className="relative w-52 h-52 sm:w-56 sm:h-56 rounded-2xl bg-elevated/60 border border-surface-700/80 flex items-center justify-center shadow-[var(--shadow-card)] overflow-hidden"
-        >
+        <div className="relative w-52 h-52 sm:w-56 sm:h-56 rounded-2xl bg-elevated/60 border border-surface-700/80 flex items-center justify-center shadow-[var(--shadow-card)] overflow-hidden">
           <span
             aria-hidden="true"
             className="pointer-events-none absolute w-36 h-36 rounded-full blur-2xl opacity-70"
@@ -190,13 +184,13 @@ export const AchievementGallery = ({ earnedBadges = [] }) => {
   const [selectedBadge, setSelectedBadge] = useState(null);
 
   const earnedMap = new Map();
-  earnedBadges.forEach((b) => {
+  earnedBadges.forEach(b => {
     if (b && b.isUnlocked !== false) {
       earnedMap.set(b.badgeId, b);
     }
   });
 
-  const allBadges = BADGE_CATALOGUE.map((catalogueBadge) => {
+  const allBadges = BADGE_CATALOGUE.map(catalogueBadge => {
     const earned = earnedMap.get(catalogueBadge.badgeId);
     return {
       ...catalogueBadge,
@@ -211,7 +205,7 @@ export const AchievementGallery = ({ earnedBadges = [] }) => {
     return (tierWeight[a.tier] ?? 4) - (tierWeight[b.tier] ?? 4);
   });
 
-  const unlocked = sorted.filter((b) => b.isUnlocked);
+  const unlocked = sorted.filter(b => b.isUnlocked);
 
   return (
     <div className="space-y-6">
@@ -243,7 +237,7 @@ export const AchievementGallery = ({ earnedBadges = [] }) => {
 
       {/* 3D Collectible Medallion Grid */}
       <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
-        {sorted.map((badge) => (
+        {sorted.map(badge => (
           <AchievementBadgeCard
             key={badge.badgeId}
             badge={badge}

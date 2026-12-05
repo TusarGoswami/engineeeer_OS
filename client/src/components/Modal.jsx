@@ -52,7 +52,10 @@ export const Modal = ({
         <div className="flex items-start justify-between gap-4 px-5 py-4 sm:px-6 border-b border-surface-700 shrink-0">
           <div className="min-w-0">
             {title && (
-              <h3 id={titleId} className="font-display text-base sm:text-lg font-semibold text-surface-100">
+              <h3
+                id={titleId}
+                className="font-display text-base sm:text-lg font-semibold text-surface-100"
+              >
                 {title}
               </h3>
             )}

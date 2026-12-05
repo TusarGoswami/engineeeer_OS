@@ -99,7 +99,9 @@ describe('Profile Module API Integration Tests (Phase 7)', () => {
       expect(res.body.data.settings.visibility).toBe('unlisted');
       expect(res.body.data.settings.sections.showGate).toBe(false);
       expect(res.body.data.settings.sections.showUniversity).toBe(false);
-      expect(res.body.data.profile.identity.headline).toBe('Full-Stack Distributed Systems Architect');
+      expect(res.body.data.profile.identity.headline).toBe(
+        'Full-Stack Distributed Systems Architect'
+      );
     });
 
     it('POST /api/v1/profile/me/regenerate-share-token rotates unlisted share token', async () => {
@@ -173,7 +175,9 @@ describe('Profile Module API Integration Tests (Phase 7)', () => {
       expect(deniedRes.status).toBe(404);
 
       // With wrong token -> 404
-      const wrongTokenRes = await request(app).get(`/api/v1/profile/${studentUser.username}?token=invalidToken`);
+      const wrongTokenRes = await request(app).get(
+        `/api/v1/profile/${studentUser.username}?token=invalidToken`
+      );
       expect(wrongTokenRes.status).toBe(404);
 
       // With authentic token -> 200 OK

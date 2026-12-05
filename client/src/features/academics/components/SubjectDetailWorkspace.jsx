@@ -53,7 +53,7 @@ function parseSyllabusUnits(outline = '') {
   if (!outline || typeof outline !== 'string') return [];
   return outline
     .split(/[•|\n]+/)
-    .map((segment) => segment.trim())
+    .map(segment => segment.trim())
     .filter(Boolean);
 }
 
@@ -65,7 +65,7 @@ function organizeTopicGroups(topics = []) {
   const unitRegex = /^(Unit|Module|Chapter)\s+([IVX\d]+)\s*[:.\-\s]+(.+)$/i;
 
   const hasExplicitGrouping = sorted.some(
-    (t) => t.unit || t.chapter || unitRegex.test(t.title || '')
+    t => t.unit || t.chapter || unitRegex.test(t.title || '')
   );
 
   if (!hasExplicitGrouping) {
@@ -114,10 +114,7 @@ export function SubjectDetailWorkspace({
   onPreviewResource,
 }) {
   const detail = subjectDetails || subject;
-  const completedIds = useMemo(
-    () => detail?.completedTopicIds || [],
-    [detail?.completedTopicIds]
-  );
+  const completedIds = useMemo(() => detail?.completedTopicIds || [], [detail?.completedTopicIds]);
 
   const orderedTopics = useMemo(
     () => [...(detail?.topics || [])].sort((a, b) => (a.order || 0) - (b.order || 0)),
@@ -129,10 +126,7 @@ export function SubjectDetailWorkspace({
     [detail?.syllabusOutline]
   );
 
-  const topicGroups = useMemo(
-    () => organizeTopicGroups(orderedTopics),
-    [orderedTopics]
-  );
+  const topicGroups = useMemo(() => organizeTopicGroups(orderedTopics), [orderedTopics]);
 
   const [topicStatusFilter, setTopicStatusFilter] = useState('all'); // 'all' | 'pending' | 'completed'
   const [selectedTopicId, setSelectedTopicId] = useState(null);
@@ -152,7 +146,7 @@ export function SubjectDetailWorkspace({
     if (isDetailsLoading || !subjectDetails?._id) return;
     if (autoSelectedSubjectRef.current === subjectDetails._id) return;
     autoSelectedSubjectRef.current = subjectDetails._id;
-    const firstPending = orderedTopics.find((t) => !completedIds.includes(t.topicId));
+    const firstPending = orderedTopics.find(t => !completedIds.includes(t.topicId));
     setSelectedTopicId((firstPending || orderedTopics[0])?.topicId || null);
   }, [isDetailsLoading, subjectDetails?._id, orderedTopics, completedIds]);
 
@@ -164,7 +158,7 @@ export function SubjectDetailWorkspace({
   const remainingHours = useMemo(
     () =>
       orderedTopics
-        .filter((t) => !completedIds.includes(t.topicId))
+        .filter(t => !completedIds.includes(t.topicId))
         .reduce((sum, t) => sum + (t.estimatedHours || 2), 0),
     [orderedTopics, completedIds]
   );
@@ -173,24 +167,24 @@ export function SubjectDetailWorkspace({
     detail?.completionPercentage !== undefined
       ? detail.completionPercentage
       : orderedTopics.length > 0
-      ? Math.round((completedIds.length / orderedTopics.length) * 100)
-      : 0;
+        ? Math.round((completedIds.length / orderedTopics.length) * 100)
+        : 0;
 
   const selectedTopic =
-    orderedTopics.find((t) => t.topicId === selectedTopicId) || orderedTopics[0] || null;
+    orderedTopics.find(t => t.topicId === selectedTopicId) || orderedTopics[0] || null;
   const selectedTopicIndex = selectedTopic
-    ? orderedTopics.findIndex((t) => t.topicId === selectedTopic.topicId)
+    ? orderedTopics.findIndex(t => t.topicId === selectedTopic.topicId)
     : -1;
   const isSelectedTopicDone = selectedTopic ? completedIds.includes(selectedTopic.topicId) : false;
 
   const selectedTopicResources = useMemo(() => {
     if (!selectedTopic) return [];
-    return subjectResources.filter((r) => r.topicId === selectedTopic.topicId);
+    return subjectResources.filter(r => r.topicId === selectedTopic.topicId);
   }, [subjectResources, selectedTopic]);
 
   const filteredResources = useMemo(() => {
     if (resourceFilter === 'all') return subjectResources;
-    return subjectResources.filter((r) => r.type === resourceFilter);
+    return subjectResources.filter(r => r.type === resourceFilter);
   }, [subjectResources, resourceFilter]);
 
   const resourceCountsByType = useMemo(() => {
@@ -201,7 +195,7 @@ export function SubjectDetailWorkspace({
     return counts;
   }, [subjectResources]);
 
-  const matchesTopicFilter = (topic) => {
+  const matchesTopicFilter = topic => {
     const isDone = completedIds.includes(topic.topicId);
     if (topicStatusFilter === 'pending') return !isDone;
     if (topicStatusFilter === 'completed') return isDone;
@@ -214,17 +208,14 @@ export function SubjectDetailWorkspace({
       <div className="flex flex-col gap-3">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-2 text-xs text-surface-400">
-            <Button
-              type="button"
-              variant="ghost"
-              size="sm"
-              leftIcon={ArrowLeft}
-              onClick={onBack}
-            >
+            <Button type="button" variant="ghost" size="sm" leftIcon={ArrowLeft} onClick={onBack}>
               Back to Semester {selectedSemester}
             </Button>
             <span className="text-surface-500 hidden sm:inline">/</span>
-            <nav aria-label="Academic breadcrumb" className="hidden sm:flex items-center gap-1.5 font-mono text-[11px]">
+            <nav
+              aria-label="Academic breadcrumb"
+              className="hidden sm:flex items-center gap-1.5 font-mono text-[11px]"
+            >
               <button
                 type="button"
                 onClick={onBack}
@@ -244,7 +235,7 @@ export function SubjectDetailWorkspace({
               <span className="font-mono text-[10px] uppercase tracking-wider text-surface-400 shrink-0 mr-1">
                 Sem Subjects:
               </span>
-              {siblingSubjects.map((sib) => {
+              {siblingSubjects.map(sib => {
                 const isActive = sib._id === subject._id;
                 return (
                   <button
@@ -359,9 +350,7 @@ export function SubjectDetailWorkspace({
       <Tabs value={activeTab} onValueChange={onTabChange}>
         <div className="flex flex-wrap items-center justify-between gap-3">
           <TabsList>
-            <TabsTrigger value="topics">
-              Topics Checklist ({orderedTopics.length})
-            </TabsTrigger>
+            <TabsTrigger value="topics">Topics Checklist ({orderedTopics.length})</TabsTrigger>
             <TabsTrigger value="resources">
               Study Resources &amp; PYQs ({subjectResources.length})
             </TabsTrigger>
@@ -376,7 +365,7 @@ export function SubjectDetailWorkspace({
                   label: `Pending (${orderedTopics.length - completedIds.length})`,
                 },
                 { id: 'completed', label: `Completed (${completedIds.length})` },
-              ].map((filterItem) => (
+              ].map(filterItem => (
                 <button
                   key={filterItem.id}
                   type="button"
@@ -399,7 +388,7 @@ export function SubjectDetailWorkspace({
           {isDetailsLoading ? (
             <div className="grid grid-cols-1 xl:grid-cols-12 gap-5">
               <div className="xl:col-span-7 space-y-2.5">
-                {[1, 2, 3, 4].map((i) => (
+                {[1, 2, 3, 4].map(i => (
                   <Skeleton key={i} className="h-16 w-full rounded-xl" />
                 ))}
               </div>
@@ -415,7 +404,7 @@ export function SubjectDetailWorkspace({
             <div className="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
               {/* Topics Checklist Column */}
               <div className="xl:col-span-7 space-y-4">
-                {topicGroups.map((group) => {
+                {topicGroups.map(group => {
                   const visibleItems = group.items.filter(matchesTopicFilter);
                   if (visibleItems.length === 0) return null;
 
@@ -426,21 +415,21 @@ export function SubjectDetailWorkspace({
                           {group.groupTitle}
                         </h2>
                         <span className="font-mono text-[11px] text-surface-400 tabular-nums">
-                          {group.items.filter((t) => completedIds.includes(t.topicId)).length}/
+                          {group.items.filter(t => completedIds.includes(t.topicId)).length}/
                           {group.items.length} done
                         </span>
                       </div>
 
                       <div className="space-y-2">
-                        {visibleItems.map((topic) => {
+                        {visibleItems.map(topic => {
                           const globalIdx = orderedTopics.findIndex(
-                            (t) => t.topicId === topic.topicId
+                            t => t.topicId === topic.topicId
                           );
                           const isDone = completedIds.includes(topic.topicId);
                           const isInspected = selectedTopic?.topicId === topic.topicId;
                           const isBusy = isToggling && togglingTopicId === topic.topicId;
                           const linkedCount = subjectResources.filter(
-                            (r) => r.topicId === topic.topicId
+                            r => r.topicId === topic.topicId
                           ).length;
 
                           return (
@@ -450,8 +439,8 @@ export function SubjectDetailWorkspace({
                                 isInspected
                                   ? 'border-brand-500/45 bg-elevated/75 shadow-[var(--shadow-card)]'
                                   : isDone
-                                  ? 'border-compiler-500/30 bg-compiler-500/8'
-                                  : 'border-surface-700 bg-card hover:border-surface-600'
+                                    ? 'border-compiler-500/30 bg-compiler-500/8'
+                                    : 'border-surface-700 bg-card hover:border-surface-600'
                               }`}
                             >
                               <button
@@ -486,7 +475,9 @@ export function SubjectDetailWorkspace({
                                     </span>
                                     <span
                                       className={`text-sm font-semibold truncate ${
-                                        isDone ? 'line-through text-surface-400' : 'text-surface-100'
+                                        isDone
+                                          ? 'line-through text-surface-400'
+                                          : 'text-surface-100'
                                       }`}
                                     >
                                       {topic.title}
@@ -505,7 +496,9 @@ export function SubjectDetailWorkspace({
                                     </span>
                                     <ChevronRight
                                       className={`w-4 h-4 transition-colors ${
-                                        isInspected ? 'text-brand-700 dark:text-brand-400' : 'text-surface-400'
+                                        isInspected
+                                          ? 'text-brand-700 dark:text-brand-400'
+                                          : 'text-surface-400'
                                       }`}
                                     />
                                   </div>
@@ -560,9 +553,7 @@ export function SubjectDetailWorkspace({
                         Estimated Study: {selectedTopic.estimatedHours || 2} hours
                       </span>
                       <span>·</span>
-                      <span>
-                        Order #{selectedTopic.order || selectedTopicIndex + 1}
-                      </span>
+                      <span>Order #{selectedTopic.order || selectedTopicIndex + 1}</span>
                     </div>
 
                     <div className="space-y-1.5">
@@ -606,11 +597,12 @@ export function SubjectDetailWorkspace({
 
                       {selectedTopicResources.length === 0 ? (
                         <p className="text-xs text-surface-400 py-3 px-3 rounded-lg bg-elevated/55 border border-surface-700">
-                          No resources linked directly to this topic yet. Check the Study Resources tab for course-wide materials.
+                          No resources linked directly to this topic yet. Check the Study Resources
+                          tab for course-wide materials.
                         </p>
                       ) : (
                         <div className="space-y-2">
-                          {selectedTopicResources.map((res) => {
+                          {selectedTopicResources.map(res => {
                             const cfg = RESOURCE_BADGE_MAP[res.type] || {
                               label: (res.type || 'DOC').toUpperCase(),
                               variant: 'brand',
@@ -673,7 +665,7 @@ export function SubjectDetailWorkspace({
         <TabsContent value="resources" className="mt-4 space-y-4">
           {/* Resource Type Filter Pills */}
           <div className="flex flex-wrap items-center gap-2">
-            {RESOURCE_FILTERS.map((cat) => {
+            {RESOURCE_FILTERS.map(cat => {
               const count = resourceCountsByType[cat.id] || 0;
               return (
                 <button
@@ -703,7 +695,7 @@ export function SubjectDetailWorkspace({
 
           {isResourcesLoading ? (
             <div className="space-y-3">
-              {[1, 2, 3].map((i) => (
+              {[1, 2, 3].map(i => (
                 <Skeleton key={i} className="h-24 w-full rounded-xl" />
               ))}
             </div>
@@ -725,13 +717,13 @@ export function SubjectDetailWorkspace({
             />
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              {filteredResources.map((res) => {
+              {filteredResources.map(res => {
                 const badgeConfig = RESOURCE_BADGE_MAP[res.type] || {
                   label: (res.type || 'DOC').toUpperCase(),
                   variant: 'brand',
                 };
                 const linkedTopic = res.topicId
-                  ? orderedTopics.find((t) => t.topicId === res.topicId)
+                  ? orderedTopics.find(t => t.topicId === res.topicId)
                   : null;
 
                 return (
@@ -810,4 +802,3 @@ export function SubjectDetailWorkspace({
 }
 
 export default SubjectDetailWorkspace;
-

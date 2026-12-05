@@ -380,11 +380,7 @@ export const BongoCatCoder = ({ className = '' }) => {
             strokeLinejoin="round"
           />
           {/* Left Inner Ear (Pink) */}
-          <path
-            d="M 208 112 Q 194 70 218 78 Q 230 89 230 106 Z"
-            fill="#FDA4AF"
-            opacity="0.85"
-          />
+          <path d="M 208 112 Q 194 70 218 78 Q 230 89 230 106 Z" fill="#FDA4AF" opacity="0.85" />
 
           {/* Right Ear */}
           <path
@@ -395,11 +391,7 @@ export const BongoCatCoder = ({ className = '' }) => {
             strokeLinejoin="round"
           />
           {/* Right Inner Ear (Pink) */}
-          <path
-            d="M 332 112 Q 346 70 322 78 Q 310 89 310 106 Z"
-            fill="#FDA4AF"
-            opacity="0.85"
-          />
+          <path d="M 332 112 Q 346 70 322 78 Q 310 89 310 106 Z" fill="#FDA4AF" opacity="0.85" />
 
           {/* Cat Head (Chubby, completely above laptop screen) */}
           <ellipse
@@ -516,14 +508,7 @@ export const BongoCatCoder = ({ className = '' }) => {
           />
 
           {/* Ambient Terminal Colorwash */}
-          <rect
-            x="174"
-            y="216"
-            width="192"
-            height="74"
-            rx="5"
-            fill="url(#screenGlowGrad)"
-          />
+          <rect x="174" y="216" width="192" height="74" rx="5" fill="url(#screenGlowGrad)" />
 
           {/* Title Bar Window Controls */}
           <circle cx="184" cy="223" r="2.4" fill="#EF4444" />

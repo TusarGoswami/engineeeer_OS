@@ -51,4 +51,3 @@ export function useScrollParallax(minWidthPx = 768) {
 }
 
 export default useScrollParallax;
-

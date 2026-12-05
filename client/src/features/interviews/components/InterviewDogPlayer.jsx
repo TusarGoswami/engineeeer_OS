@@ -9,7 +9,7 @@ function preloadDogFrames() {
     return;
   }
   hasPreloaded = true;
-  [dogIdleUrl, dogSpeakingUrl].forEach((src) => {
+  [dogIdleUrl, dogSpeakingUrl].forEach(src => {
     const img = new window.Image();
     img.src = src;
   });
@@ -52,4 +52,3 @@ export const InterviewDogPlayer = ({ isSpeaking = false, className = '' }) => {
 };
 
 export default InterviewDogPlayer;
-

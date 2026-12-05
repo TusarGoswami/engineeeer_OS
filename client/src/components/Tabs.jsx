@@ -9,17 +9,11 @@ const TabsContext = createContext(null);
 /**
  * Controlled or uncontrolled tabbed interface with horizontally scrollable trigger rail.
  */
-export const Tabs = ({
-  defaultValue,
-  value,
-  onValueChange,
-  children,
-  className = '',
-}) => {
+export const Tabs = ({ defaultValue, value, onValueChange, children, className = '' }) => {
   const [internalValue, setInternalValue] = useState(defaultValue);
   const activeValue = value !== undefined ? value : internalValue;
 
-  const handleValueChange = (val) => {
+  const handleValueChange = val => {
     if (value === undefined) {
       setInternalValue(val);
     }
@@ -90,10 +84,7 @@ export const TabsContent = ({ value, children, className = '' }) => {
   if (context.activeValue !== value) return null;
 
   return (
-    <div
-      role="tabpanel"
-      className={cn('mt-4 focus:outline-none animate-fade-in', className)}
-    >
+    <div role="tabpanel" className={cn('mt-4 focus:outline-none animate-fade-in', className)}>
       {children}
     </div>
   );

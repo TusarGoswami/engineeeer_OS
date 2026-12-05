@@ -2,26 +2,40 @@ import { z } from 'zod';
 
 export const createProblemSchema = z.object({
   title: z.string().min(3).max(120),
-  slug: z.string().min(3).max(100).trim().toLowerCase().regex(/^[a-z0-9-]+$/, 'Slug must be lowercase alphanumeric with hyphens'),
+  slug: z
+    .string()
+    .min(3)
+    .max(100)
+    .trim()
+    .toLowerCase()
+    .regex(/^[a-z0-9-]+$/, 'Slug must be lowercase alphanumeric with hyphens'),
   statementMarkdown: z.string().min(10),
   difficulty: z.enum(['easy', 'medium', 'hard']),
   tags: z.array(z.string()).default([]),
-  constraints: z.object({
-    timeLimitMs: z.number().int().min(100).max(10000).default(2000),
-    memoryLimitKb: z.number().int().min(16000).max(1024000).default(256000),
-    customNotes: z.string().optional().default(''),
-  }).default({}),
-  starterCode: z.object({
-    python: z.string().optional(),
-    cpp: z.string().optional(),
-    java: z.string().optional(),
-    javascript: z.string().optional(),
-  }).optional(),
-  sampleTestCases: z.array(z.object({
-    input: z.string(),
-    output: z.string(),
-    explanation: z.string().optional().default(''),
-  })).default([]),
+  constraints: z
+    .object({
+      timeLimitMs: z.number().int().min(100).max(10000).default(2000),
+      memoryLimitKb: z.number().int().min(16000).max(1024000).default(256000),
+      customNotes: z.string().optional().default(''),
+    })
+    .default({}),
+  starterCode: z
+    .object({
+      python: z.string().optional(),
+      cpp: z.string().optional(),
+      java: z.string().optional(),
+      javascript: z.string().optional(),
+    })
+    .optional(),
+  sampleTestCases: z
+    .array(
+      z.object({
+        input: z.string(),
+        output: z.string(),
+        explanation: z.string().optional().default(''),
+      })
+    )
+    .default([]),
   isPublished: z.boolean().default(true),
 });
 
@@ -43,28 +57,40 @@ export const createAssessmentSchema = z.object({
   totalMarks: z.number().int().min(1).default(100),
   scheduledStartTime: z.coerce.date().optional().nullable(),
   scheduledEndTime: z.coerce.date().optional().nullable(),
-  rules: z.object({
-    fullScreenRequired: z.boolean().default(true),
-    trackTabSwitches: z.boolean().default(true),
-    maxViolationsAllowed: z.number().default(5),
-  }).default({}),
-  questions: z.array(z.object({
-    questionId: z.string(),
-    questionText: z.string().min(3),
-    type: z.enum(['mcq', 'msq', 'nat']),
-    marks: z.number().default(2),
-    options: z.array(z.object({
-      id: z.string(),
-      text: z.string(),
-    })).default([]),
-    correctOptions: z.array(z.string()).default([]),
-    natRange: z.object({
-      min: z.number().nullable().optional(),
-      max: z.number().nullable().optional(),
-    }).optional(),
-    explanation: z.string().optional().default(''),
-    topic: z.string().default('General'),
-  })).min(1, 'Assessment must contain at least one question'),
+  rules: z
+    .object({
+      fullScreenRequired: z.boolean().default(true),
+      trackTabSwitches: z.boolean().default(true),
+      maxViolationsAllowed: z.number().default(5),
+    })
+    .default({}),
+  questions: z
+    .array(
+      z.object({
+        questionId: z.string(),
+        questionText: z.string().min(3),
+        type: z.enum(['mcq', 'msq', 'nat']),
+        marks: z.number().default(2),
+        options: z
+          .array(
+            z.object({
+              id: z.string(),
+              text: z.string(),
+            })
+          )
+          .default([]),
+        correctOptions: z.array(z.string()).default([]),
+        natRange: z
+          .object({
+            min: z.number().nullable().optional(),
+            max: z.number().nullable().optional(),
+          })
+          .optional(),
+        explanation: z.string().optional().default(''),
+        topic: z.string().default('General'),
+      })
+    )
+    .min(1, 'Assessment must contain at least one question'),
   isPublished: z.boolean().default(true),
 });
 

@@ -22,8 +22,7 @@ export const IconButton = ({
     'inline-flex items-center justify-center font-medium transition-all duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-canvas disabled:opacity-50 disabled:cursor-not-allowed select-none active:scale-95';
 
   const variants = {
-    primary:
-      'bg-brand-cta hover:bg-brand-800 text-white shadow-xs focus-visible:ring-brand-500/50',
+    primary: 'bg-brand-cta hover:bg-brand-800 text-white shadow-xs focus-visible:ring-brand-500/50',
     secondary:
       'bg-card hover:bg-elevated text-surface-200 hover:text-surface-100 border border-surface-700 hover:border-surface-600 shadow-2xs focus-visible:ring-brand-500/35',
     outline:
@@ -45,7 +44,12 @@ export const IconButton = ({
       type={type}
       disabled={disabled || isLoading}
       aria-label={ariaLabel || props['aria-label']}
-      className={cn(baseStyles, variants[variant] || variants.secondary, sizes[size] || sizes.md, className)}
+      className={cn(
+        baseStyles,
+        variants[variant] || variants.secondary,
+        sizes[size] || sizes.md,
+        className
+      )}
       {...props}
     >
       {isLoading ? (

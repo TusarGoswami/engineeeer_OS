@@ -23,7 +23,9 @@ const userSchema = new mongoose.Schema(
     },
     passwordHash: {
       type: String,
-      required: function() { return this.oauthProvider === 'local'; },
+      required: function () {
+        return this.oauthProvider === 'local';
+      },
       select: false, // Never return in default queries
     },
     role: {

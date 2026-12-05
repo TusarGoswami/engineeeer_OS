@@ -21,14 +21,7 @@ import {
   Terminal,
   Target,
 } from 'lucide-react';
-import {
-  BarChart,
-  Bar,
-  XAxis,
-  YAxis,
-  CartesianGrid,
-  Tooltip as RechartsTooltip,
-} from 'recharts';
+import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip as RechartsTooltip } from 'recharts';
 import { dashboardService } from '../../services/dashboard.service.js';
 import profileService from '../../services/profile.service.js';
 import { useOptionalAuth } from '../auth/AuthContext.jsx';
@@ -101,7 +94,7 @@ export const DashboardPage = () => {
   // Task Status Mutation
   const updateTaskMutation = useMutation({
     mutationFn: ({ taskId, status }) => dashboardService.updateTask(taskId, status),
-    onSuccess: (updatedTask) => {
+    onSuccess: updatedTask => {
       queryClient.invalidateQueries({ queryKey: ['dashboard-today', authUserId] });
       queryClient.invalidateQueries({ queryKey: ['dashboard-summary', authUserId] });
       queryClient.invalidateQueries({ queryKey: ['dashboard-heatmap', authUserId] });
@@ -118,12 +111,12 @@ export const DashboardPage = () => {
     },
   });
 
-  const handleToggleComplete = (task) => {
+  const handleToggleComplete = task => {
     const nextStatus = task.status === 'completed' ? 'pending' : 'completed';
     updateTaskMutation.mutate({ taskId: task._id || task.taskId, status: nextStatus });
   };
 
-  const handleSnooze = (task) => {
+  const handleSnooze = task => {
     updateTaskMutation.mutate({ taskId: task._id || task.taskId, status: 'snoozed' });
   };
 
@@ -140,8 +133,13 @@ export const DashboardPage = () => {
   const semester = resolvedProfile?.identity?.semester || user?.semester;
   const branch = resolvedProfile?.identity?.branch || user?.branch;
 
-  const activeStreak = stats?.overallStreak || stats?.coding?.streak || resolvedProfile?.stats?.streaks?.currentStreak || 0;
-  const longestStreak = resolvedProfile?.stats?.streaks?.longestStreak ?? resolvedProfile?.stats?.streaks?.longest ?? 0;
+  const activeStreak =
+    stats?.overallStreak ||
+    stats?.coding?.streak ||
+    resolvedProfile?.stats?.streaks?.currentStreak ||
+    0;
+  const longestStreak =
+    resolvedProfile?.stats?.streaks?.longestStreak ?? resolvedProfile?.stats?.streaks?.longest ?? 0;
 
   // Merge live summaryData.stats into the profile passed to ProfileCard for real-time updates
   const liveCardProfile = useMemo(() => {
@@ -149,7 +147,7 @@ export const DashboardPage = () => {
     if (!summaryData?.stats) return profile;
     const s = summaryData.stats;
     return {
-      ...(resolvedProfile),
+      ...resolvedProfile,
       profileSettings: resolvedProfile.profileSettings || profile?.settings,
       shareToken: profile?.shareToken || resolvedProfile.shareToken,
       stats: {
@@ -171,21 +169,32 @@ export const DashboardPage = () => {
         academics: {
           ...resolvedProfile.stats?.academics,
           completionPercentage:
-            s.academics?.percentComplete ?? resolvedProfile.stats?.academics?.completionPercentage ?? 0,
+            s.academics?.percentComplete ??
+            resolvedProfile.stats?.academics?.completionPercentage ??
+            0,
           activeSubjectsCount:
-            s.academics?.subjectsInProgress ?? resolvedProfile.stats?.academics?.activeSubjectsCount ?? 0,
+            s.academics?.subjectsInProgress ??
+            resolvedProfile.stats?.academics?.activeSubjectsCount ??
+            0,
         },
         interviews: {
           ...resolvedProfile.stats?.interviews,
           completedCount:
-            s.interviews?.sessionsCompleted ?? resolvedProfile.stats?.interviews?.completedCount ?? 0,
+            s.interviews?.sessionsCompleted ??
+            resolvedProfile.stats?.interviews?.completedCount ??
+            0,
           averageReadiness:
-            s.interviews?.averageReadinessScore ?? resolvedProfile.stats?.interviews?.averageReadiness ?? 0,
+            s.interviews?.averageReadinessScore ??
+            resolvedProfile.stats?.interviews?.averageReadiness ??
+            0,
         },
         streaks: {
           ...resolvedProfile.stats?.streaks,
           currentStreak:
-            s.overallStreak ?? resolvedProfile.stats?.streaks?.currentStreak ?? resolvedProfile.stats?.streaks?.current ?? 0,
+            s.overallStreak ??
+            resolvedProfile.stats?.streaks?.currentStreak ??
+            resolvedProfile.stats?.streaks?.current ??
+            0,
           longestStreak,
         },
       },
@@ -201,7 +210,7 @@ export const DashboardPage = () => {
   const recentActivitySeries = useMemo(() => {
     const map = new Map();
     if (Array.isArray(heatmapData)) {
-      heatmapData.forEach((item) => {
+      heatmapData.forEach(item => {
         if (item?.date) {
           map.set(item.date.slice(0, 10), item.count || item.total || 0);
         }
@@ -221,7 +230,7 @@ export const DashboardPage = () => {
     return days;
   }, [heatmapData]);
 
-  const getModuleBadgeColor = (module) => {
+  const getModuleBadgeColor = module => {
     switch (module) {
       case 'coding':
         return 'compiler';
@@ -251,7 +260,10 @@ export const DashboardPage = () => {
             {/* Welcome & Identity Header */}
             <header className="space-y-2.5">
               <div className="inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-wider text-surface-400">
-                <span className="w-2 h-2 rounded-full bg-compiler-500 animate-pulse" aria-hidden="true" />
+                <span
+                  className="w-2 h-2 rounded-full bg-compiler-500 animate-pulse"
+                  aria-hidden="true"
+                />
                 <span>~/command-center</span>
                 <span className="text-surface-600">·</span>
                 <span className="text-brand-700 font-semibold">{activeStreak}d active streak</span>
@@ -266,7 +278,8 @@ export const DashboardPage = () => {
                       Welcome back, {getGreetingName(user?.name)}
                     </h1>
                     <p className="text-sm text-surface-400 leading-relaxed">
-                      Track coding telemetry, curriculum completion, GATE mocks &amp; interview readiness.
+                      Track coding telemetry, curriculum completion, GATE mocks &amp; interview
+                      readiness.
                     </p>
                   </div>
 
@@ -354,7 +367,7 @@ export const DashboardPage = () => {
 
               {isTodayLoading ? (
                 <div className="space-y-2.5 pt-1">
-                  {[1, 2, 3].map((i) => (
+                  {[1, 2, 3].map(i => (
                     <StatSkeleton key={i} />
                   ))}
                 </div>
@@ -362,7 +375,9 @@ export const DashboardPage = () => {
                 <div className="rounded-xl border border-surface-700/70 bg-elevated/35 px-4 py-5 flex items-center gap-3">
                   <CheckCircle2 className="w-5 h-5 badge-compiler shrink-0" />
                   <div className="min-w-0">
-                    <p className="text-sm font-medium text-surface-100">You&apos;re all caught up</p>
+                    <p className="text-sm font-medium text-surface-100">
+                      You&apos;re all caught up
+                    </p>
                     <p className="text-xs text-surface-400">
                       All tasks completed or none scheduled for today.
                     </p>
@@ -370,7 +385,7 @@ export const DashboardPage = () => {
                 </div>
               ) : (
                 <ul className="divide-y divide-surface-700/70 border-t border-b border-surface-700/70">
-                  {tasks.map((task) => {
+                  {tasks.map(task => {
                     const isCompleted = task.status === 'completed';
                     const isSnoozed = task.status === 'snoozed';
 
@@ -381,8 +396,8 @@ export const DashboardPage = () => {
                           isCompleted
                             ? 'opacity-70 hover:bg-elevated/30'
                             : isSnoozed
-                            ? 'opacity-80 hover:bg-elevated/35'
-                            : 'hover:bg-elevated/45'
+                              ? 'opacity-80 hover:bg-elevated/35'
+                              : 'hover:bg-elevated/45'
                         }`}
                       >
                         <div className="flex items-start gap-3 min-w-0 flex-1">
@@ -390,7 +405,9 @@ export const DashboardPage = () => {
                             type="button"
                             onClick={() => handleToggleComplete(task)}
                             aria-label={
-                              isCompleted ? `Mark ${task.title} incomplete` : `Complete ${task.title}`
+                              isCompleted
+                                ? `Mark ${task.title} incomplete`
+                                : `Complete ${task.title}`
                             }
                             className="p-1 -m-1 mt-0 text-surface-400 hover:badge-compiler transition-colors shrink-0 rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/40"
                           >
@@ -525,7 +542,10 @@ export const DashboardPage = () => {
                 </span>
               }
             >
-              <BarChart data={recentActivitySeries} margin={{ top: 8, right: 10, left: -8, bottom: 0 }}>
+              <BarChart
+                data={recentActivitySeries}
+                margin={{ top: 8, right: 10, left: -8, bottom: 0 }}
+              >
                 <CartesianGrid stroke={CHART_PALETTE.grid} strokeDasharray="3 3" vertical={false} />
                 <XAxis
                   dataKey="label"
@@ -542,7 +562,10 @@ export const DashboardPage = () => {
                   axisLine={false}
                   tickLine={false}
                 />
-                <RechartsTooltip content={<ChartTooltip />} cursor={{ fill: 'rgba(239, 107, 34, 0.08)' }} />
+                <RechartsTooltip
+                  content={<ChartTooltip />}
+                  cursor={{ fill: 'rgba(239, 107, 34, 0.08)' }}
+                />
                 <Bar
                   dataKey="activities"
                   name="Contributions"
@@ -573,14 +596,20 @@ export const DashboardPage = () => {
                   <div className="flex items-start gap-2.5">
                     <AlertCircle className="w-4 h-4 text-brand-700 shrink-0 mt-0.5" />
                     <div className="text-xs text-surface-200 leading-relaxed min-w-0">
-                      <strong className="text-surface-100">Targeted Diagnostic Notice:</strong> Your lowest accuracy topic is{' '}
-                      <span className="font-semibold text-brand-700 dark:text-brand-400">{weakTopics[0]}</span>. Revising this topic today can boost your mock percentile by up to 12%.
+                      <strong className="text-surface-100">Targeted Diagnostic Notice:</strong> Your
+                      lowest accuracy topic is{' '}
+                      <span className="font-semibold text-brand-700 dark:text-brand-400">
+                        {weakTopics[0]}
+                      </span>
+                      . Revising this topic today can boost your mock percentile by up to 12%.
                     </div>
                   </div>
                   {weakTopics.length > 1 && (
                     <div className="flex flex-wrap items-center gap-1.5 pl-6">
-                      <span className="text-[11px] font-mono text-surface-400 mr-0.5">Also review:</span>
-                      {weakTopics.slice(1, 3).map((topic) => (
+                      <span className="text-[11px] font-mono text-surface-400 mr-0.5">
+                        Also review:
+                      </span>
+                      {weakTopics.slice(1, 3).map(topic => (
                         <Badge key={topic} variant="outline" size="sm">
                           {topic}
                         </Badge>
@@ -602,7 +631,8 @@ export const DashboardPage = () => {
                 </div>
               ) : (
                 <div className="rounded-lg border border-compiler-500/25 bg-compiler-500/8 p-3.5 text-xs text-surface-200 leading-relaxed">
-                  No critical GATE weak spots flagged right now. Keep alternating timed DSA sets with syllabus revision to extend your{' '}
+                  No critical GATE weak spots flagged right now. Keep alternating timed DSA sets
+                  with syllabus revision to extend your{' '}
                   <strong className="font-mono badge-compiler">{activeStreak}d</strong> streak.
                 </div>
               )}
@@ -670,31 +700,47 @@ export const DashboardPage = () => {
                 <div className="font-mono tabular-nums text-4xl font-bold text-surface-100 tracking-tight">
                   {codingSolved}
                 </div>
-                <p className="text-xs text-surface-400 mt-1">
-                  Problems verified in Judge0 sandbox
-                </p>
+                <p className="text-xs text-surface-400 mt-1">Problems verified in Judge0 sandbox</p>
               </div>
               <div className="sm:col-span-7 space-y-2.5">
                 <div className="space-y-1">
                   <div className="flex justify-between text-xs font-mono">
                     <span className="badge-compiler font-medium">Easy ({codingEasy}E)</span>
-                    <span className="text-surface-400">{Math.round((codingEasy / codingDenominator) * 100)}%</span>
+                    <span className="text-surface-400">
+                      {Math.round((codingEasy / codingDenominator) * 100)}%
+                    </span>
                   </div>
-                  <ProgressBar value={(codingEasy / codingDenominator) * 100} variant="compiler" size="sm" />
+                  <ProgressBar
+                    value={(codingEasy / codingDenominator) * 100}
+                    variant="compiler"
+                    size="sm"
+                  />
                 </div>
                 <div className="space-y-1">
                   <div className="flex justify-between text-xs font-mono">
                     <span className="text-brand-700 font-medium">Medium ({codingMedium}M)</span>
-                    <span className="text-surface-400">{Math.round((codingMedium / codingDenominator) * 100)}%</span>
+                    <span className="text-surface-400">
+                      {Math.round((codingMedium / codingDenominator) * 100)}%
+                    </span>
                   </div>
-                  <ProgressBar value={(codingMedium / codingDenominator) * 100} variant="brand" size="sm" />
+                  <ProgressBar
+                    value={(codingMedium / codingDenominator) * 100}
+                    variant="brand"
+                    size="sm"
+                  />
                 </div>
                 <div className="space-y-1">
                   <div className="flex justify-between text-xs font-mono">
                     <span className="text-surface-200 font-medium">Hard ({codingHard}H)</span>
-                    <span className="text-surface-400">{Math.round((codingHard / codingDenominator) * 100)}%</span>
+                    <span className="text-surface-400">
+                      {Math.round((codingHard / codingDenominator) * 100)}%
+                    </span>
                   </div>
-                  <ProgressBar value={(codingHard / codingDenominator) * 100} variant="signal" size="sm" />
+                  <ProgressBar
+                    value={(codingHard / codingDenominator) * 100}
+                    variant="signal"
+                    size="sm"
+                  />
                 </div>
               </div>
             </div>
@@ -721,7 +767,9 @@ export const DashboardPage = () => {
                     GATE Preparation
                   </span>
                   <div className="font-mono tabular-nums text-2xl font-bold text-surface-100">
-                    {stats?.gate?.averageScore ? `${stats.gate.averageScore}` : `${stats?.gate?.testsAttempted || 0}`}
+                    {stats?.gate?.averageScore
+                      ? `${stats.gate.averageScore}`
+                      : `${stats?.gate?.testsAttempted || 0}`}
                     <span className="text-sm font-normal text-surface-400 ml-1">
                       {stats?.gate?.averageScore ? '/100 Avg Score' : ' Mocks Attempted'}
                     </span>
@@ -742,7 +790,12 @@ export const DashboardPage = () => {
 
               <div className="pt-3 border-t border-surface-700 flex justify-end">
                 <Link to="/gate" className="w-full">
-                  <Button size="sm" variant="secondary" className="w-full justify-between" rightIcon={ArrowRight}>
+                  <Button
+                    size="sm"
+                    variant="secondary"
+                    className="w-full justify-between"
+                    rightIcon={ArrowRight}
+                  >
                     Take GATE Mock
                   </Button>
                 </Link>
@@ -763,7 +816,8 @@ export const DashboardPage = () => {
                     {stats?.academics?.percentComplete || 0}% Complete
                   </span>
                   <span className="text-xs font-mono text-surface-400">
-                    {stats?.academics?.completedTopics || 0}/{stats?.academics?.totalTopics || 0} Topics
+                    {stats?.academics?.completedTopics || 0}/{stats?.academics?.totalTopics || 0}{' '}
+                    Topics
                   </span>
                 </div>
                 <ProgressBar
@@ -775,7 +829,12 @@ export const DashboardPage = () => {
 
               <div className="pt-3 border-t border-surface-700">
                 <Link to="/academics" className="w-full">
-                  <Button size="sm" variant="secondary" className="w-full justify-between" rightIcon={ArrowRight}>
+                  <Button
+                    size="sm"
+                    variant="secondary"
+                    className="w-full justify-between"
+                    rightIcon={ArrowRight}
+                  >
                     Browse Curriculum
                   </Button>
                 </Link>
@@ -809,7 +868,12 @@ export const DashboardPage = () => {
               </div>
             </div>
             <Link to="/interviews">
-              <Button size="sm" variant="secondary" className="w-full justify-between" rightIcon={ArrowRight}>
+              <Button
+                size="sm"
+                variant="secondary"
+                className="w-full justify-between"
+                rightIcon={ArrowRight}
+              >
                 Start Interview Session
               </Button>
             </Link>
@@ -834,7 +898,12 @@ export const DashboardPage = () => {
               </div>
             </div>
             <Link to="/ai-assistant">
-              <Button size="sm" variant="secondary" className="w-full justify-between" rightIcon={ArrowRight}>
+              <Button
+                size="sm"
+                variant="secondary"
+                className="w-full justify-between"
+                rightIcon={ArrowRight}
+              >
                 Open AI Chat
               </Button>
             </Link>
@@ -859,7 +928,12 @@ export const DashboardPage = () => {
               </div>
             </div>
             <Link to="/community">
-              <Button size="sm" variant="secondary" className="w-full justify-between" rightIcon={ArrowRight}>
+              <Button
+                size="sm"
+                variant="secondary"
+                className="w-full justify-between"
+                rightIcon={ArrowRight}
+              >
                 Enter Community
               </Button>
             </Link>

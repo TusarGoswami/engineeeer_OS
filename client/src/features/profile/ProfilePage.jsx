@@ -93,7 +93,7 @@ export const ProfilePage = () => {
       ]);
 
       setProfileData(ownerProfile);
-      setBadges((myBadges || []).filter((b) => b && b.isUnlocked !== false));
+      setBadges((myBadges || []).filter(b => b && b.isUnlocked !== false));
 
       if (Array.isArray(myHeatmap)) {
         setHeatmapData(myHeatmap);
@@ -126,7 +126,7 @@ export const ProfilePage = () => {
     loadProfile();
   }, []);
 
-  const onPersonalSubmit = async (values) => {
+  const onPersonalSubmit = async values => {
     setSuccessMsg('');
     try {
       await updateUser({
@@ -176,9 +176,9 @@ export const ProfilePage = () => {
     }
   };
 
-  const handleAvatarUpdated = (result) => {
+  const handleAvatarUpdated = result => {
     if (result?.avatarUrl) {
-      setProfileData((prev) => {
+      setProfileData(prev => {
         if (!prev) return prev;
         return {
           ...prev,
@@ -297,7 +297,13 @@ export const ProfilePage = () => {
             <CardContent>
               <form onSubmit={handleSubmit(onPersonalSubmit)} className="space-y-4">
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <Input id="profile-name" autoComplete="name" label="Full Name" leftIcon={User} {...register('name')} />
+                  <Input
+                    id="profile-name"
+                    autoComplete="name"
+                    label="Full Name"
+                    leftIcon={User}
+                    {...register('name')}
+                  />
                   <Input
                     id="profile-university"
                     autoComplete="organization"
@@ -310,7 +316,7 @@ export const ProfilePage = () => {
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <Input id="profile-branch" label="Branch / Major" {...register('branch')} />
                   <Select id="profile-semester" label="Current Semester" {...register('semester')}>
-                    {[1, 2, 3, 4, 5, 6, 7, 8].map((s) => (
+                    {[1, 2, 3, 4, 5, 6, 7, 8].map(s => (
                       <option key={s} value={s}>
                         Semester {s}
                       </option>
@@ -347,11 +353,7 @@ export const ProfilePage = () => {
                 />
 
                 <CardFooter className="px-0 pb-0 flex flex-wrap items-center justify-between gap-3">
-                  <Button
-                    type="submit"
-                    variant="primary"
-                    isLoading={isSubmitting}
-                  >
+                  <Button type="submit" variant="primary" isLoading={isSubmitting}>
                     Save Changes
                   </Button>
 
@@ -387,7 +389,8 @@ export const ProfilePage = () => {
                     <span>Annual Activity Stream</span>
                   </CardTitle>
                   <CardDescription className="text-[var(--hm-text-secondary)]">
-                    All coding, GATE tests, academic learning, and mock interviews logged across 52 weeks
+                    All coding, GATE tests, academic learning, and mock interviews logged across 52
+                    weeks
                   </CardDescription>
                 </div>
                 <div className="text-left sm:text-right">
@@ -441,7 +444,7 @@ export const ProfilePage = () => {
         profile={profileData}
         onThemePreview={setPreviewTheme}
         onSectionsPreview={setPreviewSections}
-        onProfileUpdated={(updated) => {
+        onProfileUpdated={updated => {
           setProfileData(updated);
           queryClient.invalidateQueries({ queryKey: ['owner-profile'] });
         }}

@@ -10,7 +10,7 @@ export const BADGE_CATALOGUE = [
     icon: '🔥',
     tier: 'bronze',
     category: 'streak',
-    check: (stats) => (stats.streaks?.currentStreak || 0) >= 7,
+    check: stats => (stats.streaks?.currentStreak || 0) >= 7,
   },
   {
     badgeId: 'streak_30',
@@ -19,7 +19,7 @@ export const BADGE_CATALOGUE = [
     icon: '⚡',
     tier: 'silver',
     category: 'streak',
-    check: (stats) => (stats.streaks?.currentStreak || 0) >= 30,
+    check: stats => (stats.streaks?.currentStreak || 0) >= 30,
   },
   {
     badgeId: 'streak_100',
@@ -28,7 +28,7 @@ export const BADGE_CATALOGUE = [
     icon: '👑',
     tier: 'platinum',
     category: 'streak',
-    check: (stats) => (stats.streaks?.currentStreak || 0) >= 100,
+    check: stats => (stats.streaks?.currentStreak || 0) >= 100,
   },
 
   // Coding / DSA
@@ -39,7 +39,7 @@ export const BADGE_CATALOGUE = [
     icon: '💻',
     tier: 'bronze',
     category: 'coding',
-    check: (stats) => (stats.coding?.solvedCount || 0) >= 1,
+    check: stats => (stats.coding?.solvedCount || 0) >= 1,
   },
   {
     badgeId: 'coding_25',
@@ -48,7 +48,7 @@ export const BADGE_CATALOGUE = [
     icon: '⚔️',
     tier: 'bronze',
     category: 'coding',
-    check: (stats) => (stats.coding?.solvedCount || 0) >= 25,
+    check: stats => (stats.coding?.solvedCount || 0) >= 25,
   },
   {
     badgeId: 'coding_50',
@@ -57,7 +57,7 @@ export const BADGE_CATALOGUE = [
     icon: '🎯',
     tier: 'bronze',
     category: 'coding',
-    check: (stats) => (stats.coding?.solvedCount || 0) >= 50,
+    check: stats => (stats.coding?.solvedCount || 0) >= 50,
   },
   {
     badgeId: 'coding_100',
@@ -66,7 +66,7 @@ export const BADGE_CATALOGUE = [
     icon: '🏆',
     tier: 'gold',
     category: 'coding',
-    check: (stats) => (stats.coding?.solvedCount || 0) >= 100,
+    check: stats => (stats.coding?.solvedCount || 0) >= 100,
   },
 
   // GATE Preparation
@@ -77,7 +77,7 @@ export const BADGE_CATALOGUE = [
     icon: '📝',
     tier: 'bronze',
     category: 'gate',
-    check: (stats) => (stats.gate?.testsTaken || 0) >= 1,
+    check: stats => (stats.gate?.testsTaken || 0) >= 1,
   },
   {
     badgeId: 'gate_veteran',
@@ -86,7 +86,7 @@ export const BADGE_CATALOGUE = [
     icon: '🛡️',
     tier: 'silver',
     category: 'gate',
-    check: (stats) => (stats.gate?.testsTaken || 0) >= 5,
+    check: stats => (stats.gate?.testsTaken || 0) >= 5,
   },
 
   // Mock Interviews
@@ -97,7 +97,7 @@ export const BADGE_CATALOGUE = [
     icon: '🎙️',
     tier: 'bronze',
     category: 'interviews',
-    check: (stats) => (stats.interviews?.completedCount || 0) >= 1,
+    check: stats => (stats.interviews?.completedCount || 0) >= 1,
   },
 
   // Community
@@ -108,7 +108,7 @@ export const BADGE_CATALOGUE = [
     icon: '🤝',
     tier: 'bronze',
     category: 'community',
-    check: (stats) => (stats.community?.acceptedAnswersCount || 0) >= 1,
+    check: stats => (stats.community?.acceptedAnswersCount || 0) >= 1,
   },
 
   // Academics
@@ -119,7 +119,7 @@ export const BADGE_CATALOGUE = [
     icon: '🎓',
     tier: 'silver',
     category: 'academics',
-    check: (stats) => (stats.academics?.completionPercentage || 0) >= 100,
+    check: stats => (stats.academics?.completionPercentage || 0) >= 100,
   },
 
   // Alumni & Faculty Verification
@@ -135,4 +135,3 @@ export const BADGE_CATALOGUE = [
 ];
 
 export default BADGE_CATALOGUE;
-

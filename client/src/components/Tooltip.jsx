@@ -7,13 +7,7 @@ const cn = (...inputs) => twMerge(clsx(inputs));
 /**
  * Keyboard- and pointer-accessible hover/focus tooltip.
  */
-export const Tooltip = ({
-  content,
-  children,
-  position = 'top',
-  delay = 150,
-  className = '',
-}) => {
+export const Tooltip = ({ content, children, position = 'top', delay = 150, className = '' }) => {
   const [isVisible, setIsVisible] = useState(false);
   const timeoutRef = useRef(null);
 

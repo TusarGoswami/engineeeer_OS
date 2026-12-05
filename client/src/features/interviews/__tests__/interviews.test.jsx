@@ -167,12 +167,16 @@ describe('AI Mock Interviews Module (Module 2)', () => {
 
     // Active studio environment renders role, question, and track rubric rail
     expect(await screen.findByText('Systems Software Engineer')).toBeInTheDocument();
-    expect(screen.getByText(/Explain how consistent hashing handles node failures/i)).toBeInTheDocument();
+    expect(
+      screen.getByText(/Explain how consistent hashing handles node failures/i)
+    ).toBeInTheDocument();
     expect(screen.getByText('Track Rubric Focus')).toBeInTheDocument();
 
     // Submit candidate answer
     const textarea = screen.getByPlaceholderText(/Articulate your structured engineering answer/i);
-    fireEvent.change(textarea, { target: { value: 'Virtual nodes balance key ring distribution.' } });
+    fireEvent.change(textarea, {
+      target: { value: 'Virtual nodes balance key ring distribution.' },
+    });
     fireEvent.click(screen.getByRole('button', { name: /Reply/i }));
 
     await waitFor(() => {
@@ -187,9 +191,7 @@ describe('AI Mock Interviews Module (Module 2)', () => {
 
     // Conclude & Evaluate via confirmation modal
     fireEvent.click(screen.getByRole('button', { name: /Finish & Evaluate/i }));
-    expect(
-      screen.getByText(/Finish Interview & Submit for Evaluation\?/i)
-    ).toBeInTheDocument();
+    expect(screen.getByText(/Finish Interview & Submit for Evaluation\?/i)).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: /Conclude & Evaluate/i }));
 
     await waitFor(() => {
@@ -206,4 +208,3 @@ describe('AI Mock Interviews Module (Module 2)', () => {
     expect(screen.getByText('#Consistent Hashing')).toBeInTheDocument();
   });
 });
-

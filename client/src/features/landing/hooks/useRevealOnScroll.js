@@ -35,7 +35,7 @@ export function useRevealOnScroll(options = {}) {
     if (!node) return undefined;
 
     const observer = new window.IntersectionObserver(
-      (entries) => {
+      entries => {
         for (const entry of entries) {
           if (entry.isIntersecting) {
             setIsVisible(true);
@@ -56,4 +56,3 @@ export function useRevealOnScroll(options = {}) {
 }
 
 export default useRevealOnScroll;
-

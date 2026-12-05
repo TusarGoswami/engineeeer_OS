@@ -1,16 +1,23 @@
 import { CheckCircle2, Terminal, Bot, Mic } from 'lucide-react';
 
 const HERO_HEATMAP = [
-  0, 1, 2, 1, 3, 2, 4, 2, 1, 3, 5, 4,
-  1, 2, 0, 2, 4, 3, 2, 1, 3, 4, 3, 5,
-  0, 1, 3, 2, 2, 4, 5, 3, 2, 3, 4, 2,
-  1, 0, 2, 3, 4, 2, 3, 4, 5, 2, 3, 4,
+  0, 1, 2, 1, 3, 2, 4, 2, 1, 3, 5, 4, 1, 2, 0, 2, 4, 3, 2, 1, 3, 4, 3, 5, 0, 1, 3, 2, 2, 4, 5, 3, 2,
+  3, 4, 2, 1, 0, 2, 3, 4, 2, 3, 4, 5, 2, 3, 4,
 ];
 
 const GATE_PALETTE = [
-  'answered', 'answered', 'answered', 'marked',
-  'answered', 'answered', 'current', 'unvisited',
-  'answered', 'unvisited', 'marked', 'unvisited',
+  'answered',
+  'answered',
+  'answered',
+  'marked',
+  'answered',
+  'answered',
+  'current',
+  'unvisited',
+  'answered',
+  'unvisited',
+  'marked',
+  'unvisited',
 ];
 
 /**
@@ -161,14 +168,20 @@ function HeroDashboardStudio() {
             <ul className="space-y-1.5 text-[11px] sm:text-xs">
               <li className="flex items-center justify-between gap-2 text-surface-400 line-through">
                 <span className="flex items-center gap-2 truncate">
-                  <CheckCircle2 className="w-3.5 h-3.5 badge-compiler shrink-0" aria-hidden="true" />
+                  <CheckCircle2
+                    className="w-3.5 h-3.5 badge-compiler shrink-0"
+                    aria-hidden="true"
+                  />
                   <span className="truncate">Solve Two Sum · Hashing</span>
                 </span>
                 <span className="font-mono text-[10px]">DSA</span>
               </li>
               <li className="flex items-center justify-between gap-2 text-surface-400 line-through">
                 <span className="flex items-center gap-2 truncate">
-                  <CheckCircle2 className="w-3.5 h-3.5 badge-compiler shrink-0" aria-hidden="true" />
+                  <CheckCircle2
+                    className="w-3.5 h-3.5 badge-compiler shrink-0"
+                    aria-hidden="true"
+                  />
                   <span className="truncate">OS: Page Replacement Notes</span>
                 </span>
                 <span className="font-mono text-[10px]">Sem 6</span>
@@ -195,14 +208,17 @@ function HeroDashboardStudio() {
                 { label: 'Coding Arena', pct: '78%', color: 'bg-brand-500' },
                 { label: 'Academic Units', pct: '64%', color: 'bg-compiler-500' },
                 { label: 'GATE CS Prep', pct: '52%', color: 'bg-signal-500' },
-              ].map((bar) => (
+              ].map(bar => (
                 <div key={bar.label} className="space-y-1">
                   <div className="flex justify-between text-surface-300">
                     <span>{bar.label}</span>
                     <span className="font-mono text-[10px] text-surface-400">{bar.pct}</span>
                   </div>
                   <div className="h-1.5 rounded-full bg-elevated overflow-hidden">
-                    <div className={`h-full rounded-full ${bar.color}`} style={{ width: bar.pct }} />
+                    <div
+                      className={`h-full rounded-full ${bar.color}`}
+                      style={{ width: bar.pct }}
+                    />
                   </div>
                 </div>
               ))}
@@ -219,7 +235,10 @@ function HeroDashboardStudio() {
             </div>
             <div className="hm-scope grid grid-cols-12 gap-1" aria-hidden="true">
               {HERO_HEATMAP.map((lvl, idx) => (
-                <div key={idx} className={`aspect-square rounded-[2.5px] hm-cell hm-level-${lvl}`} />
+                <div
+                  key={idx}
+                  className={`aspect-square rounded-[2.5px] hm-cell hm-level-${lvl}`}
+                />
               ))}
             </div>
           </div>
@@ -263,15 +282,17 @@ function CodingArenaPreview() {
             </span>
           </div>
           <div className="flex flex-wrap gap-1.5 font-mono text-[10px] text-surface-400">
-            <span className="px-2 py-0.5 rounded bg-elevated border border-surface-700">#Array</span>
+            <span className="px-2 py-0.5 rounded bg-elevated border border-surface-700">
+              #Array
+            </span>
             <span className="px-2 py-0.5 rounded bg-elevated border border-surface-700">
               #Hash-Table
             </span>
           </div>
           <p className="text-xs text-surface-300 leading-relaxed">
             Given an integer array <code className="font-mono text-surface-100">nums</code> and an
-            integer <code className="font-mono text-surface-100">target</code>, return the indices of
-            two elements summing to target.
+            integer <code className="font-mono text-surface-100">target</code>, return the indices
+            of two elements summing to target.
           </p>
           <div className="rounded-lg border border-surface-700 bg-canvas p-3 font-mono text-[11px] text-surface-200 space-y-1">
             <div>Input: nums = [2, 7, 11, 15], target = 9</div>
@@ -396,7 +417,7 @@ function GateExamPreview() {
             Scientific Keypad
           </div>
           <div className="grid grid-cols-4 gap-1 font-mono text-[10px] text-center">
-            {['ln', 'log', '√', '/', '7', '8', '9', '*', '4', '5', '6', '-'].map((k) => (
+            {['ln', 'log', '√', '/', '7', '8', '9', '*', '4', '5', '6', '-'].map(k => (
               <div
                 key={k}
                 className="py-1 rounded bg-canvas border border-surface-700 text-surface-200"
@@ -481,7 +502,7 @@ function AiAndInterviewPreview() {
         </div>
 
         <div className="grid grid-cols-3 gap-2 font-mono text-[10px] text-center">
-          {['Clarity', 'Technical Depth', 'Structure'].map((metric) => (
+          {['Clarity', 'Technical Depth', 'Structure'].map(metric => (
             <div
               key={metric}
               className="rounded-lg border border-surface-700 bg-canvas py-1.5 px-2 text-surface-300"

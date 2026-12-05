@@ -32,4 +32,3 @@ dailyActivitySchema.index({ userId: 1, date: -1 }, { unique: true });
 
 export const DailyActivity = mongoose.model('DailyActivity', dailyActivitySchema);
 export default DailyActivity;
-

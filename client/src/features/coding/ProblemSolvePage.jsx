@@ -19,11 +19,7 @@ import {
   Lock,
 } from 'lucide-react';
 import { codingService } from '../../services/coding.service.js';
-import {
-  Badge,
-  Button,
-  useToast,
-} from '../../components/index.js';
+import { Badge, Button, useToast } from '../../components/index.js';
 import { useTheme } from '../../context/ThemeContext.jsx';
 import { invalidateProgressQueries } from '../../utils/queryInvalidation.js';
 
@@ -73,7 +69,9 @@ export function ProblemSolvePage() {
   const [problem, setProblem] = useState(null);
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState('description'); // 'description' | 'submissions'
-  const [language, setLanguage] = useState(() => localStorage.getItem('engineeros_code_lang') || 'python');
+  const [language, setLanguage] = useState(
+    () => localStorage.getItem('engineeros_code_lang') || 'python'
+  );
   const [sourceCode, setSourceCode] = useState('');
   const [submissions, setSubmissions] = useState([]);
   const [lastSavedTime, setLastSavedTime] = useState(null);
@@ -87,11 +85,13 @@ export function ProblemSolvePage() {
   const [consoleTab, setConsoleTab] = useState('result'); // 'testcase' | 'result'
   const [selectedCaseIdx, setSelectedCaseIdx] = useState(0);
   const [customInput, setCustomInput] = useState('');
-  const [editorTheme, setEditorTheme] = useState(() => localStorage.getItem('engineeros_editor_theme') || '');
+  const [editorTheme, setEditorTheme] = useState(
+    () => localStorage.getItem('engineeros_editor_theme') || ''
+  );
 
   const editorRef = useRef(null);
 
-  const fetchSubmissions = async (problemId) => {
+  const fetchSubmissions = async problemId => {
     try {
       const subs = await codingService.getMySubmissions(problemId);
       setSubmissions(subs || []);
@@ -117,8 +117,8 @@ export function ProblemSolvePage() {
           (language === 'python'
             ? '# Write your solution here\n'
             : language === 'cpp'
-            ? '#include <iostream>\n\n// Write your solution here\n'
-            : '// Write your solution here\n');
+              ? '#include <iostream>\n\n// Write your solution here\n'
+              : '// Write your solution here\n');
         setSourceCode(defaultCode);
       }
 
@@ -135,7 +135,7 @@ export function ProblemSolvePage() {
     fetchProblem();
   }, [slug]);
 
-  const handleLanguageChange = (newLang) => {
+  const handleLanguageChange = newLang => {
     setLanguage(newLang);
     localStorage.setItem('engineeros_code_lang', newLang);
     const draftKey = `code_draft_${slug}_${newLang}`;
@@ -153,7 +153,7 @@ export function ProblemSolvePage() {
     }
   };
 
-  const handleCodeChange = (val) => {
+  const handleCodeChange = val => {
     const code = val || '';
     setSourceCode(code);
     const draftKey = `code_draft_${slug}_${language}`;
@@ -194,7 +194,12 @@ export function ProblemSolvePage() {
       setIsRunning(true);
       setRunResults(null);
       setSubmitVerdict(null);
-      const res = await codingService.runSampleTest(problem._id, sourceCode, language, passedCustom);
+      const res = await codingService.runSampleTest(
+        problem._id,
+        sourceCode,
+        language,
+        passedCustom
+      );
       setRunResults(res);
       if (res.passedSamples === res.totalSamples) {
         showToast('All sample test cases passed!', 'success');
@@ -269,7 +274,10 @@ export function ProblemSolvePage() {
               clearInterval(pollIntervalRef.current);
               pollIntervalRef.current = null;
               setIsSubmitting(false);
-              showToast('Evaluation is taking longer than expected. Check the Submissions tab.', 'info');
+              showToast(
+                'Evaluation is taking longer than expected. Check the Submissions tab.',
+                'info'
+              );
               fetchSubmissions(problem._id);
             }
           } catch (err) {
@@ -293,7 +301,7 @@ export function ProblemSolvePage() {
 
   // Keyboard shortcuts (Ctrl+Enter to Run, Ctrl+Shift+Enter to Submit, Ctrl+' to Toggle Console)
   useEffect(() => {
-    const handleGlobalKeyDown = (e) => {
+    const handleGlobalKeyDown = e => {
       if ((e.ctrlKey || e.metaKey) && e.key === 'Enter' && !e.shiftKey) {
         e.preventDefault();
         handleRunSampleTests();
@@ -304,14 +312,14 @@ export function ProblemSolvePage() {
       }
       if ((e.ctrlKey || e.metaKey) && (e.key === '`' || e.key === "'")) {
         e.preventDefault();
-        setConsoleOpen((prev) => !prev);
+        setConsoleOpen(prev => !prev);
       }
     };
     window.addEventListener('keydown', handleGlobalKeyDown);
     return () => window.removeEventListener('keydown', handleGlobalKeyDown);
   }, [problem, sourceCode, language, selectedCaseIdx, customInput, isRunning, isSubmitting]);
 
-  const getMonacoLang = (lang) => {
+  const getMonacoLang = lang => {
     if (lang === 'cpp') return 'cpp';
     if (lang === 'python') return 'python';
     if (lang === 'java') return 'java';
@@ -332,7 +340,9 @@ export function ProblemSolvePage() {
   const problemStatement = problem?.statementMarkdown || problem?.description || '';
   const hasArrayConstraints = Array.isArray(problem?.constraints) && problem.constraints.length > 0;
   const hasObjectConstraints =
-    problem?.constraints && !Array.isArray(problem.constraints) && typeof problem.constraints === 'object';
+    problem?.constraints &&
+    !Array.isArray(problem.constraints) &&
+    typeof problem.constraints === 'object';
 
   return (
     <div className="flex flex-col min-h-[calc(100dvh-9rem)] lg:h-[calc(100dvh-6rem)] space-y-3 pb-2 w-full">
@@ -354,8 +364,8 @@ export function ProblemSolvePage() {
               problem?.difficulty === 'easy'
                 ? 'success'
                 : problem?.difficulty === 'medium'
-                ? 'warning'
-                : 'danger'
+                  ? 'warning'
+                  : 'danger'
             }
             size="sm"
             className="capitalize"
@@ -477,7 +487,8 @@ export function ProblemSolvePage() {
                         </div>
                         {tc.explanation && (
                           <div className="text-xs text-surface-300 font-sans pt-2 border-t border-surface-700/70">
-                            <strong className="text-surface-100">Explanation:</strong> {tc.explanation}
+                            <strong className="text-surface-100">Explanation:</strong>{' '}
+                            {tc.explanation}
                           </div>
                         )}
                       </div>
@@ -524,7 +535,7 @@ export function ProblemSolvePage() {
                 {/* Topic Tags */}
                 {problem?.tags?.length > 0 && (
                   <div className="flex flex-wrap gap-1.5 pt-2">
-                    {problem.tags.map((t) => (
+                    {problem.tags.map(t => (
                       <span
                         key={t}
                         className="text-[11px] font-mono px-2 py-0.5 rounded-md bg-elevated text-surface-300 border border-surface-700"
@@ -543,7 +554,7 @@ export function ProblemSolvePage() {
                     No submissions made yet for this problem.
                   </p>
                 ) : (
-                  submissions.map((sub) => (
+                  submissions.map(sub => (
                     <div
                       key={sub._id}
                       className="flex flex-wrap items-center justify-between gap-2 p-3 rounded-lg border border-surface-700 bg-elevated/55"
@@ -554,17 +565,15 @@ export function ProblemSolvePage() {
                             sub.status === 'accepted'
                               ? 'success'
                               : sub.status === 'compile_error'
-                              ? 'danger'
-                              : 'warning'
+                                ? 'danger'
+                                : 'warning'
                           }
                           size="sm"
                           className="uppercase"
                         >
                           {sub.status.replace('_', ' ')}
                         </Badge>
-                        <span className="text-xs font-mono text-surface-300">
-                          {sub.language}
-                        </span>
+                        <span className="text-xs font-mono text-surface-300">{sub.language}</span>
                       </div>
                       <div className="text-xs font-mono text-surface-400 tabular-nums">
                         {sub.runtimeMs !== undefined && sub.runtimeMs !== null
@@ -597,7 +606,7 @@ export function ProblemSolvePage() {
                   name="language"
                   aria-label="Programming language"
                   value={language}
-                  onChange={(e) => handleLanguageChange(e.target.value)}
+                  onChange={e => handleLanguageChange(e.target.value)}
                   className="rounded-lg bg-card border border-surface-600 text-xs text-surface-100 px-2.5 py-1 focus:outline-none focus:border-brand-500 focus-visible:ring-2 focus-visible:ring-brand-500/40 font-mono cursor-pointer"
                 >
                   <option value="python">Python 3</option>
@@ -611,7 +620,7 @@ export function ProblemSolvePage() {
                   name="editorTheme"
                   aria-label="Editor theme"
                   value={editorTheme || (isDark ? 'vs-dark' : 'vs')}
-                  onChange={(e) => {
+                  onChange={e => {
                     setEditorTheme(e.target.value);
                     localStorage.setItem('engineeros_editor_theme', e.target.value);
                   }}
@@ -636,7 +645,7 @@ export function ProblemSolvePage() {
                   variant="ghost"
                   size="sm"
                   onClick={() => {
-                    setConsoleOpen((prev) => !prev);
+                    setConsoleOpen(prev => !prev);
                     if (!consoleOpen) {
                       setConsoleTab(submitVerdict || runResults ? 'result' : 'testcase');
                     }
@@ -756,8 +765,8 @@ export function ProblemSolvePage() {
                         submitVerdict.status === 'accepted'
                           ? 'success'
                           : submitVerdict.status === 'compile_error'
-                          ? 'danger'
-                          : 'warning'
+                            ? 'danger'
+                            : 'warning'
                       }
                       size="sm"
                       className="uppercase"
@@ -768,9 +777,7 @@ export function ProblemSolvePage() {
                   {runResults && !submitVerdict && (
                     <Badge
                       variant={
-                        runResults.passedSamples === runResults.totalSamples
-                          ? 'success'
-                          : 'warning'
+                        runResults.passedSamples === runResults.totalSamples ? 'success' : 'warning'
                       }
                       size="sm"
                     >
@@ -839,7 +846,7 @@ export function ProblemSolvePage() {
                           name="customInput"
                           aria-label="Custom standard input"
                           value={customInput}
-                          onChange={(e) => setCustomInput(e.target.value)}
+                          onChange={e => setCustomInput(e.target.value)}
                           rows={4}
                           placeholder="Type or paste custom input values here..."
                           className="w-full p-3 rounded-lg bg-auth-input border border-surface-600 text-surface-100 placeholder:text-surface-500 font-mono text-xs focus:outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-500/15 resize-none"
@@ -910,8 +917,8 @@ export function ProblemSolvePage() {
                             submitVerdict.status === 'accepted'
                               ? 'border-compiler-500/30 bg-compiler-500/10'
                               : submitVerdict.status === 'compile_error'
-                              ? 'border-rose-500/35 bg-rose-500/10'
-                              : 'border-amber-500/35 bg-amber-500/10'
+                                ? 'border-rose-500/35 bg-rose-500/10'
+                                : 'border-amber-500/35 bg-amber-500/10'
                           }`}
                         >
                           <div className="flex items-center gap-3">
@@ -933,12 +940,12 @@ export function ProblemSolvePage() {
                                 {submitVerdict.status === 'accepted'
                                   ? 'Accepted'
                                   : submitVerdict.status === 'compile_error'
-                                  ? 'Compile Error'
-                                  : submitVerdict.status === 'wrong_answer'
-                                  ? 'Wrong Answer'
-                                  : submitVerdict.status === 'tle'
-                                  ? 'Time Limit Exceeded'
-                                  : 'Runtime Error'}
+                                    ? 'Compile Error'
+                                    : submitVerdict.status === 'wrong_answer'
+                                      ? 'Wrong Answer'
+                                      : submitVerdict.status === 'tle'
+                                        ? 'Time Limit Exceeded'
+                                        : 'Runtime Error'}
                               </div>
                               <div className="text-xs text-surface-300 font-mono mt-0.5">
                                 Passed:{' '}
@@ -1013,7 +1020,8 @@ export function ProblemSolvePage() {
                                   <div className="flex items-center gap-2 text-surface-400 text-xs italic py-1.5">
                                     <Lock className="w-3.5 h-3.5 shrink-0" />
                                     <span>
-                                      Hidden system test case used for validation. Inputs and outputs are redacted.
+                                      Hidden system test case used for validation. Inputs and
+                                      outputs are redacted.
                                     </span>
                                   </div>
                                 ) : (
@@ -1033,16 +1041,21 @@ export function ProblemSolvePage() {
                                         Your Output
                                       </span>
                                       <pre className="p-2.5 rounded-lg bg-card border border-surface-700 text-surface-100 whitespace-pre-wrap">
-                                        {submitVerdict.executionTrace[selectedCaseIdx].stdout || '(Empty stdout)'}
+                                        {submitVerdict.executionTrace[selectedCaseIdx].stdout ||
+                                          '(Empty stdout)'}
                                       </pre>
                                     </div>
-                                    {submitVerdict.executionTrace[selectedCaseIdx].expectedOutput && (
+                                    {submitVerdict.executionTrace[selectedCaseIdx]
+                                      .expectedOutput && (
                                       <div>
                                         <span className="text-[11px] font-semibold text-surface-400 uppercase tracking-wider block mb-1">
                                           Expected Output
                                         </span>
                                         <pre className="p-2.5 rounded-lg bg-card border border-surface-700 text-surface-100 whitespace-pre-wrap">
-                                          {submitVerdict.executionTrace[selectedCaseIdx].expectedOutput}
+                                          {
+                                            submitVerdict.executionTrace[selectedCaseIdx]
+                                              .expectedOutput
+                                          }
                                         </pre>
                                       </div>
                                     )}
@@ -1136,7 +1149,8 @@ export function ProblemSolvePage() {
                                     : 'border-rose-500/35 text-rose-700 dark:text-rose-300'
                                 }`}
                               >
-                                {runResults.sampleResults[selectedCaseIdx].actualOutput || '(Empty stdout)'}
+                                {runResults.sampleResults[selectedCaseIdx].actualOutput ||
+                                  '(Empty stdout)'}
                               </pre>
                             </div>
 
@@ -1172,7 +1186,8 @@ export function ProblemSolvePage() {
                         <Terminal className="w-7 h-7 mx-auto text-surface-400 opacity-70" />
                         <div className="text-xs font-mono">
                           Press <strong className="text-surface-100">Run</strong> or{' '}
-                          <strong className="text-surface-100">Submit</strong> (or Ctrl+Enter) to evaluate your code.
+                          <strong className="text-surface-100">Submit</strong> (or Ctrl+Enter) to
+                          evaluate your code.
                         </div>
                       </div>
                     )}

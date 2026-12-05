@@ -56,7 +56,14 @@ describe('Profile Card Themes Schema & Compatibility', () => {
   it('allows both blueprint and legacy brutal in User Mongoose enum', () => {
     const enumValues = User.schema.path('profileSettings.theme').enumValues;
     expect(enumValues).toEqual(
-      expect.arrayContaining(['terminal', 'minimalist', 'silicon', 'varsity', 'blueprint', 'brutal'])
+      expect.arrayContaining([
+        'terminal',
+        'minimalist',
+        'silicon',
+        'varsity',
+        'blueprint',
+        'brutal',
+      ])
     );
   });
 
@@ -106,4 +113,3 @@ describe('Profile Card Themes Schema & Compatibility', () => {
     expect(pub.theme).toBe('blueprint');
   });
 });
-

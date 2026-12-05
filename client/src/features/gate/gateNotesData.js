@@ -4,7 +4,8 @@ export const GATE_NOTES = [
     title: 'Operating Systems',
     code: 'CS-OS',
     icon: 'Cpu',
-    description: 'Process scheduling, synchronization, deadlocks, paging, TLB hit ratios, and disk scheduling algorithms.',
+    description:
+      'Process scheduling, synchronization, deadlocks, paging, TLB hit ratios, and disk scheduling algorithms.',
     weightage: '8-10 Marks',
     topicsCount: 14,
     tags: ['Paging', 'Deadlock', 'Semaphores', 'Virtual Memory', 'Disk Scheduling'],
@@ -73,7 +74,8 @@ export const GATE_NOTES = [
     title: 'Computer Networks',
     code: 'CS-CN',
     icon: 'Globe',
-    description: 'OSI/TCP-IP models, Hamming distance, sliding window flow control, subnetting/CIDR, routing protocols, and TCP congestion control.',
+    description:
+      'OSI/TCP-IP models, Hamming distance, sliding window flow control, subnetting/CIDR, routing protocols, and TCP congestion control.',
     weightage: '8-10 Marks',
     topicsCount: 16,
     tags: ['Subnetting', 'Sliding Window', 'TCP Congestion', 'Routing', 'CIDR'],
@@ -134,7 +136,8 @@ export const GATE_NOTES = [
     title: 'Database Management Systems',
     code: 'CS-DB',
     icon: 'Database',
-    description: 'Relational algebra, functional dependencies, 3NF/BCNF decomposition, conflict serializability, and B+ tree order calculations.',
+    description:
+      'Relational algebra, functional dependencies, 3NF/BCNF decomposition, conflict serializability, and B+ tree order calculations.',
     weightage: '7-9 Marks',
     topicsCount: 12,
     tags: ['Normalization', 'BCNF', 'Serializability', 'B+ Trees', 'Relational Algebra'],
@@ -205,7 +208,8 @@ export const GATE_NOTES = [
     title: 'Data Structures & Algorithms',
     code: 'CS-DSA',
     icon: 'Binary',
-    description: 'Master theorem, asymptotic notation, AVL rotations, graph traversals, greedy algorithms, and dynamic programming.',
+    description:
+      'Master theorem, asymptotic notation, AVL rotations, graph traversals, greedy algorithms, and dynamic programming.',
     weightage: '12-15 Marks',
     topicsCount: 18,
     tags: ['Master Theorem', 'AVL Trees', 'Dijkstra', 'DP', 'Heaps'],
@@ -268,7 +272,8 @@ export const GATE_NOTES = [
     title: 'Theory of Computation',
     code: 'CS-TOC',
     icon: 'Layers',
-    description: 'Chomsky hierarchy, DFA/NFA equivalence, pumping lemma, closure properties, decidability, and Turing machines.',
+    description:
+      'Chomsky hierarchy, DFA/NFA equivalence, pumping lemma, closure properties, decidability, and Turing machines.',
     weightage: '7-9 Marks',
     topicsCount: 11,
     tags: ['Chomsky Hierarchy', 'DFA Minimization', 'CFLs', 'Turing Machines', 'Decidability'],
@@ -331,7 +336,8 @@ export const GATE_NOTES = [
     title: 'Computer Organization & Architecture',
     code: 'CS-COA',
     icon: 'HardDrive',
-    description: 'Pipelining hazards, cache memory address translation, IEEE 754 floating point format, and memory interleaving.',
+    description:
+      'Pipelining hazards, cache memory address translation, IEEE 754 floating point format, and memory interleaving.',
     weightage: '8-10 Marks',
     topicsCount: 13,
     tags: ['Pipelining', 'Cache Mapping', 'IEEE 754', 'Hazards', 'Addressing Modes'],
@@ -392,7 +398,8 @@ export const GATE_NOTES = [
     title: 'Digital Logic',
     code: 'CS-DL',
     icon: 'Radio',
-    description: 'Boolean algebra minimization, K-Maps, multiplexers, decoders, flip-flops, and counters.',
+    description:
+      'Boolean algebra minimization, K-Maps, multiplexers, decoders, flip-flops, and counters.',
     weightage: '5-7 Marks',
     topicsCount: 9,
     tags: ['K-Maps', 'Multiplexers', 'Flip Flops', 'Counters', 'Boolean Algebra'],
@@ -437,7 +444,8 @@ export const GATE_NOTES = [
     title: 'Engineering Mathematics & Discrete Math',
     code: 'CS-MATH',
     icon: 'Sigma',
-    description: 'Linear algebra, Bayes theorem, eigenvalues, graph theory planar formulas, combinatorics, and logic.',
+    description:
+      'Linear algebra, Bayes theorem, eigenvalues, graph theory planar formulas, combinatorics, and logic.',
     weightage: '13-15 Marks',
     topicsCount: 15,
     tags: ['Eigenvalues', 'Bayes Theorem', 'Planar Graphs', 'Combinatorics', 'Logic'],

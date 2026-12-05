@@ -148,7 +148,9 @@ export class AssistantService {
             }
           } catch (saveErr) {
             if (!res.writableEnded) {
-              res.write(`event: error\ndata: ${JSON.stringify({ message: saveErr.message || 'Failed to save conversation' })}\n\n`);
+              res.write(
+                `event: error\ndata: ${JSON.stringify({ message: saveErr.message || 'Failed to save conversation' })}\n\n`
+              );
             }
           } finally {
             if (!res.writableEnded) res.end();
@@ -178,7 +180,9 @@ export class AssistantService {
       });
     } catch (streamErr) {
       if (!res.writableEnded) {
-        res.write(`event: error\ndata: ${JSON.stringify({ message: streamErr.message || 'Streaming failed' })}\n\n`);
+        res.write(
+          `event: error\ndata: ${JSON.stringify({ message: streamErr.message || 'Streaming failed' })}\n\n`
+        );
         res.end();
       }
     }

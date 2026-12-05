@@ -98,7 +98,7 @@ export function AiAssistantPage() {
     }
   };
 
-  const handleSelectConversation = async (convId) => {
+  const handleSelectConversation = async convId => {
     try {
       setIsThreadLoading(true);
       setActiveConversationId(convId);
@@ -132,7 +132,10 @@ export function AiAssistantPage() {
   const handleToggleSpeech = () => {
     const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (!SpeechRecognition) {
-      showToast('Speech recognition is not supported in this browser. Please type your query.', 'info');
+      showToast(
+        'Speech recognition is not supported in this browser. Please type your query.',
+        'info'
+      );
       return;
     }
 
@@ -152,9 +155,9 @@ export function AiAssistantPage() {
       recognition.onstart = () => setIsListening(true);
       recognition.onend = () => setIsListening(false);
       recognition.onerror = () => setIsListening(false);
-      recognition.onresult = (event) => {
+      recognition.onresult = event => {
         const transcript = event.results[0][0].transcript;
-        setInputQuery((prev) => (prev ? `${prev} ${transcript}` : transcript));
+        setInputQuery(prev => (prev ? `${prev} ${transcript}` : transcript));
       };
 
       recognition.start();
@@ -177,7 +180,7 @@ export function AiAssistantPage() {
 
     setInputQuery('');
     const userMsg = { role: 'user', content: q, timestamp: new Date() };
-    setMessages((prev) => [...prev, userMsg]);
+    setMessages(prev => [...prev, userMsg]);
 
     setIsStreaming(true);
     setStreamingText('');
@@ -191,21 +194,21 @@ export function AiAssistantPage() {
       query: q,
       subjectId: selectedSubjectId || undefined,
       conversationId: activeConversationId || undefined,
-      onMeta: (meta) => {
+      onMeta: meta => {
         if (meta.conversationId) metaConversationId = meta.conversationId;
         if (meta.citations) {
           metaCitations = meta.citations;
           setCurrentCitations(meta.citations);
         }
       },
-      onToken: (token) => {
+      onToken: token => {
         accumulatedContent += token;
-        setStreamingText((prev) => prev + token);
+        setStreamingText(prev => prev + token);
       },
       onDone: () => {
         setIsStreaming(false);
         setActiveConversationId(metaConversationId);
-        setMessages((prev) => [
+        setMessages(prev => [
           ...prev,
           {
             role: 'assistant',
@@ -217,10 +220,10 @@ export function AiAssistantPage() {
         setStreamingText('');
         fetchInitialData(true);
       },
-      onError: (err) => {
+      onError: err => {
         setIsStreaming(false);
         setStreamingText('');
-        setMessages((prev) => [
+        setMessages(prev => [
           ...prev,
           {
             role: 'assistant',
@@ -235,7 +238,7 @@ export function AiAssistantPage() {
   };
 
   const selectedSubject = useMemo(
-    () => subjects.find((s) => s._id === selectedSubjectId) || null,
+    () => subjects.find(s => s._id === selectedSubjectId) || null,
     [subjects, selectedSubjectId]
   );
 
@@ -340,7 +343,7 @@ export function AiAssistantPage() {
 
               {/* Contextual Starter Suggestions */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 w-full pt-1">
-                {PROMPT_SUGGESTIONS.map((sug) => (
+                {PROMPT_SUGGESTIONS.map(sug => (
                   <button
                     key={sug.title}
                     type="button"
@@ -366,8 +369,9 @@ export function AiAssistantPage() {
                 return (
                   <div
                     key={idx}
-                    className={`flex flex-col max-w-[92%] sm:max-w-[85%] space-y-2 ${isUser ? 'ml-auto items-end' : 'mr-auto items-start'
-                      }`}
+                    className={`flex flex-col max-w-[92%] sm:max-w-[85%] space-y-2 ${
+                      isUser ? 'ml-auto items-end' : 'mr-auto items-start'
+                    }`}
                   >
                     {isUser ? (
                       <div className="px-4 py-3 rounded-2xl rounded-br-sm bg-brand-cta text-white text-xs sm:text-sm leading-relaxed shadow-[var(--shadow-card)] whitespace-pre-wrap">
@@ -375,10 +379,11 @@ export function AiAssistantPage() {
                       </div>
                     ) : (
                       <div
-                        className={`w-full rounded-2xl rounded-bl-sm border p-4 sm:p-5 shadow-[var(--shadow-card)] space-y-3 ${isErr
+                        className={`w-full rounded-2xl rounded-bl-sm border p-4 sm:p-5 shadow-[var(--shadow-card)] space-y-3 ${
+                          isErr
                             ? 'bg-rose-500/8 border-rose-500/35 text-surface-100'
                             : 'bg-card border-surface-700 text-surface-100'
-                          }`}
+                        }`}
                       >
                         <div className="flex items-center justify-between gap-2 pb-2 border-b border-surface-700/70">
                           <span className="inline-flex items-center gap-1.5 font-mono text-[11px] font-semibold text-surface-300">
@@ -428,34 +433,37 @@ export function AiAssistantPage() {
                     )}
 
                     {/* Grounded Curriculum Citations */}
-                    {m.citations?.length > 0 && (() => {
-                      const uniqueCitations = dedupeCitations(m.citations);
-                      if (!uniqueCitations.length) return null;
-                      return (
-                        <div className="flex items-center gap-1.5 flex-wrap pt-0.5">
-                          <span className="text-[10px] text-surface-400 font-mono inline-flex items-center gap-1">
-                            <BookOpen className="w-3 h-3 text-brand-700 shrink-0" />
-                            Grounded Sources:
-                          </span>
-                          {uniqueCitations.map((c, cIdx) => (
-                            <span
-                              key={cIdx}
-                              className="inline-flex items-center gap-1.5 text-[10px] font-mono px-2 py-0.5 rounded-md bg-elevated text-surface-200 border border-surface-700 max-w-full"
-                            >
-                              {c.type && (
-                                <span className="uppercase font-semibold text-brand-700 dark:text-brand-400 shrink-0">
-                                  {c.type}
-                                </span>
-                              )}
-                              <span className="truncate">{c.title}</span>
-                              {c.cleanTopic && (
-                                <span className="text-surface-400 shrink-0">· {c.cleanTopic}</span>
-                              )}
+                    {m.citations?.length > 0 &&
+                      (() => {
+                        const uniqueCitations = dedupeCitations(m.citations);
+                        if (!uniqueCitations.length) return null;
+                        return (
+                          <div className="flex items-center gap-1.5 flex-wrap pt-0.5">
+                            <span className="text-[10px] text-surface-400 font-mono inline-flex items-center gap-1">
+                              <BookOpen className="w-3 h-3 text-brand-700 shrink-0" />
+                              Grounded Sources:
                             </span>
-                          ))}
-                        </div>
-                      );
-                    })()}
+                            {uniqueCitations.map((c, cIdx) => (
+                              <span
+                                key={cIdx}
+                                className="inline-flex items-center gap-1.5 text-[10px] font-mono px-2 py-0.5 rounded-md bg-elevated text-surface-200 border border-surface-700 max-w-full"
+                              >
+                                {c.type && (
+                                  <span className="uppercase font-semibold text-brand-700 dark:text-brand-400 shrink-0">
+                                    {c.type}
+                                  </span>
+                                )}
+                                <span className="truncate">{c.title}</span>
+                                {c.cleanTopic && (
+                                  <span className="text-surface-400 shrink-0">
+                                    · {c.cleanTopic}
+                                  </span>
+                                )}
+                              </span>
+                            ))}
+                          </div>
+                        );
+                      })()}
                   </div>
                 );
               })}
@@ -484,31 +492,32 @@ export function AiAssistantPage() {
                     )}
                   </div>
 
-                  {currentCitations.length > 0 && (() => {
-                    const uniqueLiveCitations = dedupeCitations(currentCitations);
-                    if (!uniqueLiveCitations.length) return null;
-                    return (
-                      <div className="flex items-center gap-1.5 flex-wrap pt-0.5">
-                        <span className="text-[10px] text-surface-400 font-mono inline-flex items-center gap-1">
-                          <BookOpen className="w-3 h-3 text-brand-700 shrink-0" />
-                          Active Sources:
-                        </span>
-                        {uniqueLiveCitations.map((c, cIdx) => (
-                          <span
-                            key={cIdx}
-                            className="inline-flex items-center gap-1.5 text-[10px] font-mono px-2 py-0.5 rounded-md bg-elevated text-surface-200 border border-surface-700 max-w-full"
-                          >
-                            {c.type && (
-                              <span className="uppercase font-semibold text-brand-700 dark:text-brand-400 shrink-0">
-                                {c.type}
-                              </span>
-                            )}
-                            <span className="truncate">{c.title}</span>
+                  {currentCitations.length > 0 &&
+                    (() => {
+                      const uniqueLiveCitations = dedupeCitations(currentCitations);
+                      if (!uniqueLiveCitations.length) return null;
+                      return (
+                        <div className="flex items-center gap-1.5 flex-wrap pt-0.5">
+                          <span className="text-[10px] text-surface-400 font-mono inline-flex items-center gap-1">
+                            <BookOpen className="w-3 h-3 text-brand-700 shrink-0" />
+                            Active Sources:
                           </span>
-                        ))}
-                      </div>
-                    );
-                  })()}
+                          {uniqueLiveCitations.map((c, cIdx) => (
+                            <span
+                              key={cIdx}
+                              className="inline-flex items-center gap-1.5 text-[10px] font-mono px-2 py-0.5 rounded-md bg-elevated text-surface-200 border border-surface-700 max-w-full"
+                            >
+                              {c.type && (
+                                <span className="uppercase font-semibold text-brand-700 dark:text-brand-400 shrink-0">
+                                  {c.type}
+                                </span>
+                              )}
+                              <span className="truncate">{c.title}</span>
+                            </span>
+                          ))}
+                        </div>
+                      );
+                    })()}
                 </div>
               )}
 
@@ -537,7 +546,7 @@ export function AiAssistantPage() {
           )}
 
           <form
-            onSubmit={(e) => {
+            onSubmit={e => {
               e.preventDefault();
               handleSendQuery();
             }}
@@ -549,10 +558,11 @@ export function AiAssistantPage() {
               title="Voice Dictation"
               aria-label="Voice dictation"
               aria-pressed={isListening}
-              className={`min-h-[42px] min-w-[42px] flex items-center justify-center p-2.5 rounded-lg border transition-colors shrink-0 ${isListening
+              className={`min-h-[42px] min-w-[42px] flex items-center justify-center p-2.5 rounded-lg border transition-colors shrink-0 ${
+                isListening
                   ? 'bg-rose-500/15 text-rose-700 dark:text-rose-400 border-rose-500/40 animate-pulse'
                   : 'bg-card border-surface-600 text-surface-300 hover:text-surface-100 hover:bg-elevated'
-                }`}
+              }`}
             >
               {isListening ? <Mic className="w-4 h-4" /> : <MicOff className="w-4 h-4" />}
             </button>
@@ -568,8 +578,8 @@ export function AiAssistantPage() {
                   : 'Ask an engineering question or paste code... (Shift+Enter for newline)'
               }
               value={inputQuery}
-              onChange={(e) => setInputQuery(e.target.value)}
-              onKeyDown={(e) => {
+              onChange={e => setInputQuery(e.target.value)}
+              onKeyDown={e => {
                 if (e.key === 'Enter' && !e.shiftKey) {
                   e.preventDefault();
                   handleSendQuery();
@@ -595,7 +605,8 @@ export function AiAssistantPage() {
           <div className="flex items-center justify-center gap-1.5 text-[11px] text-surface-400 text-center">
             <AlertCircle className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400 shrink-0" />
             <span>
-              Responses are grounded in university curriculum notes. Verify critical proofs with official textbooks.
+              Responses are grounded in university curriculum notes. Verify critical proofs with
+              official textbooks.
             </span>
           </div>
         </footer>

@@ -92,7 +92,7 @@ function AssessmentPalette({
   onNavigate,
   onRequestSubmit,
 }) {
-  const answeredCount = questions.filter((q) => isQuestionAnswered(answers, q.questionId)).length;
+  const answeredCount = questions.filter(q => isQuestionAnswered(answers, q.questionId)).length;
 
   return (
     <div className="flex flex-col justify-between h-full gap-4">
@@ -251,7 +251,7 @@ export const AssessmentTakePage = () => {
       // Restore previously autosaved responses on resumption
       if (data.attempt?.answers?.length) {
         const restoredMap = {};
-        data.attempt.answers.forEach((a) => {
+        data.attempt.answers.forEach(a => {
           restoredMap[a.questionId] = {
             selectedOptions: a.selectedOptions || [],
             natAnswer: a.natAnswer !== undefined ? a.natAnswer : null,
@@ -262,9 +262,7 @@ export const AssessmentTakePage = () => {
       }
     } catch (err) {
       setLoadError(
-        err?.response?.data?.message ||
-          err?.message ||
-          'Unable to initialize examination attempt.'
+        err?.response?.data?.message || err?.message || 'Unable to initialize examination attempt.'
       );
     } finally {
       setLoading(false);
@@ -291,10 +289,10 @@ export const AssessmentTakePage = () => {
   useEffect(() => {
     return () => {
       if (cameraStreamRef.current) {
-        cameraStreamRef.current.getTracks().forEach((t) => t.stop());
+        cameraStreamRef.current.getTracks().forEach(t => t.stop());
       }
       if (screenStreamRef.current) {
-        screenStreamRef.current.getTracks().forEach((t) => t.stop());
+        screenStreamRef.current.getTracks().forEach(t => t.stop());
       }
     };
   }, []);
@@ -345,10 +343,10 @@ export const AssessmentTakePage = () => {
         eventType === 'fullscreen_exit'
           ? 'You exited full-screen mode. Return to full-screen immediately to continue.'
           : eventType === 'tab_hidden'
-          ? 'Tab switch detected. Stay strictly on the examination tab.'
-          : eventType === 'window_blur'
-          ? 'Window focus lost. Switching applications is prohibited during proctored exams.'
-          : `Security event logged: ${eventType.replace(/_/g, ' ')}. Maintain active focus and compliance within the exam window.`;
+            ? 'Tab switch detected. Stay strictly on the examination tab.'
+            : eventType === 'window_blur'
+              ? 'Window focus lost. Switching applications is prohibited during proctored exams.'
+              : `Security event logged: ${eventType.replace(/_/g, ' ')}. Maintain active focus and compliance within the exam window.`;
 
       setIntegrityWarning({
         title: 'Integrity Proctoring Warning',
@@ -483,10 +481,10 @@ export const AssessmentTakePage = () => {
       setShowViolationModal(false);
 
       if (cameraStreamRef.current) {
-        cameraStreamRef.current.getTracks().forEach((t) => t.stop());
+        cameraStreamRef.current.getTracks().forEach(t => t.stop());
       }
       if (screenStreamRef.current) {
-        screenStreamRef.current.getTracks().forEach((t) => t.stop());
+        screenStreamRef.current.getTracks().forEach(t => t.stop());
       }
 
       const formattedAnswers = formatAnswersPayload(answersRef.current);
@@ -499,10 +497,7 @@ export const AssessmentTakePage = () => {
           document.exitFullscreen().catch(() => {});
         }
         if (redirectOnViolation) {
-          showToast(
-            'Assessment auto-submitted due to exceeding 3 proctoring violations.',
-            'error'
-          );
+          showToast('Assessment auto-submitted due to exceeding 3 proctoring violations.', 'error');
           navigate('/assessments', { replace: true });
           return;
         }
@@ -523,7 +518,8 @@ export const AssessmentTakePage = () => {
       } catch (err) {
         hasSubmittedRef.current = false;
         showToast(
-          err?.response?.data?.message || 'Submission failed. Please retry submitting your answers.',
+          err?.response?.data?.message ||
+            'Submission failed. Please retry submitting your answers.',
           'error'
         );
       } finally {
@@ -564,7 +560,7 @@ export const AssessmentTakePage = () => {
     if (!timerRunning) return undefined;
 
     const timer = setInterval(() => {
-      setRemainingSeconds((prev) => {
+      setRemainingSeconds(prev => {
         if (prev <= 1) {
           clearInterval(timer);
           handleSubmitRef.current(true);
@@ -584,7 +580,7 @@ export const AssessmentTakePage = () => {
     if (question.type === 'msq') {
       const currentOpts = Array.isArray(prevEntry) ? prevEntry : prevEntry.selectedOptions || [];
       const nextOpts = currentOpts.includes(optionId)
-        ? currentOpts.filter((o) => o !== optionId)
+        ? currentOpts.filter(o => o !== optionId)
         : [...currentOpts, optionId];
       const next = { ...answers, [qId]: { selectedOptions: nextOpts, natAnswer: null } };
       answersRef.current = next;
@@ -609,8 +605,8 @@ export const AssessmentTakePage = () => {
     setAnswers(next);
   };
 
-  const toggleFlagQuestion = (qIndex) => {
-    setFlaggedQuestions((prev) => {
+  const toggleFlagQuestion = qIndex => {
+    setFlaggedQuestions(prev => {
       const next = new Set(prev);
       if (next.has(qIndex)) next.delete(qIndex);
       else next.add(qIndex);
@@ -632,11 +628,7 @@ export const AssessmentTakePage = () => {
   if (loadError) {
     return (
       <div className="max-w-lg mx-auto my-12">
-        <ErrorState
-          title="Unable to launch assessment"
-          message={loadError}
-          onRetry={initTest}
-        />
+        <ErrorState title="Unable to launch assessment" message={loadError} onRetry={initTest} />
         <div className="text-center mt-4">
           <Button variant="ghost" size="sm" onClick={() => navigate('/assessments')}>
             Return to Assessments Hub
@@ -648,12 +640,12 @@ export const AssessmentTakePage = () => {
 
   // Final Submitted Results Summary (built strictly from server evaluation response)
   if (submissionResult) {
-    const evalMap = new Map(
-      (submissionResult.evaluatedAnswers || []).map((a) => [a.questionId, a])
-    );
+    const evalMap = new Map((submissionResult.evaluatedAnswers || []).map(a => [a.questionId, a]));
     const totalQuestions = assessment?.questions?.length || 0;
-    const correctCount = (submissionResult.evaluatedAnswers || []).filter((a) => a.isCorrect).length;
-    const incorrectCount = (submissionResult.evaluatedAnswers || []).filter((a) => !a.isCorrect).length;
+    const correctCount = (submissionResult.evaluatedAnswers || []).filter(a => a.isCorrect).length;
+    const incorrectCount = (submissionResult.evaluatedAnswers || []).filter(
+      a => !a.isCorrect
+    ).length;
     const unattemptedCount = Math.max(0, totalQuestions - correctCount - incorrectCount);
     const masteryPct =
       submissionResult.totalMarks > 0
@@ -674,7 +666,9 @@ export const AssessmentTakePage = () => {
                 : 'Integrity Audit Recorded'}
             </Badge>
             <h1 className="font-display text-2xl font-bold text-surface-100">
-              {submissionResult.isAutoSubmitted ? 'Time Expired — Assessment Submitted' : 'Assessment Completed'}
+              {submissionResult.isAutoSubmitted
+                ? 'Time Expired — Assessment Submitted'
+                : 'Assessment Completed'}
             </h1>
             <p className="text-xs sm:text-sm text-surface-400">
               {assessment.title} — official server score &amp; integrity summary recorded.
@@ -705,7 +699,11 @@ export const AssessmentTakePage = () => {
             <MetricItem
               label="Integrity Signals"
               value={submissionResult.reviewSignalsCount}
-              subvalue={submissionResult.isFlaggedForReview ? 'Pending faculty review' : 'Within normal threshold'}
+              subvalue={
+                submissionResult.isFlaggedForReview
+                  ? 'Pending faculty review'
+                  : 'Within normal threshold'
+              }
               icon={ShieldCheck}
             />
           </MetricStrip>
@@ -733,8 +731,8 @@ export const AssessmentTakePage = () => {
                 const evalAns = evalMap.get(q.questionId);
                 const attempted = Boolean(
                   evalAns &&
-                    ((evalAns.selectedOptions?.length || 0) > 0 ||
-                      (evalAns.natAnswer !== null && evalAns.natAnswer !== undefined))
+                  ((evalAns.selectedOptions?.length || 0) > 0 ||
+                    (evalAns.natAnswer !== null && evalAns.natAnswer !== undefined))
                 );
 
                 return (
@@ -759,16 +757,14 @@ export const AssessmentTakePage = () => {
                           {!attempted
                             ? 'Unattempted'
                             : q.type === 'nat'
-                            ? evalAns.natAnswer
-                            : evalAns.selectedOptions.join(', ')}
+                              ? evalAns.natAnswer
+                              : evalAns.selectedOptions.join(', ')}
                         </p>
                       </div>
                     </div>
 
                     <Badge
-                      variant={
-                        !attempted ? 'surface' : evalAns.isCorrect ? 'compiler' : 'fault'
-                      }
+                      variant={!attempted ? 'surface' : evalAns.isCorrect ? 'compiler' : 'fault'}
                       size="sm"
                     >
                       +{evalAns?.marksAwarded || 0} / {q.marks || 2} Marks
@@ -789,10 +785,13 @@ export const AssessmentTakePage = () => {
     ? currentAnswer
     : currentAnswer?.selectedOptions || [];
   const currentNatValue =
-    currentAnswer && !Array.isArray(currentAnswer) && currentAnswer.natAnswer !== null && currentAnswer.natAnswer !== undefined
+    currentAnswer &&
+    !Array.isArray(currentAnswer) &&
+    currentAnswer.natAnswer !== null &&
+    currentAnswer.natAnswer !== undefined
       ? currentAnswer.natAnswer
       : '';
-  const answeredTotal = assessment.questions.filter((q) =>
+  const answeredTotal = assessment.questions.filter(q =>
     isQuestionAnswered(answers, q.questionId)
   ).length;
 
@@ -1015,7 +1014,7 @@ export const AssessmentTakePage = () => {
             </div>
             <button
               type="button"
-              onClick={() => setIsPipCollapsed((prev) => !prev)}
+              onClick={() => setIsPipCollapsed(prev => !prev)}
               className="text-[10px] font-mono text-surface-400 hover:text-surface-100 transition-colors"
             >
               {isPipCollapsed ? 'Expand' : 'Minimize'}
@@ -1098,9 +1097,7 @@ export const AssessmentTakePage = () => {
           <div className="flex items-center gap-2.5 text-amber-800 dark:text-amber-300">
             <ShieldAlert className="w-4 h-4 shrink-0" />
             <div>
-              <span className="font-bold uppercase tracking-wide">
-                Screen Share Interrupted
-              </span>
+              <span className="font-bold uppercase tracking-wide">Screen Share Interrupted</span>
               <p className="text-[11px] opacity-90">
                 Entire screen sharing ended. Re-enable screen sharing immediately to continue.
               </p>
@@ -1259,8 +1256,8 @@ export const AssessmentTakePage = () => {
                 {currentQ?.type === 'msq'
                   ? 'Multiple correct options allowed'
                   : currentQ?.type === 'nat'
-                  ? 'Enter numerical value'
-                  : 'Single correct choice'}
+                    ? 'Enter numerical value'
+                    : 'Single correct choice'}
               </p>
               <p className="text-sm sm:text-base text-surface-100 leading-relaxed font-medium whitespace-pre-line">
                 {currentQ?.questionText}
@@ -1281,14 +1278,14 @@ export const AssessmentTakePage = () => {
                   type="number"
                   step="any"
                   value={currentNatValue}
-                  onChange={(e) => handleNatChange(currentQ.questionId, e.target.value)}
+                  onChange={e => handleNatChange(currentQ.questionId, e.target.value)}
                   placeholder="Enter numerical value..."
                   className="w-full px-3.5 py-2.5 rounded-lg bg-auth-input border border-surface-600 text-surface-100 font-mono text-sm focus:outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-500/15"
                 />
               </div>
             ) : (
               <div className="space-y-2.5">
-                {currentQ?.options?.map((opt) => {
+                {currentQ?.options?.map(opt => {
                   const optKey = opt.id || opt.optionId || '';
                   const selected = selectedOpts.includes(optKey);
 
@@ -1331,7 +1328,7 @@ export const AssessmentTakePage = () => {
               size="sm"
               disabled={currentQuestionIndex === 0}
               leftIcon={ChevronLeft}
-              onClick={() => setCurrentQuestionIndex((prev) => Math.max(0, prev - 1))}
+              onClick={() => setCurrentQuestionIndex(prev => Math.max(0, prev - 1))}
             >
               Previous
             </Button>
@@ -1342,9 +1339,7 @@ export const AssessmentTakePage = () => {
               disabled={currentQuestionIndex === assessment.questions.length - 1}
               rightIcon={ChevronRight}
               onClick={() =>
-                setCurrentQuestionIndex((prev) =>
-                  Math.min(assessment.questions.length - 1, prev + 1)
-                )
+                setCurrentQuestionIndex(prev => Math.min(assessment.questions.length - 1, prev + 1))
               }
             >
               Next
@@ -1360,7 +1355,7 @@ export const AssessmentTakePage = () => {
               answers={answers}
               flaggedQuestions={flaggedQuestions}
               currentIndex={currentQuestionIndex}
-              onNavigate={(idx) => setCurrentQuestionIndex(idx)}
+              onNavigate={idx => setCurrentQuestionIndex(idx)}
               onRequestSubmit={() => setIsConfirmSubmitOpen(true)}
             />
           </Card>
@@ -1380,7 +1375,7 @@ export const AssessmentTakePage = () => {
           answers={answers}
           flaggedQuestions={flaggedQuestions}
           currentIndex={currentQuestionIndex}
-          onNavigate={(idx) => {
+          onNavigate={idx => {
             setCurrentQuestionIndex(idx);
             setMobilePaletteOpen(false);
           }}

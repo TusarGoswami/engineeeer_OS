@@ -136,4 +136,3 @@ export class CloudinaryStorageAdapter extends IStorageAdapter {
 }
 
 export default CloudinaryStorageAdapter;
-

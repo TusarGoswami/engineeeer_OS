@@ -43,4 +43,3 @@ export const PublicOnlyRoute = ({ children, redirectTo = '/dashboard' }) => {
 };
 
 export default PublicOnlyRoute;
-

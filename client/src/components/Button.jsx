@@ -47,7 +47,12 @@ export const Button = ({
     <button
       type={type}
       disabled={disabled || isLoading}
-      className={cn(baseStyles, variants[variant] || variants.primary, sizes[size] || sizes.md, className)}
+      className={cn(
+        baseStyles,
+        variants[variant] || variants.primary,
+        sizes[size] || sizes.md,
+        className
+      )}
       {...props}
     >
       {isLoading ? (

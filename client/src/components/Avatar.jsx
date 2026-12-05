@@ -23,14 +23,14 @@ export const Avatar = ({
     setHasError(false);
   }, [src]);
 
-  const getInitials = (str) => {
+  const getInitials = str => {
     if (!str || typeof str !== 'string') return '?';
     const parts = str.trim().split(/\s+/);
     if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
     return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
   };
 
-  const getHue = (str) => {
+  const getHue = str => {
     let hash = 0;
     for (let i = 0; i < (str || '').length; i++) {
       hash = str.charCodeAt(i) + ((hash << 5) - hash);
@@ -71,14 +71,20 @@ export const Avatar = ({
   };
 
   return (
-    <div className={cn('relative inline-flex flex-shrink-0 select-none rounded-full', className)} {...props}>
+    <div
+      className={cn('relative inline-flex flex-shrink-0 select-none rounded-full', className)}
+      {...props}
+    >
       {src && !hasError ? (
         <img
           src={src}
           alt={alt || name || 'Avatar'}
           crossOrigin={typeof src === 'string' && src.startsWith('http') ? 'anonymous' : undefined}
           onError={() => setHasError(true)}
-          className={cn('rounded-full object-cover ring-1 ring-surface-700', sizes[size] || sizes.md)}
+          className={cn(
+            'rounded-full object-cover ring-1 ring-surface-700',
+            sizes[size] || sizes.md
+          )}
         />
       ) : (
         <div

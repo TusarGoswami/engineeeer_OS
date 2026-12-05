@@ -4,10 +4,7 @@ import { CloudinaryStorageAdapter } from './cloudinary.storage.js';
 export function createStorageAdapter(config = {}) {
   const provider = config.provider || process.env.STORAGE_PROVIDER || 'local';
 
-  if (
-    provider === 'cloudinary' &&
-    (config.cloudName || process.env.CLOUDINARY_CLOUD_NAME)
-  ) {
+  if (provider === 'cloudinary' && (config.cloudName || process.env.CLOUDINARY_CLOUD_NAME)) {
     return new CloudinaryStorageAdapter({
       cloudName: config.cloudName || process.env.CLOUDINARY_CLOUD_NAME,
       apiKey: config.apiKey || process.env.CLOUDINARY_API_KEY,

@@ -14,14 +14,7 @@ import {
   TrendingUp,
   MessageSquare,
 } from 'lucide-react';
-import {
-  AreaChart,
-  Area,
-  XAxis,
-  YAxis,
-  CartesianGrid,
-  Tooltip as RechartsTooltip,
-} from 'recharts';
+import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip as RechartsTooltip } from 'recharts';
 import { aiService } from '../../services/ai.service.js';
 import {
   PageHeader,
@@ -110,7 +103,7 @@ export function InterviewHubPage() {
     fetchSessions();
   }, []);
 
-  const handleStartInterview = async (e) => {
+  const handleStartInterview = async e => {
     e.preventDefault();
     try {
       setIsCreating(true);
@@ -127,17 +120,17 @@ export function InterviewHubPage() {
 
   const telemetry = useMemo(() => {
     const scored = sessions.filter(
-      (s) => s.evaluation?.overallScore !== undefined && s.evaluation?.overallScore !== null
+      s => s.evaluation?.overallScore !== undefined && s.evaluation?.overallScore !== null
     );
     const evaluatedCount = sessions.filter(
-      (s) => s.status === 'evaluated' || s.status === 'completed'
+      s => s.status === 'evaluated' || s.status === 'completed'
     ).length;
     const avgScore =
       scored.length > 0
         ? Math.round(scored.reduce((acc, s) => acc + s.evaluation.overallScore, 0) / scored.length)
         : null;
     const bestScore =
-      scored.length > 0 ? Math.max(...scored.map((s) => s.evaluation.overallScore)) : null;
+      scored.length > 0 ? Math.max(...scored.map(s => s.evaluation.overallScore)) : null;
 
     const trend = [...scored]
       .slice(0, 8)
@@ -158,7 +151,7 @@ export function InterviewHubPage() {
 
   const filteredSessions = useMemo(() => {
     if (filterMode === 'all') return sessions;
-    return sessions.filter((s) => s.mode === filterMode);
+    return sessions.filter(s => s.mode === filterMode);
   }, [sessions, filterMode]);
 
   return (
@@ -169,11 +162,7 @@ export function InterviewHubPage() {
         title="AI Mock Interview Studio"
         description="Multi-turn interactive technical and behavioral interviews with Hiring Committee rubric evaluations"
         actions={
-          <Button
-            variant="primary"
-            onClick={() => setIsModalOpen(true)}
-            leftIcon={Plus}
-          >
+          <Button variant="primary" onClick={() => setIsModalOpen(true)} leftIcon={Plus}>
             Start New Interview
           </Button>
         }
@@ -205,8 +194,8 @@ export function InterviewHubPage() {
             telemetry.avgScore !== null
               ? 'Across scored sessions'
               : telemetry.evaluatedCount > 0
-              ? 'Rubric score unavailable'
-              : 'Complete 1 evaluation'
+                ? 'Rubric score unavailable'
+                : 'Complete 1 evaluation'
           }
           icon={TrendingUp}
           accent="brand"
@@ -227,13 +216,11 @@ export function InterviewHubPage() {
             <h2 className="font-display text-lg font-semibold text-surface-100">
               Select Interview Track
             </h2>
-            <span className="font-mono text-xs text-surface-400">
-              4 AI Evaluation Tracks
-            </span>
+            <span className="font-mono text-xs text-surface-400">4 AI Evaluation Tracks</span>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            {INTERVIEW_MODES.map((m) => {
+            {INTERVIEW_MODES.map(m => {
               const Icon = m.icon;
               return (
                 <button
@@ -329,7 +316,8 @@ export function InterviewHubPage() {
                   Hiring Committee Rubric
                 </h3>
                 <p className="text-xs text-surface-400 leading-relaxed">
-                  Every finished session is graded out of 100 across four engineering competencies with concrete revision recommendations:
+                  Every finished session is graded out of 100 across four engineering competencies
+                  with concrete revision recommendations:
                 </p>
 
                 <ul className="space-y-2 pt-1">
@@ -366,8 +354,12 @@ export function InterviewHubPage() {
             </span>
           </div>
 
-          <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Filter sessions by track">
-            {['all', 'technical', 'dsa', 'project', 'hr'].map((track) => (
+          <div
+            className="flex flex-wrap items-center gap-1.5"
+            role="group"
+            aria-label="Filter sessions by track"
+          >
+            {['all', 'technical', 'dsa', 'project', 'hr'].map(track => (
               <button
                 key={track}
                 type="button"
@@ -386,7 +378,7 @@ export function InterviewHubPage() {
 
         {loading ? (
           <div className="space-y-3">
-            {[1, 2, 3].map((i) => (
+            {[1, 2, 3].map(i => (
               <Skeleton key={i} className="h-20 w-full rounded-xl" />
             ))}
           </div>
@@ -404,7 +396,7 @@ export function InterviewHubPage() {
           />
         ) : (
           <div className="rounded-xl border border-surface-700 bg-card shadow-[var(--shadow-card)] divide-y divide-surface-700 overflow-hidden">
-            {filteredSessions.map((s) => {
+            {filteredSessions.map(s => {
               const isEvaluated = s.status === 'evaluated';
               const isCompleted = s.status === 'completed' || isEvaluated;
               const score = s.evaluation?.overallScore;
@@ -422,7 +414,9 @@ export function InterviewHubPage() {
                         {s.targetRole || 'Software Development Engineer'}
                       </h3>
                       <Badge
-                        variant={s.mode === 'technical' ? 'brand' : s.mode === 'dsa' ? 'cyan' : 'surface'}
+                        variant={
+                          s.mode === 'technical' ? 'brand' : s.mode === 'dsa' ? 'cyan' : 'surface'
+                        }
                         size="sm"
                         className="uppercase"
                       >
@@ -489,17 +483,15 @@ export function InterviewHubPage() {
           <Input
             label="Target Position / Level"
             value={targetRole}
-            onChange={(e) => setTargetRole(e.target.value)}
+            onChange={e => setTargetRole(e.target.value)}
             placeholder="e.g. SDE-1, Backend Engineer, Systems Engineer, Cloud Infrastructure Intern"
             required
           />
 
           <div className="space-y-2">
-            <span className="block text-[13px] font-medium text-surface-100">
-              Interview Track
-            </span>
+            <span className="block text-[13px] font-medium text-surface-100">Interview Track</span>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-              {INTERVIEW_MODES.map((m) => (
+              {INTERVIEW_MODES.map(m => (
                 <button
                   key={m.id}
                   type="button"
@@ -514,9 +506,7 @@ export function InterviewHubPage() {
                     <span className="text-xs font-semibold text-surface-100">{m.title}</span>
                     {mode === m.id && <Clock className="w-3 h-3 text-brand-500 shrink-0" />}
                   </div>
-                  <div className="text-[11px] text-surface-400 mt-1 line-clamp-2">
-                    {m.desc}
-                  </div>
+                  <div className="text-[11px] text-surface-400 mt-1 line-clamp-2">{m.desc}</div>
                 </button>
               ))}
             </div>
@@ -532,12 +522,7 @@ export function InterviewHubPage() {
             >
               Cancel
             </Button>
-            <Button
-              type="submit"
-              variant="primary"
-              size="sm"
-              isLoading={isCreating}
-            >
+            <Button type="submit" variant="primary" size="sm" isLoading={isCreating}>
               Enter Session
             </Button>
           </div>

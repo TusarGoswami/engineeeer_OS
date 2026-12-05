@@ -110,7 +110,11 @@ export const OAuthButtons = ({ onError }) => {
         {loadingProvider === 'github' ? (
           <Loader2 className="h-4 w-4 animate-spin text-surface-400" />
         ) : (
-          <svg className="h-4 w-4 fill-current text-surface-100" aria-hidden="true" viewBox="0 0 24 24">
+          <svg
+            className="h-4 w-4 fill-current text-surface-100"
+            aria-hidden="true"
+            viewBox="0 0 24 24"
+          >
             <path
               fillRule="evenodd"
               clipRule="evenodd"

@@ -117,7 +117,9 @@ describe('AI Assistant Module (Module 5)', () => {
         conversationId: 'conv-new-1',
         citations: [{ title: 'DAA Lecture Notes', type: 'notes', topic: 'Binary Search' }],
       });
-      onToken('## Invariant Proof\n\nKeep bounds `lo <= hi`.\n\n| Operation | Time |\n| --- | --- |\n| Binary Search | O(log n) |\n\n');
+      onToken(
+        '## Invariant Proof\n\nKeep bounds `lo <= hi`.\n\n| Operation | Time |\n| --- | --- |\n| Binary Search | O(log n) |\n\n'
+      );
       onToken('```python\ndef binary_search(nums, target):\n    return 0\n```\n');
       onDone({ status: 'completed' });
     });
@@ -131,7 +133,9 @@ describe('AI Assistant Module (Module 5)', () => {
     fireEvent.change(screen.getByLabelText('Ground in syllabus subject'), {
       target: { value: 'sub-1' },
     });
-    expect(screen.getByText('Context: CS203 — Design and Analysis of Algorithms')).toBeInTheDocument();
+    expect(
+      screen.getByText('Context: CS203 — Design and Analysis of Algorithms')
+    ).toBeInTheDocument();
 
     // Trigger streaming via contextual suggestion button
     fireEvent.click(screen.getByRole('button', { name: /Explain Binary Search Invariant/i }));
@@ -179,7 +183,9 @@ describe('AI Assistant Module (Module 5)', () => {
     await waitFor(() => {
       expect(aiService.getAssistantConversation).toHaveBeenCalledWith('conv-old');
     });
-    expect(await screen.findByText('Each VPN indexes into the page table entry.')).toBeInTheDocument();
+    expect(
+      await screen.findByText('Each VPN indexes into the page table entry.')
+    ).toBeInTheDocument();
     expect(screen.getByText('Context: CS302 — Operating Systems')).toBeInTheDocument();
 
     // Start New Study Thread
@@ -222,4 +228,3 @@ describe('AI Assistant Module (Module 5)', () => {
     expect(await screen.findByText('Recovered response explanation.')).toBeInTheDocument();
   });
 });
-

@@ -65,8 +65,16 @@ export const Drawer = ({
       >
         <div className="flex items-center justify-between gap-4 px-5 py-4 border-b border-surface-700 shrink-0">
           <div className="min-w-0">
-            {title && <h3 id={titleId} className="font-display text-base font-semibold text-surface-100">{title}</h3>}
-            {description && <p id={descriptionId} className="text-xs text-surface-400 mt-0.5">{description}</p>}
+            {title && (
+              <h3 id={titleId} className="font-display text-base font-semibold text-surface-100">
+                {title}
+              </h3>
+            )}
+            {description && (
+              <p id={descriptionId} className="text-xs text-surface-400 mt-0.5">
+                {description}
+              </p>
+            )}
           </div>
           <button
             type="button"

@@ -2,7 +2,12 @@ import crypto from 'crypto';
 import { ProfileRepository } from './profile.repository.js';
 import { ProfileSnapshotService } from './profileSnapshot.service.js';
 import { BADGE_CATALOGUE } from './badge.catalogue.js';
-import { NotFoundError, ForbiddenError, ValidationError, ConflictError } from '../../middleware/error.js';
+import {
+  NotFoundError,
+  ForbiddenError,
+  ValidationError,
+  ConflictError,
+} from '../../middleware/error.js';
 import { RESERVED_USERNAMES } from '../users/user.schema.js';
 import { normalizeCardTheme } from './profile.schema.js';
 import { getRedisClient } from '../../config/redis.js';
@@ -256,9 +261,9 @@ export class ProfileService {
    */
   static async getMyBadges(userId) {
     const earned = await ProfileRepository.findBadgesByUserId(userId);
-    const earnedMap = new Map(earned.map((b) => [b.badgeId, b.earnedAt]));
+    const earnedMap = new Map(earned.map(b => [b.badgeId, b.earnedAt]));
 
-    return BADGE_CATALOGUE.map((badge) => ({
+    return BADGE_CATALOGUE.map(badge => ({
       badgeId: badge.badgeId,
       name: badge.name,
       description: badge.description,
@@ -280,7 +285,7 @@ export class ProfileService {
     const rawActivities = await ProfileRepository.findDailyActivityByUserId(userId, days);
     const streakInfo = await ProfileSnapshotService.calculateStreaks(userId, timezone);
 
-    const formattedDays = rawActivities.map((a) => ({
+    const formattedDays = rawActivities.map(a => ({
       date: a.date,
       count: a.counts?.total || 0,
       breakdown: a.counts,
@@ -294,4 +299,3 @@ export class ProfileService {
 }
 
 export default ProfileService;
-

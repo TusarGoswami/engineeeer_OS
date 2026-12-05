@@ -10,26 +10,26 @@ app.use(express.json({ limit: '1mb' }));
 const submissions = new Map();
 const MAX_OUTPUT_BYTES = 256 * 1024;
 
-const decodeBase64 = (val) => {
+const decodeBase64 = val => {
   if (!val) return '';
   return Buffer.from(val, 'base64').toString('utf8');
 };
 
-const encodeBase64 = (val) => {
+const encodeBase64 = val => {
   if (val === null || val === undefined) return null;
   return Buffer.from(String(val), 'utf8').toString('base64');
 };
 
-const normalizeOutput = (str) =>
+const normalizeOutput = str =>
   String(str || '')
     .replace(/\r\n/g, '\n')
     .split('\n')
-    .map((line) => line.trimEnd())
+    .map(line => line.trimEnd())
     .join('\n')
     .trim();
 
 function runProcess(cmd, args, { cwd, stdin = '', timeoutMs = 3000 } = {}) {
-  return new Promise((resolve) => {
+  return new Promise(resolve => {
     const startTime = process.hrtime.bigint();
     const child = spawn(cmd, args, { cwd, stdio: ['pipe', 'pipe', 'pipe'] });
 
@@ -43,19 +43,19 @@ function runProcess(cmd, args, { cwd, stdin = '', timeoutMs = 3000 } = {}) {
       child.kill('SIGKILL');
     }, timeoutMs);
 
-    child.stdout.on('data', (chunk) => {
+    child.stdout.on('data', chunk => {
       if (stdout.length < MAX_OUTPUT_BYTES) {
         stdout += chunk.toString('utf8').slice(0, MAX_OUTPUT_BYTES - stdout.length);
       }
     });
 
-    child.stderr.on('data', (chunk) => {
+    child.stderr.on('data', chunk => {
       if (stderr.length < MAX_OUTPUT_BYTES) {
         stderr += chunk.toString('utf8').slice(0, MAX_OUTPUT_BYTES - stderr.length);
       }
     });
 
-    child.on('error', (err) => {
+    child.on('error', err => {
       if (settled) return;
       settled = true;
       clearTimeout(timer);
@@ -68,7 +68,7 @@ function runProcess(cmd, args, { cwd, stdin = '', timeoutMs = 3000 } = {}) {
       });
     });
 
-    child.on('close', (code) => {
+    child.on('close', code => {
       if (settled) return;
       settled = true;
       clearTimeout(timer);
@@ -198,9 +198,7 @@ async function executeCode({ sourceCode, languageId, stdin, expectedOutput, cpuT
       expectedOutput !== undefined && expectedOutput !== null && actualNorm !== expectedNorm;
 
     return {
-      status: isWrong
-        ? { id: 4, description: 'Wrong Answer' }
-        : { id: 3, description: 'Accepted' },
+      status: isWrong ? { id: 4, description: 'Wrong Answer' } : { id: 3, description: 'Accepted' },
       stdout: execRes.stdout,
       stderr: execRes.stderr || null,
       compile_output: null,

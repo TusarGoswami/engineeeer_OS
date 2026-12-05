@@ -251,7 +251,9 @@ describe('AuthContext Query Cache Isolation & User Switching', () => {
       latestAuth = useAuth();
       return (
         <div>
-          <span data-testid="auth-user">{latestAuth.user ? latestAuth.user.name : 'logged-out'}</span>
+          <span data-testid="auth-user">
+            {latestAuth.user ? latestAuth.user.name : 'logged-out'}
+          </span>
           <span data-testid="auth-loading">{String(latestAuth.isLoading)}</span>
         </div>
       );

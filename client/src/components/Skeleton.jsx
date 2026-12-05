@@ -11,7 +11,12 @@ export const Skeleton = ({ className = '', ...props }) => {
 };
 
 export const CardSkeleton = ({ className = '', lines = 3 }) => (
-  <div className={cn('rounded-xl border border-surface-700 bg-card p-6 space-y-4 animate-pulse shadow-[var(--shadow-card)]', className)}>
+  <div
+    className={cn(
+      'rounded-xl border border-surface-700 bg-card p-6 space-y-4 animate-pulse shadow-[var(--shadow-card)]',
+      className
+    )}
+  >
     <div className="flex items-center justify-between">
       <Skeleton className="h-5 w-1/3" />
       <Skeleton className="h-4 w-12 rounded-full" />
@@ -25,7 +30,12 @@ export const CardSkeleton = ({ className = '', lines = 3 }) => (
 );
 
 export const StatSkeleton = ({ className = '' }) => (
-  <div className={cn('rounded-xl border border-surface-700 bg-card p-5 space-y-3 animate-pulse shadow-[var(--shadow-card)]', className)}>
+  <div
+    className={cn(
+      'rounded-xl border border-surface-700 bg-card p-5 space-y-3 animate-pulse shadow-[var(--shadow-card)]',
+      className
+    )}
+  >
     <div className="flex items-center justify-between">
       <Skeleton className="h-3 w-20" />
       <Skeleton className="h-8 w-8 rounded-lg" />
@@ -36,7 +46,12 @@ export const StatSkeleton = ({ className = '' }) => (
 );
 
 export const TableSkeleton = ({ rows = 5, cols = 4, className = '' }) => (
-  <div className={cn('w-full border border-surface-700 rounded-xl overflow-hidden bg-card p-4 space-y-3 animate-pulse shadow-[var(--shadow-card)]', className)}>
+  <div
+    className={cn(
+      'w-full border border-surface-700 rounded-xl overflow-hidden bg-card p-4 space-y-3 animate-pulse shadow-[var(--shadow-card)]',
+      className
+    )}
+  >
     <div className="flex gap-4 border-b border-surface-700 pb-3">
       {Array.from({ length: cols }).map((_, c) => (
         <Skeleton key={c} className="h-4 flex-1" />

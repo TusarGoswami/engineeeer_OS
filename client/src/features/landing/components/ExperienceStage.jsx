@@ -119,7 +119,7 @@ export const ExperienceStage = () => {
         >
           <div className="eos-marquee-track" data-testid="experience-marquee-track">
             <div className="eos-marquee-group flex shrink-0 items-stretch gap-6 pr-6 sm:gap-8 sm:pr-8">
-              {EXPERIENCE_SCENES.map((scene) => (
+              {EXPERIENCE_SCENES.map(scene => (
                 <ShowcaseSlide key={`primary-${scene.id}`} scene={scene} />
               ))}
             </div>
@@ -128,7 +128,7 @@ export const ExperienceStage = () => {
               aria-hidden="true"
               className="eos-marquee-clone eos-marquee-group flex shrink-0 items-stretch gap-6 pr-6 sm:gap-8 sm:pr-8"
             >
-              {EXPERIENCE_SCENES.map((scene) => (
+              {EXPERIENCE_SCENES.map(scene => (
                 <ShowcaseSlide key={`loop-${scene.id}`} scene={scene} />
               ))}
             </div>

@@ -197,13 +197,17 @@ export function createBrainTopology() {
   }
 
   // Corpus Callosum commissural bridges connecting Left <-> Right dorsal/medial cortices
-  const leftMedial = nodes.filter((n) => n.region === 'cortex' && n.hemisphere === -1 && Math.abs(n.x) < 0.52);
-  const rightMedial = nodes.filter((n) => n.region === 'cortex' && n.hemisphere === 1 && Math.abs(n.x) < 0.52);
+  const leftMedial = nodes.filter(
+    n => n.region === 'cortex' && n.hemisphere === -1 && Math.abs(n.x) < 0.52
+  );
+  const rightMedial = nodes.filter(
+    n => n.region === 'cortex' && n.hemisphere === 1 && Math.abs(n.x) < 0.52
+  );
 
-  leftMedial.slice(0, 14).forEach((ln) => {
+  leftMedial.slice(0, 14).forEach(ln => {
     let best = null;
     let bestScore = Infinity;
-    rightMedial.forEach((rn) => {
+    rightMedial.forEach(rn => {
       const d = Math.abs(ln.z - rn.z) + Math.abs(ln.y - rn.y);
       if (d < bestScore) {
         bestScore = d;
@@ -214,11 +218,11 @@ export function createBrainTopology() {
   });
 
   // Ensure every node has at least one connected axon edge
-  nodes.forEach((node) => {
+  nodes.forEach(node => {
     if (node.outEdges.length > 0) return;
     let nearest = -1;
     let bestDist = Infinity;
-    nodes.forEach((other) => {
+    nodes.forEach(other => {
       if (other.id === node.id) return;
       const d = Math.hypot(node.x - other.x, node.y - other.y, node.z - other.z);
       if (d < bestDist) {
@@ -261,4 +265,3 @@ export function createBrainTopology() {
 
   return { nodes, edges, signals, particles };
 }
-

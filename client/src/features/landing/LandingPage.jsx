@@ -37,7 +37,10 @@ export function LandingPage() {
   }, []);
 
   return (
-    <div id="top" className="eos-landing-root min-h-screen flex flex-col bg-canvas text-surface-100">
+    <div
+      id="top"
+      className="eos-landing-root min-h-screen flex flex-col bg-canvas text-surface-100"
+    >
       <a
         href="#landing-main"
         className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:px-4 focus:py-2 focus:rounded-lg focus:bg-brand-cta focus:text-white focus:font-semibold focus:shadow-lg"

@@ -14,8 +14,11 @@ export const updateProfileSettingsSchema = z.object({
     .string()
     .min(3)
     .max(30)
-    .regex(/^[a-zA-Z0-9_-]+$/, 'Username must only contain letters, numbers, underscores, and dashes')
-    .refine((val) => !RESERVED_USERNAMES.has(val.toLowerCase()), {
+    .regex(
+      /^[a-zA-Z0-9_-]+$/,
+      'Username must only contain letters, numbers, underscores, and dashes'
+    )
+    .refine(val => !RESERVED_USERNAMES.has(val.toLowerCase()), {
       message: 'This username is reserved by the platform',
     })
     .optional(),
@@ -49,4 +52,3 @@ export const publicProfileQuerySchema = z.object({
 });
 
 export default { updateProfileSettingsSchema, publicProfileQuerySchema };
-

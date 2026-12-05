@@ -27,7 +27,7 @@ import {
 import { GATE_NOTES } from './gateNotesData.js';
 
 const GateNotesReader = lazy(() =>
-  import('./components/GateNotesReader.jsx').then((mod) => ({
+  import('./components/GateNotesReader.jsx').then(mod => ({
     default: mod.GateNotesReader || mod.default,
   }))
 );
@@ -40,10 +40,10 @@ function findMatchingRevisionNote(topicName = '') {
   if (!q) return null;
   return (
     GATE_NOTES.find(
-      (n) =>
+      n =>
         n.title.toLowerCase().includes(q) ||
         q.includes(n.title.toLowerCase()) ||
-        n.tags.some((t) => t.toLowerCase().includes(q) || q.includes(t.toLowerCase()))
+        n.tags.some(t => t.toLowerCase().includes(q) || q.includes(t.toLowerCase()))
     ) || null
   );
 }
@@ -80,8 +80,9 @@ export function GateResultPage() {
   const filteredQuestions = useMemo(() => {
     const all = attempt?.reviewQuestions || [];
     if (reviewFilter === 'all') return all;
-    return all.filter((q) => {
-      const answered = (q.selectedOptions?.length || 0) > 0 || (q.natAnswer !== null && q.natAnswer !== undefined);
+    return all.filter(q => {
+      const answered =
+        (q.selectedOptions?.length || 0) > 0 || (q.natAnswer !== null && q.natAnswer !== undefined);
       if (reviewFilter === 'correct') return Boolean(q.isCorrect);
       if (reviewFilter === 'incorrect') return !q.isCorrect && answered;
       if (reviewFilter === 'unattempted') return !answered;
@@ -254,10 +255,11 @@ export function GateResultPage() {
                 </h3>
               </div>
               <p className="text-xs text-surface-300 leading-relaxed">
-                Prioritize targeted revision on these syllabus units before your next full-length mock:
+                Prioritize targeted revision on these syllabus units before your next full-length
+                mock:
               </p>
               <div className="flex flex-wrap gap-2">
-                {attempt.weakTopics.map((wt) => {
+                {attempt.weakTopics.map(wt => {
                   const matchNote = findMatchingRevisionNote(wt);
                   return (
                     <div
@@ -304,7 +306,7 @@ export function GateResultPage() {
             </p>
           ) : (
             <div className="space-y-3.5 max-h-72 overflow-y-auto pr-1">
-              {attempt.topicBreakdown.map((tb) => {
+              {attempt.topicBreakdown.map(tb => {
                 const variant =
                   tb.accuracy >= 70 ? 'compiler' : tb.accuracy >= 50 ? 'brand' : 'fault';
                 return (
@@ -348,7 +350,7 @@ export function GateResultPage() {
               { id: 'correct', label: `Correct (${attempt.correctCount || 0})` },
               { id: 'incorrect', label: `Incorrect (${attempt.incorrectCount || 0})` },
               { id: 'unattempted', label: `Unattempted (${attempt.unattemptedCount || 0})` },
-            ].map((item) => (
+            ].map(item => (
               <button
                 key={item.id}
                 type="button"
@@ -366,9 +368,9 @@ export function GateResultPage() {
         </div>
 
         <div className="space-y-4">
-          {filteredQuestions.map((q) => {
+          {filteredQuestions.map(q => {
             const origIndex = (attempt.reviewQuestions || []).findIndex(
-              (rq) => rq.questionId === q.questionId
+              rq => rq.questionId === q.questionId
             );
             const isAnswered =
               (q.selectedOptions?.length || 0) > 0 ||
@@ -382,7 +384,7 @@ export function GateResultPage() {
                     q.natRange.max !== q.natRange.min
                     ? `${q.natRange.min} – ${q.natRange.max}`
                     : `${q.natRange.min}`
-                  : q.correctOptions?.[0] ?? '—'
+                  : (q.correctOptions?.[0] ?? '—')
                 : q.correctOptions?.join(', ') || '—';
 
             return (
@@ -392,8 +394,8 @@ export function GateResultPage() {
                   q.isCorrect
                     ? 'border-l-compiler-500'
                     : isAnswered
-                    ? 'border-l-rose-500'
-                    : 'border-l-surface-500'
+                      ? 'border-l-rose-500'
+                      : 'border-l-surface-500'
                 }`}
               >
                 <div className="flex flex-wrap items-center justify-between gap-2">
@@ -420,8 +422,8 @@ export function GateResultPage() {
                     {q.marksAwarded > 0
                       ? `+${q.marksAwarded}`
                       : q.negativeDeducted > 0
-                      ? `-${q.negativeDeducted}`
-                      : '0'}{' '}
+                        ? `-${q.negativeDeducted}`
+                        : '0'}{' '}
                     Marks
                   </Badge>
                 </div>
@@ -434,7 +436,7 @@ export function GateResultPage() {
                 {/* Options breakdown when options exist */}
                 {q.options?.length > 0 && (
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                    {q.options.map((opt) => {
+                    {q.options.map(opt => {
                       const optKey = opt.optionId || opt.id;
                       const picked = (q.selectedOptions || []).includes(optKey);
                       const isCorrectOpt = (q.correctOptions || []).includes(optKey);
@@ -470,8 +472,8 @@ export function GateResultPage() {
                         q.isCorrect
                           ? 'badge-compiler'
                           : isAnswered
-                          ? 'text-rose-700 dark:text-rose-400'
-                          : 'text-surface-400 font-normal'
+                            ? 'text-rose-700 dark:text-rose-400'
+                            : 'text-surface-400 font-normal'
                       }
                     >
                       {q.type === 'nat'
@@ -479,8 +481,8 @@ export function GateResultPage() {
                           ? q.natAnswer
                           : 'Unattempted'
                         : q.selectedOptions?.length
-                        ? q.selectedOptions.join(', ')
-                        : 'Unattempted'}
+                          ? q.selectedOptions.join(', ')
+                          : 'Unattempted'}
                     </strong>
                   </div>
                   <div className="flex items-center justify-between gap-2 pt-2 border-t border-surface-700">

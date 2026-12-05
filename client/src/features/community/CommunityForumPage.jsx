@@ -147,9 +147,7 @@ export const CommunityForumPage = () => {
     } catch (err) {
       setPosts([]);
       setLoadError(
-        err?.response?.data?.message ||
-          err?.message ||
-          'Failed to load community discussions.'
+        err?.response?.data?.message || err?.message || 'Failed to load community discussions.'
       );
     } finally {
       setLoading(false);
@@ -162,7 +160,7 @@ export const CommunityForumPage = () => {
 
   const handleToggleBookmark = (e, postId) => {
     e.stopPropagation();
-    setBookmarkedIds((prev) => {
+    setBookmarkedIds(prev => {
       const next = new Set(prev);
       if (next.has(postId)) {
         next.delete(postId);
@@ -196,14 +194,14 @@ export const CommunityForumPage = () => {
     try {
       const res = await communityService.upvotePost(postId);
       const serverData = res?.data;
-      setPosts((prev) =>
-        prev.map((p) => {
+      setPosts(prev =>
+        prev.map(p => {
           if (p._id !== postId) return p;
           if (serverData?.upvoteCount !== undefined) {
             const nextUpvoters = Array.isArray(p.upvotes)
               ? serverData.hasUpvoted && currentUserId
                 ? [...new Set([...p.upvotes, currentUserId])]
-                : p.upvotes.filter((id) => String(id) !== String(currentUserId))
+                : p.upvotes.filter(id => String(id) !== String(currentUserId))
               : p.upvotes;
             return {
               ...p,
@@ -224,7 +222,7 @@ export const CommunityForumPage = () => {
     }
   };
 
-  const handleCreatePost = async (e) => {
+  const handleCreatePost = async e => {
     e.preventDefault();
     if (!newTitle.trim() || !newContent.trim()) return;
 
@@ -236,7 +234,7 @@ export const CommunityForumPage = () => {
         category: newCategory,
         tags: newTags
           .split(',')
-          .map((t) => t.trim().toLowerCase())
+          .map(t => t.trim().toLowerCase())
           .filter(Boolean),
         isAskSenior: newIsAskSenior,
       };
@@ -262,8 +260,8 @@ export const CommunityForumPage = () => {
 
   // Real feed stats and discovery insights computed from fetched posts
   const feedInsights = useMemo(() => {
-    const askSeniorCount = posts.filter((p) => p.isAskSenior).length;
-    const resolvedCount = posts.filter((p) => p.isResolved || p.hasAcceptedAnswer).length;
+    const askSeniorCount = posts.filter(p => p.isAskSenior).length;
+    const resolvedCount = posts.filter(p => p.isResolved || p.hasAcceptedAnswer).length;
 
     const tagCounts = new Map();
     const mentorMap = new Map();
@@ -296,7 +294,7 @@ export const CommunityForumPage = () => {
 
   const displayedPosts = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
-    const filtered = posts.filter((p) => {
+    const filtered = posts.filter(p => {
       const author = getAuthor(p);
       if (
         selectedCategory === 'Verified Alumni' &&
@@ -314,7 +312,7 @@ export const CommunityForumPage = () => {
         (p.title || '').toLowerCase().includes(q) ||
         (p.content || '').toLowerCase().includes(q) ||
         (author.name || '').toLowerCase().includes(q) ||
-        (p.tags || []).some((t) => t.toLowerCase().includes(q))
+        (p.tags || []).some(t => t.toLowerCase().includes(q))
       );
     });
 
@@ -356,7 +354,11 @@ export const CommunityForumPage = () => {
         <MetricItem
           label="Discussions Loaded"
           value={posts.length}
-          subvalue={selectedCategory === 'All' ? 'Across engineering topics' : `Category: ${selectedCategory}`}
+          subvalue={
+            selectedCategory === 'All'
+              ? 'Across engineering topics'
+              : `Category: ${selectedCategory}`
+          }
           icon={MessageSquare}
         />
         <MetricItem
@@ -390,7 +392,7 @@ export const CommunityForumPage = () => {
               aria-label="Search discussions or tags"
               placeholder="Search discussions, authors, or topic tags..."
               value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
+              onChange={e => setSearchQuery(e.target.value)}
               leftIcon={Search}
             />
           </div>
@@ -399,7 +401,7 @@ export const CommunityForumPage = () => {
             <Select
               aria-label="Sort discussions"
               value={sortBy}
-              onChange={(e) => setSortBy(e.target.value)}
+              onChange={e => setSortBy(e.target.value)}
               leftIcon={ArrowUpDown}
               options={SORT_OPTIONS}
             />
@@ -410,7 +412,7 @@ export const CommunityForumPage = () => {
             variant={showSavedOnly ? 'primary' : 'secondary'}
             size="md"
             leftIcon={Bookmark}
-            onClick={() => setShowSavedOnly((prev) => !prev)}
+            onClick={() => setShowSavedOnly(prev => !prev)}
             className="shrink-0"
           >
             Saved ({bookmarkedIds.size})
@@ -419,7 +421,7 @@ export const CommunityForumPage = () => {
 
         {/* Category Filter Strip */}
         <div className="flex flex-wrap items-center gap-1.5 pt-3 border-t border-surface-700">
-          {CATEGORIES.map((cat) => {
+          {CATEGORIES.map(cat => {
             const isActive = selectedCategory === cat;
             return (
               <button
@@ -463,7 +465,7 @@ export const CommunityForumPage = () => {
         <div className="lg:col-span-8 space-y-3.5">
           {loading ? (
             <div className="space-y-3">
-              {[1, 2, 3, 4].map((i) => (
+              {[1, 2, 3, 4].map(i => (
                 <Skeleton key={i} className="h-40 w-full rounded-xl" />
               ))}
             </div>
@@ -495,7 +497,7 @@ export const CommunityForumPage = () => {
               }}
             />
           ) : (
-            displayedPosts.map((post) => {
+            displayedPosts.map(post => {
               const author = getAuthor(post);
               const upvoteTotal = getUpvoteCount(post);
               const isBookmarked = bookmarkedIds.has(post._id);
@@ -505,7 +507,7 @@ export const CommunityForumPage = () => {
                 post.hasUpvotedByMe ||
                 (Array.isArray(post.upvotes) &&
                   currentUserId &&
-                  post.upvotes.some((uid) => String(uid) === String(currentUserId)));
+                  post.upvotes.some(uid => String(uid) === String(currentUserId)));
 
               return (
                 <Card
@@ -520,7 +522,7 @@ export const CommunityForumPage = () => {
                       type="button"
                       aria-label={`Upvote ${post.title}`}
                       aria-pressed={Boolean(upvotedByMe)}
-                      onClick={(e) => handleUpvote(e, post._id)}
+                      onClick={e => handleUpvote(e, post._id)}
                       className={`flex flex-col items-center justify-center w-12 py-2 rounded-xl border transition-colors shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/40 ${
                         upvotedByMe
                           ? 'bg-brand-500/12 border-brand-500/40 text-brand-700 dark:text-brand-400'
@@ -558,7 +560,7 @@ export const CommunityForumPage = () => {
                         <div className="flex items-center gap-1 shrink-0">
                           <button
                             type="button"
-                            onClick={(e) => handleToggleBookmark(e, post._id)}
+                            onClick={e => handleToggleBookmark(e, post._id)}
                             aria-label={isBookmarked ? 'Remove bookmark' : 'Bookmark discussion'}
                             aria-pressed={isBookmarked}
                             className={`p-1.5 rounded-lg border transition-colors ${
@@ -571,7 +573,7 @@ export const CommunityForumPage = () => {
                           </button>
                           <button
                             type="button"
-                            onClick={(e) => handleSharePost(e, post._id)}
+                            onClick={e => handleSharePost(e, post._id)}
                             aria-label="Share discussion link"
                             className="p-1.5 rounded-lg text-surface-400 hover:bg-elevated hover:text-surface-100 transition-colors"
                           >
@@ -583,7 +585,7 @@ export const CommunityForumPage = () => {
                       <div>
                         <Link
                           to={`/community/${post._id}`}
-                          onClick={(e) => e.stopPropagation()}
+                          onClick={e => e.stopPropagation()}
                           className="block focus:outline-none focus-visible:underline focus-visible:text-brand-500 rounded"
                         >
                           <h3 className="font-display text-base font-bold text-surface-100 group-hover:text-brand-700 dark:group-hover:text-brand-400 transition-colors line-clamp-2 leading-snug">
@@ -597,13 +599,13 @@ export const CommunityForumPage = () => {
 
                       {post.tags?.length > 0 && (
                         <div className="flex flex-wrap items-center gap-1.5">
-                          {post.tags.map((t) => (
+                          {post.tags.map(t => (
                             <button
                               key={t}
                               type="button"
-                              onClick={(e) => {
+                              onClick={e => {
                                 e.stopPropagation();
-                                setSelectedTag((prev) => (prev === t ? '' : t));
+                                setSelectedTag(prev => (prev === t ? '' : t));
                               }}
                               className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-elevated border border-surface-700 text-[11px] font-mono text-surface-300 hover:border-brand-500/40 hover:text-brand-700 transition-colors"
                             >
@@ -639,8 +641,7 @@ export const CommunityForumPage = () => {
                         <span className="inline-flex items-center gap-1.5 font-mono text-xs text-surface-300 shrink-0">
                           <MessageSquare className="w-3.5 h-3.5 text-brand-700" />
                           <span>
-                            {post.repliesCount || 0}{' '}
-                            {post.repliesCount === 1 ? 'Reply' : 'Replies'}
+                            {post.repliesCount || 0} {post.repliesCount === 1 ? 'Reply' : 'Replies'}
                           </span>
                         </span>
                       </div>
@@ -673,7 +674,7 @@ export const CommunityForumPage = () => {
                   <button
                     key={tag}
                     type="button"
-                    onClick={() => setSelectedTag((prev) => (prev === tag ? '' : tag))}
+                    onClick={() => setSelectedTag(prev => (prev === tag ? '' : tag))}
                     className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg font-mono text-[11px] border transition-colors ${
                       selectedTag === tag
                         ? 'bg-brand-500 border-brand-500 text-white font-semibold'
@@ -708,7 +709,8 @@ export const CommunityForumPage = () => {
 
             {feedInsights.activeMentors.length === 0 ? (
               <p className="text-xs text-surface-400">
-                Senior and alumni contributors participating in current discussions will appear here.
+                Senior and alumni contributors participating in current discussions will appear
+                here.
               </p>
             ) : (
               <div className="space-y-2.5">
@@ -764,7 +766,7 @@ export const CommunityForumPage = () => {
             label="Discussion Title"
             placeholder="e.g. Concurrency and synchronization study resources?"
             value={newTitle}
-            onChange={(e) => setNewTitle(e.target.value)}
+            onChange={e => setNewTitle(e.target.value)}
             required
           />
 
@@ -773,30 +775,30 @@ export const CommunityForumPage = () => {
               id="post-category"
               label="Category"
               value={newCategory}
-              onChange={(e) => setNewCategory(e.target.value)}
+              onChange={e => setNewCategory(e.target.value)}
               options={CATEGORIES.filter(
-                (c) => c !== 'All' && c !== 'Ask a Senior' && c !== 'Verified Alumni'
-              ).map((c) => ({ value: c, label: c }))}
+                c => c !== 'All' && c !== 'Ask a Senior' && c !== 'Verified Alumni'
+              ).map(c => ({ value: c, label: c }))}
             />
             <Input
               id="post-tags"
               label="Tags (comma separated)"
               placeholder="gate, algorithms, os"
               value={newTags}
-              onChange={(e) => setNewTags(e.target.value)}
+              onChange={e => setNewTags(e.target.value)}
             />
           </div>
 
           <div className="space-y-1.5">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-0.5">
-                <label
-                  htmlFor="post-content"
-                  className="text-[13px] font-medium text-surface-100"
-                >
+                <label htmlFor="post-content" className="text-[13px] font-medium text-surface-100">
                   Description / Question Details
                 </label>
-                <span className="text-rose-600 dark:text-rose-400 text-[13px] font-medium" aria-hidden="true">
+                <span
+                  className="text-rose-600 dark:text-rose-400 text-[13px] font-medium"
+                  aria-hidden="true"
+                >
                   *
                 </span>
               </div>
@@ -832,7 +834,7 @@ export const CommunityForumPage = () => {
                 rows={5}
                 placeholder="Provide background, your current approach, or code snippets using ```..."
                 value={newContent}
-                onChange={(e) => setNewContent(e.target.value)}
+                onChange={e => setNewContent(e.target.value)}
                 required
                 className="w-full rounded-lg bg-auth-input border border-surface-600 p-3 text-surface-100 placeholder:text-surface-500 text-xs sm:text-sm focus:outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-500/15 font-mono leading-relaxed resize-none"
               />
@@ -852,7 +854,7 @@ export const CommunityForumPage = () => {
               type="checkbox"
               id="ask-senior-toggle"
               checked={newIsAskSenior}
-              onChange={(e) => setNewIsAskSenior(e.target.checked)}
+              onChange={e => setNewIsAskSenior(e.target.checked)}
               className="mt-0.5 rounded border-surface-600 text-brand-500 focus:ring-brand-500"
             />
             <span>

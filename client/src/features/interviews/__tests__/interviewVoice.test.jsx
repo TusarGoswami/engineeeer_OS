@@ -67,7 +67,7 @@ const createSpeechSynthesisMock = (initialVoices = []) => {
       return paused;
     },
     getVoices: vi.fn(() => voices),
-    speak: vi.fn((utterance) => {
+    speak: vi.fn(utterance => {
       utterances.push(utterance);
       speaking = true;
       paused = false;
@@ -96,9 +96,9 @@ const createSpeechSynthesisMock = (initialVoices = []) => {
     removeEventListener: vi.fn((event, cb) => {
       listeners.get(event)?.delete(cb);
     }),
-    __emitVoicesChanged: (nextVoices) => {
+    __emitVoicesChanged: nextVoices => {
       voices = [...nextVoices];
-      listeners.get('voiceschanged')?.forEach((cb) => cb());
+      listeners.get('voiceschanged')?.forEach(cb => cb());
     },
     __emitBoundary: (charIndex, index = utterances.length - 1) => {
       utterances[index]?.onboundary?.({ charIndex });
@@ -167,7 +167,7 @@ describe('Web Speech Helpers & useSpeechSynthesis Hook', () => {
     const segments = splitSentencesWithRanges(text);
 
     expect(segments.length).toBe(3);
-    expect(segments.map((s) => text.slice(s.start, s.end)).join('')).toBe(text);
+    expect(segments.map(s => text.slice(s.start, s.end)).join('')).toBe(text);
   });
 
   it('prefers calm natural English voices over robotic/non-English alternatives', () => {
@@ -280,7 +280,7 @@ describe('InterviewSessionPage Voice Integration', () => {
     ],
   };
 
-  const mockSessionFetch = (data) => {
+  const mockSessionFetch = data => {
     aiService.getInterview.mockResolvedValue(data);
     aiService.getInterviewById.mockResolvedValue(data);
     aiService.getSession.mockResolvedValue(data);
@@ -326,17 +326,13 @@ describe('InterviewSessionPage Voice Integration', () => {
   });
 
   it('auto-reads newly arrived interviewer prompt once even under React StrictMode and supports controls & highlighting', async () => {
-    const synth = createSpeechSynthesisMock([
-      { name: 'Google US English', lang: 'en-US' },
-    ]);
+    const synth = createSpeechSynthesisMock([{ name: 'Google US English', lang: 'en-US' }]);
     window.speechSynthesis = synth;
     window.SpeechSynthesisUtterance = MockSpeechSynthesisUtterance;
 
     renderSession({ strictMode: true });
 
-    expect(
-      await screen.findByText(/Welcome to the interview/i)
-    ).toBeInTheDocument();
+    expect(await screen.findByText(/Welcome to the interview/i)).toBeInTheDocument();
 
     await waitFor(() => {
       expect(synth.speak).toHaveBeenCalledTimes(1);
@@ -373,9 +369,7 @@ describe('InterviewSessionPage Voice Integration', () => {
   });
 
   it('allows switching playback between two interviewer messages and cancels previous utterance', async () => {
-    const synth = createSpeechSynthesisMock([
-      { name: 'Google US English', lang: 'en-US' },
-    ]);
+    const synth = createSpeechSynthesisMock([{ name: 'Google US English', lang: 'en-US' }]);
     window.speechSynthesis = synth;
     window.SpeechSynthesisUtterance = MockSpeechSynthesisUtterance;
 
@@ -408,7 +402,9 @@ describe('InterviewSessionPage Voice Integration', () => {
     expect(firstControls).toHaveAttribute('data-playback-status', 'idle');
 
     const cancelsBefore = synth.cancel.mock.calls.length;
-    fireEvent.click(within(firstControls).getByRole('button', { name: /^Play interviewer question$/i }));
+    fireEvent.click(
+      within(firstControls).getByRole('button', { name: /^Play interviewer question$/i })
+    );
 
     expect(synth.cancel.mock.calls.length).toBeGreaterThan(cancelsBefore);
     expect(firstControls).toHaveAttribute('data-playback-status', 'speaking');
@@ -416,9 +412,7 @@ describe('InterviewSessionPage Voice Integration', () => {
   });
 
   it('toggling Auto-read off does not interrupt active speech and suppresses next auto-read while keeping Play active', async () => {
-    const synth = createSpeechSynthesisMock([
-      { name: 'Google US English', lang: 'en-US' },
-    ]);
+    const synth = createSpeechSynthesisMock([{ name: 'Google US English', lang: 'en-US' }]);
     window.speechSynthesis = synth;
     window.SpeechSynthesisUtterance = MockSpeechSynthesisUtterance;
 
@@ -468,7 +462,7 @@ describe('InterviewSessionPage Voice Integration', () => {
     expect(await screen.findByText(/Follow-up on virtual nodes/i)).toBeInTheDocument();
     // Wait a tick to ensure auto-read timer would have fired if enabled
     await act(async () => {
-      await new Promise((r) => setTimeout(r, 25));
+      await new Promise(r => setTimeout(r, 25));
     });
 
     expect(synth.cancel.mock.calls.length).toBeGreaterThan(cancelsBeforeToggle);
@@ -476,15 +470,15 @@ describe('InterviewSessionPage Voice Integration', () => {
 
     // Manual Play still reads t2
     const secondControls = screen.getByTestId('audio-controls-prompt-t2');
-    fireEvent.click(within(secondControls).getByRole('button', { name: /^Play interviewer question$/i }));
+    fireEvent.click(
+      within(secondControls).getByRole('button', { name: /^Play interviewer question$/i })
+    );
     expect(synth.speak).toHaveBeenCalledTimes(2);
     expect(secondControls).toHaveAttribute('data-playback-status', 'speaking');
   });
 
   it('stops interviewer speech when starting microphone dictation, finishing interview, or unmounting', async () => {
-    const synth = createSpeechSynthesisMock([
-      { name: 'Google US English', lang: 'en-US' },
-    ]);
+    const synth = createSpeechSynthesisMock([{ name: 'Google US English', lang: 'en-US' }]);
     window.speechSynthesis = synth;
     window.SpeechSynthesisUtterance = MockSpeechSynthesisUtterance;
 
@@ -542,9 +536,7 @@ describe('InterviewSessionPage Voice Integration', () => {
   });
 
   it('supports flat role/message interviewer turns cleanly', async () => {
-    const synth = createSpeechSynthesisMock([
-      { name: 'Google US English', lang: 'en-US' },
-    ]);
+    const synth = createSpeechSynthesisMock([{ name: 'Google US English', lang: 'en-US' }]);
     window.speechSynthesis = synth;
     window.SpeechSynthesisUtterance = MockSpeechSynthesisUtterance;
 
@@ -644,9 +636,7 @@ describe('InterviewDogPlayer Speech-Only GIF Playback', () => {
   });
 
   it('synchronizes dog GIF playback inside InterviewSessionPage exclusively with active TTS speech', async () => {
-    const synth = createSpeechSynthesisMock([
-      { name: 'Google US English', lang: 'en-US' },
-    ]);
+    const synth = createSpeechSynthesisMock([{ name: 'Google US English', lang: 'en-US' }]);
     window.speechSynthesis = synth;
     window.SpeechSynthesisUtterance = MockSpeechSynthesisUtterance;
 
@@ -654,9 +644,7 @@ describe('InterviewDogPlayer Speech-Only GIF Playback', () => {
 
     renderSession({ sessionId: 'sess-dog-gif' });
 
-    expect(
-      await screen.findByText(/Tell me about consistent hashing/i)
-    ).toBeInTheDocument();
+    expect(await screen.findByText(/Tell me about consistent hashing/i)).toBeInTheDocument();
 
     // Auto-read activates speech -> dog GIF plays
     await waitFor(() => {
@@ -699,4 +687,3 @@ describe('InterviewDogPlayer Speech-Only GIF Playback', () => {
     );
   });
 });
-

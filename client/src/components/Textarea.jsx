@@ -28,8 +28,7 @@ export const Textarea = forwardRef(
     const errorId = `${textareaId}-error`;
     const helperId = `${textareaId}-helper`;
     const describedBy =
-      props['aria-describedby'] ||
-      (error ? errorId : helperText ? helperId : undefined);
+      props['aria-describedby'] || (error ? errorId : helperText ? helperId : undefined);
     const currentLength = typeof value === 'string' ? value.length : 0;
 
     return (
@@ -42,7 +41,10 @@ export const Textarea = forwardRef(
                   {label}
                 </label>
                 {props.required && (
-                  <span className="text-rose-600 dark:text-rose-400 text-[13px] font-medium" aria-hidden="true">
+                  <span
+                    className="text-rose-600 dark:text-rose-400 text-[13px] font-medium"
+                    aria-hidden="true"
+                  >
                     *
                   </span>
                 )}
@@ -71,7 +73,11 @@ export const Textarea = forwardRef(
           {...props}
         />
         {error ? (
-          <p id={errorId} role="alert" className="text-xs font-medium text-rose-600 dark:text-rose-400">
+          <p
+            id={errorId}
+            role="alert"
+            className="text-xs font-medium text-rose-600 dark:text-rose-400"
+          >
             {error}
           </p>
         ) : helperText ? (
@@ -86,4 +92,3 @@ export const Textarea = forwardRef(
 
 Textarea.displayName = 'Textarea';
 export default Textarea;
-

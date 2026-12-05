@@ -51,7 +51,7 @@
 .dark .eos-landing-root {
   /* Dark-theme tokens preserved cleanly as approved */
   --eos-rail-stroke: rgb(var(--surface-600-rgb) / 0.25);
-  --eos-rail-dash: rgb(var(--surface-600-rgb) / 0.20);
+  --eos-rail-dash: rgb(var(--surface-600-rgb) / 0.2);
   --eos-signal-stroke: rgb(245 131 66 / 0.55);
   --eos-signal-stroke-alt: rgb(245 131 66 / 0.45);
   --eos-node-fill: rgb(var(--color-brand-rgb) / 0.65);
@@ -92,7 +92,7 @@
 .eos-ambient-glow-top {
   background:
     radial-gradient(64% 52% at 78% 12%, rgba(251, 146, 60, 0.14), transparent 72%),
-    radial-gradient(48% 42% at 12% 68%, rgba(254, 215, 170, 0.20), transparent 74%),
+    radial-gradient(48% 42% at 12% 68%, rgba(254, 215, 170, 0.2), transparent 74%),
     radial-gradient(42% 36% at 50% 4%, rgba(203, 213, 225, 0.16), transparent 70%);
 }
 
@@ -121,8 +121,11 @@
 }
 
 .dark .eos-ambient-glow-center {
-  background:
-    radial-gradient(58% 58% at 50% 42%, rgb(var(--color-brand-rgb) / 0.13), transparent 70%);
+  background: radial-gradient(
+    58% 58% at 50% 42%,
+    rgb(var(--color-brand-rgb) / 0.13),
+    transparent 70%
+  );
 }
 
 /* Traveling fine orange light trails along SVG axes */

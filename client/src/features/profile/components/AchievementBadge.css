@@ -53,7 +53,9 @@
   transform-style: preserve-3d;
   animation: eo-medal-spin 6.5s ease-in-out infinite;
   will-change: transform;
-  transition: scale 0.25s cubic-bezier(0.22, 1, 0.36, 1), filter 0.25s ease;
+  transition:
+    scale 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+    filter 0.25s ease;
 }
 
 .eo-medal-card:hover .eo-medal-rotor,
@@ -111,4 +113,3 @@
     transform: rotateY(-12deg) rotateX(4deg);
   }
 }
-

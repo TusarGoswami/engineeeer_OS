@@ -57,10 +57,10 @@ export const DashboardLayout = () => {
 
   // Global Ctrl+K / Cmd+K Command Palette listener
   useEffect(() => {
-    const handleKeyDown = (e) => {
+    const handleKeyDown = e => {
       if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
         e.preventDefault();
-        setIsCommandPaletteOpen((prev) => !prev);
+        setIsCommandPaletteOpen(prev => !prev);
       }
     };
     window.addEventListener('keydown', handleKeyDown);
@@ -70,12 +70,12 @@ export const DashboardLayout = () => {
   // Close notifications popover on outside click or Escape key
   useEffect(() => {
     if (!isNotifOpen) return;
-    const handlePointerDown = (e) => {
+    const handlePointerDown = e => {
       if (notifContainerRef.current && !notifContainerRef.current.contains(e.target)) {
         setIsNotifOpen(false);
       }
     };
-    const handleEsc = (e) => {
+    const handleEsc = e => {
       if (e.key === 'Escape') {
         setIsNotifOpen(false);
         notifTriggerRef.current?.focus();
@@ -122,20 +122,20 @@ export const DashboardLayout = () => {
   const handleMarkAllRead = async () => {
     try {
       await notificationService.markAllAsRead();
-      setNotifications((prev) => prev.map((n) => ({ ...n, isRead: true })));
+      setNotifications(prev => prev.map(n => ({ ...n, isRead: true })));
       setUnreadCount(0);
     } catch {
-      setNotifications((prev) => prev.map((n) => ({ ...n, isRead: true })));
+      setNotifications(prev => prev.map(n => ({ ...n, isRead: true })));
       setUnreadCount(0);
     }
   };
 
-  const handleNotificationClick = async (notif) => {
+  const handleNotificationClick = async notif => {
     if (!notif.isRead) {
       try {
         await notificationService.markAsRead(notif._id);
-        setNotifications((prev) => prev.map((n) => (n._id === notif._id ? { ...n, isRead: true } : n)));
-        setUnreadCount((prev) => Math.max(0, prev - 1));
+        setNotifications(prev => prev.map(n => (n._id === notif._id ? { ...n, isRead: true } : n)));
+        setUnreadCount(prev => Math.max(0, prev - 1));
       } catch {
         // Ignore transient network errors
       }
@@ -184,7 +184,7 @@ export const DashboardLayout = () => {
             {label}
           </span>
         )}
-        {items.map((item) => {
+        {items.map(item => {
           const Icon = item.icon;
           return (
             <NavLink
@@ -212,7 +212,9 @@ export const DashboardLayout = () => {
                     <Icon
                       className={cn(
                         'w-4 h-4 shrink-0 transition-colors',
-                        isActive ? 'text-brand-500' : 'text-surface-400 group-hover:text-surface-200'
+                        isActive
+                          ? 'text-brand-500'
+                          : 'text-surface-400 group-hover:text-surface-200'
                       )}
                     />
                     <span className="truncate">{item.name}</span>
@@ -225,7 +227,9 @@ export const DashboardLayout = () => {
                     <ChevronRight
                       className={cn(
                         'w-3.5 h-3.5 shrink-0 transition-all text-surface-400',
-                        isActive ? 'opacity-70 text-brand-500' : 'opacity-0 -translate-x-1 group-hover:opacity-100 group-hover:translate-x-0'
+                        isActive
+                          ? 'opacity-70 text-brand-500'
+                          : 'opacity-0 -translate-x-1 group-hover:opacity-100 group-hover:translate-x-0'
                       )}
                     />
                   )}
@@ -273,11 +277,19 @@ export const DashboardLayout = () => {
             className="flex items-center justify-between gap-2.5 p-2 rounded-lg hover:bg-elevated border border-transparent hover:border-surface-700 transition-colors group"
           >
             <div className="flex items-center gap-2.5 min-w-0">
-              <Avatar src={user?.avatar || user?.avatarUrl} name={user?.name || 'Student'} size="sm" fallbackClassName="!bg-brand-500/15 !text-brand-700 !ring-brand-500/25" />
+              <Avatar
+                src={user?.avatar || user?.avatarUrl}
+                name={user?.name || 'Student'}
+                size="sm"
+                fallbackClassName="!bg-brand-500/15 !text-brand-700 !ring-brand-500/25"
+              />
               <div className="min-w-0">
-                <p className="text-xs font-semibold text-surface-100 truncate">{user?.name || 'Engineer'}</p>
+                <p className="text-xs font-semibold text-surface-100 truncate">
+                  {user?.name || 'Engineer'}
+                </p>
                 <p className="text-[11px] text-surface-400 truncate capitalize font-mono">
-                  {user?.role || 'student'}{user?.isAlumni ? ' · Alumni' : ''}
+                  {user?.role || 'student'}
+                  {user?.isAlumni ? ' · Alumni' : ''}
                 </p>
               </div>
             </div>
@@ -296,7 +308,12 @@ export const DashboardLayout = () => {
 
       {/* Mobile Navigation Drawer */}
       {isMobileMenuOpen && (
-        <div className="fixed inset-0 z-50 lg:hidden" role="dialog" aria-modal="true" aria-label="Navigation menu">
+        <div
+          className="fixed inset-0 z-50 lg:hidden"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Navigation menu"
+        >
           <div
             className="fixed inset-0 bg-slate-950/50 dark:bg-black/65 backdrop-blur-[2px] animate-in fade-in"
             onClick={() => setIsMobileMenuOpen(false)}
@@ -384,7 +401,7 @@ export const DashboardLayout = () => {
               <button
                 ref={notifTriggerRef}
                 type="button"
-                onClick={() => setIsNotifOpen((prev) => !prev)}
+                onClick={() => setIsNotifOpen(prev => !prev)}
                 aria-expanded={isNotifOpen}
                 aria-label="Notifications"
                 title="Notifications"
@@ -402,7 +419,9 @@ export const DashboardLayout = () => {
                 <div className="absolute right-0 mt-2 w-80 sm:w-96 max-w-[calc(100vw-2rem)] rounded-xl bg-card border border-surface-700 shadow-[var(--shadow-elevated)] z-50 overflow-hidden animate-in zoom-in-95">
                   <div className="flex items-center justify-between px-4 py-3 border-b border-surface-700 bg-elevated/50">
                     <div className="flex items-center gap-2">
-                      <span className="font-display text-xs font-bold text-surface-100">Notifications</span>
+                      <span className="font-display text-xs font-bold text-surface-100">
+                        Notifications
+                      </span>
                       {unreadCount > 0 && (
                         <Badge variant="brand" size="sm">
                           {unreadCount} new
@@ -427,7 +446,7 @@ export const DashboardLayout = () => {
                         All caught up. No notifications.
                       </div>
                     ) : (
-                      notifications.map((n) => (
+                      notifications.map(n => (
                         <button
                           key={n._id}
                           type="button"
@@ -514,7 +533,7 @@ export const DashboardLayout = () => {
             { name: 'GATE', path: '/gate', icon: BookOpen },
             { name: 'Academics', path: '/academics', icon: GraduationCap },
             { name: 'Profile', path: '/profile', icon: User },
-          ].map((tab) => {
+          ].map(tab => {
             const TabIcon = tab.icon;
             return (
               <NavLink
@@ -523,7 +542,9 @@ export const DashboardLayout = () => {
                 className={({ isActive }) =>
                   cn(
                     'flex flex-col items-center justify-center min-h-[44px] min-w-[52px] px-2 py-1 rounded-lg text-[10px] font-medium transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/40',
-                    isActive ? 'text-brand-700 dark:text-brand-400 font-semibold' : 'text-surface-400 hover:text-surface-100'
+                    isActive
+                      ? 'text-brand-700 dark:text-brand-400 font-semibold'
+                      : 'text-surface-400 hover:text-surface-100'
                   )
                 }
               >

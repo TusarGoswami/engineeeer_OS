@@ -132,8 +132,7 @@ export const METAL_THEMES = {
     symbolAccent: '#FDE047',
     glowRgba: 'rgba(249, 115, 22, 0.42)',
     cardBorderHover: 'hover:border-brand-500/55',
-    tierPillClass:
-      'bg-brand-500/12 border-brand-500/30 text-brand-800 dark:text-brand-400',
+    tierPillClass: 'bg-brand-500/12 border-brand-500/30 text-brand-800 dark:text-brand-400',
   },
   purple: {
     id: 'purple',
@@ -158,8 +157,7 @@ export const METAL_THEMES = {
     symbolAccent: '#38BDF8',
     glowRgba: 'rgba(139, 92, 246, 0.36)',
     cardBorderHover: 'hover:border-violet-400/50',
-    tierPillClass:
-      'bg-violet-500/12 border-violet-500/30 text-violet-800 dark:text-violet-300',
+    tierPillClass: 'bg-violet-500/12 border-violet-500/30 text-violet-800 dark:text-violet-300',
   },
   blue: {
     id: 'blue',
@@ -184,8 +182,7 @@ export const METAL_THEMES = {
     symbolAccent: '#FB923C',
     glowRgba: 'rgba(59, 130, 246, 0.38)',
     cardBorderHover: 'hover:border-sky-400/55',
-    tierPillClass:
-      'bg-sky-500/12 border-sky-500/30 text-sky-800 dark:text-sky-300',
+    tierPillClass: 'bg-sky-500/12 border-sky-500/30 text-sky-800 dark:text-sky-300',
   },
 };
 
@@ -347,10 +344,10 @@ export const BADGE_CATALOGUE = [
 ];
 
 export const BADGE_META_MAP = Object.fromEntries(
-  BADGE_CATALOGUE.map((badge) => [badge.badgeId, badge])
+  BADGE_CATALOGUE.map(badge => [badge.badgeId, badge])
 );
 
-export const getBadgeMeta = (badgeId) =>
+export const getBadgeMeta = badgeId =>
   BADGE_META_MAP[badgeId] || {
     badgeId: badgeId || 'achievement',
     shortCode: 'OS-BADGE',

@@ -33,16 +33,76 @@ export const CommandPalette = ({ isOpen, onClose, userRole }) => {
 
   const commands = useMemo(() => {
     const base = [
-      { id: 'dash', title: 'Dashboard', category: 'Navigation', icon: LayoutDashboard, path: '/dashboard' },
-      { id: 'coding', title: 'Coding Problems & DSA', category: 'Navigation', icon: Code2, path: '/coding' },
-      { id: 'gate', title: 'GATE Preparation Hub', category: 'Navigation', icon: Brain, path: '/gate' },
-      { id: 'academics', title: 'Academic Hub & Syllabus', category: 'Navigation', icon: GraduationCap, path: '/academics' },
-      { id: 'ai', title: 'AI Academic Assistant', category: 'Navigation', icon: Brain, path: '/ai-assistant' },
-      { id: 'interviews', title: 'Mock Interviews', category: 'Navigation', icon: MessageSquareCode, path: '/interviews' },
-      { id: 'assessments', title: 'Proctored Assessments', category: 'Navigation', icon: ShieldAlert, path: '/assessments' },
-      { id: 'community', title: 'Senior & Alumni Network', category: 'Navigation', icon: Users, path: '/community' },
-      { id: 'profile', title: 'My Profile & Engineer Card', category: 'Settings', icon: User, path: '/profile' },
-      { id: 'settings', title: 'Account Settings', category: 'Settings', icon: Settings, path: '/profile' },
+      {
+        id: 'dash',
+        title: 'Dashboard',
+        category: 'Navigation',
+        icon: LayoutDashboard,
+        path: '/dashboard',
+      },
+      {
+        id: 'coding',
+        title: 'Coding Problems & DSA',
+        category: 'Navigation',
+        icon: Code2,
+        path: '/coding',
+      },
+      {
+        id: 'gate',
+        title: 'GATE Preparation Hub',
+        category: 'Navigation',
+        icon: Brain,
+        path: '/gate',
+      },
+      {
+        id: 'academics',
+        title: 'Academic Hub & Syllabus',
+        category: 'Navigation',
+        icon: GraduationCap,
+        path: '/academics',
+      },
+      {
+        id: 'ai',
+        title: 'AI Academic Assistant',
+        category: 'Navigation',
+        icon: Brain,
+        path: '/ai-assistant',
+      },
+      {
+        id: 'interviews',
+        title: 'Mock Interviews',
+        category: 'Navigation',
+        icon: MessageSquareCode,
+        path: '/interviews',
+      },
+      {
+        id: 'assessments',
+        title: 'Proctored Assessments',
+        category: 'Navigation',
+        icon: ShieldAlert,
+        path: '/assessments',
+      },
+      {
+        id: 'community',
+        title: 'Senior & Alumni Network',
+        category: 'Navigation',
+        icon: Users,
+        path: '/community',
+      },
+      {
+        id: 'profile',
+        title: 'My Profile & Engineer Card',
+        category: 'Settings',
+        icon: User,
+        path: '/profile',
+      },
+      {
+        id: 'settings',
+        title: 'Account Settings',
+        category: 'Settings',
+        icon: Settings,
+        path: '/profile',
+      },
     ];
     if (userRole === 'platformAdmin' || userRole === 'contentAdmin') {
       base.push({
@@ -60,7 +120,7 @@ export const CommandPalette = ({ isOpen, onClose, userRole }) => {
     if (!query.trim()) return commands;
     const q = query.toLowerCase();
     return commands.filter(
-      (c) => c.title.toLowerCase().includes(q) || c.category.toLowerCase().includes(q)
+      c => c.title.toLowerCase().includes(q) || c.category.toLowerCase().includes(q)
     );
   }, [commands, query]);
 
@@ -78,15 +138,18 @@ export const CommandPalette = ({ isOpen, onClose, userRole }) => {
   }, [isOpen]);
 
   useEffect(() => {
-    const handleKeyDown = (e) => {
+    const handleKeyDown = e => {
       if (!isOpen) return;
 
       if (e.key === 'ArrowDown') {
         e.preventDefault();
-        setSelectedIndex((prev) => (prev + 1) % Math.max(filteredCommands.length, 1));
+        setSelectedIndex(prev => (prev + 1) % Math.max(filteredCommands.length, 1));
       } else if (e.key === 'ArrowUp') {
         e.preventDefault();
-        setSelectedIndex((prev) => (prev - 1 + Math.max(filteredCommands.length, 1)) % Math.max(filteredCommands.length, 1));
+        setSelectedIndex(
+          prev =>
+            (prev - 1 + Math.max(filteredCommands.length, 1)) % Math.max(filteredCommands.length, 1)
+        );
       } else if (e.key === 'Enter') {
         e.preventDefault();
         if (filteredCommands[selectedIndex]) {
@@ -103,7 +166,12 @@ export const CommandPalette = ({ isOpen, onClose, userRole }) => {
   if (!isOpen) return null;
 
   const paletteTree = (
-    <div className="fixed inset-0 z-[60] flex items-start justify-center pt-16 sm:pt-24 p-4 overflow-y-auto" role="dialog" aria-modal="true" aria-label="Command palette">
+    <div
+      className="fixed inset-0 z-[60] flex items-start justify-center pt-16 sm:pt-24 p-4 overflow-y-auto"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Command palette"
+    >
       {/* Backdrop */}
       <div
         className="fixed inset-0 bg-slate-950/50 dark:bg-black/65 backdrop-blur-[2px] animate-in fade-in"
@@ -122,7 +190,7 @@ export const CommandPalette = ({ isOpen, onClose, userRole }) => {
             ref={inputRef}
             type="text"
             value={query}
-            onChange={(e) => setQuery(e.target.value)}
+            onChange={e => setQuery(e.target.value)}
             placeholder="Type a command or jump to a module..."
             aria-label="Command palette search"
             className="flex-1 bg-transparent text-sm text-surface-100 placeholder:text-surface-500 focus:outline-none"
@@ -193,9 +261,15 @@ export const CommandPalette = ({ isOpen, onClose, userRole }) => {
         <div className="flex items-center justify-between px-4 py-2 border-t border-surface-700 bg-elevated/50 text-[11px] font-mono text-surface-400">
           <div className="flex items-center gap-2">
             <span>Navigate:</span>
-            <kbd className="px-1.5 py-0.5 rounded bg-card border border-surface-700 text-surface-200">↑</kbd>
-            <kbd className="px-1.5 py-0.5 rounded bg-card border border-surface-700 text-surface-200">↓</kbd>
-            <kbd className="px-1.5 py-0.5 rounded bg-card border border-surface-700 text-surface-200">↵ Open</kbd>
+            <kbd className="px-1.5 py-0.5 rounded bg-card border border-surface-700 text-surface-200">
+              ↑
+            </kbd>
+            <kbd className="px-1.5 py-0.5 rounded bg-card border border-surface-700 text-surface-200">
+              ↓
+            </kbd>
+            <kbd className="px-1.5 py-0.5 rounded bg-card border border-surface-700 text-surface-200">
+              ↵ Open
+            </kbd>
           </div>
           <span>EngineerOS</span>
         </div>

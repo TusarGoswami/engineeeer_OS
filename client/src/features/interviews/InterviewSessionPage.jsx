@@ -93,7 +93,7 @@ const TRACK_GUIDES = {
   },
 };
 
-const formatElapsed = (totalSec) => {
+const formatElapsed = totalSec => {
   const mins = Math.floor(totalSec / 60);
   const secs = totalSec % 60;
   return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
@@ -187,7 +187,7 @@ export function InterviewSessionPage() {
   useEffect(() => {
     if (session?.status !== 'in_progress') return;
     const timer = setInterval(() => {
-      setElapsedSeconds((prev) => prev + 1);
+      setElapsedSeconds(prev => prev + 1);
     }, 1000);
     return () => clearInterval(timer);
   }, [session?.status]);
@@ -238,7 +238,7 @@ export function InterviewSessionPage() {
     }
   };
 
-  const handleSendTurn = async (e) => {
+  const handleSendTurn = async e => {
     e?.preventDefault();
     const msg = candidateMessage.trim();
     if (!msg || isSending) return;
@@ -251,7 +251,7 @@ export function InterviewSessionPage() {
       const updated = await aiService.submitTurn(id, msg);
       setSession(updated);
     } catch {
-      setSession((prev) => ({
+      setSession(prev => ({
         ...prev,
         turns: [
           ...prev.turns.slice(0, -1),
@@ -282,7 +282,7 @@ export function InterviewSessionPage() {
       setSession(updated);
       invalidateProgressQueries();
     } catch {
-      setSession((prev) => ({
+      setSession(prev => ({
         ...prev,
         status: 'evaluated',
         evaluation: {
@@ -330,7 +330,10 @@ export function InterviewSessionPage() {
   const handleToggleSpeech = () => {
     const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (!SpeechRecognition) {
-      showToast('Speech recognition is not supported in this browser. Please type your response.', 'info');
+      showToast(
+        'Speech recognition is not supported in this browser. Please type your response.',
+        'info'
+      );
       return;
     }
 
@@ -352,9 +355,9 @@ export function InterviewSessionPage() {
       recognition.onstart = () => setIsListening(true);
       recognition.onend = () => setIsListening(false);
       recognition.onerror = () => setIsListening(false);
-      recognition.onresult = (event) => {
+      recognition.onresult = event => {
         const transcript = event.results[0][0].transcript;
-        setCandidateMessage((prev) => (prev ? prev + ' ' + transcript : transcript));
+        setCandidateMessage(prev => (prev ? prev + ' ' + transcript : transcript));
       };
 
       recognition.start();
@@ -411,7 +414,10 @@ export function InterviewSessionPage() {
           <div className="h-4 w-px bg-surface-700 hidden sm:block" aria-hidden="true" />
           <div className="flex items-center gap-2 min-w-0">
             {session.status === 'in_progress' && (
-              <span className="w-2 h-2 rounded-full bg-compiler-500 animate-pulse shrink-0" aria-hidden="true" />
+              <span
+                className="w-2 h-2 rounded-full bg-compiler-500 animate-pulse shrink-0"
+                aria-hidden="true"
+              />
             )}
             <h1 className="font-display text-sm sm:text-base font-bold text-surface-100 tracking-tight truncate">
               {session.targetRole}
@@ -442,7 +448,7 @@ export function InterviewSessionPage() {
                   role="switch"
                   aria-checked={autoRead}
                   aria-label={`Auto-read interviewer questions ${autoRead ? 'on' : 'off'}`}
-                  onClick={() => setAutoRead((prev) => !prev)}
+                  onClick={() => setAutoRead(prev => !prev)}
                   className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border text-xs font-medium transition-colors ${
                     autoRead
                       ? 'bg-brand-500/12 border-brand-500/35 text-brand-700 hover:bg-brand-500/20'
@@ -552,7 +558,7 @@ export function InterviewSessionPage() {
                     score: session.evaluation.rubricScores.problemSolving || 0,
                     variant: 'cyan',
                   },
-                ].map((metric) => (
+                ].map(metric => (
                   <div
                     key={metric.label}
                     className="p-3.5 rounded-xl bg-elevated/60 border border-surface-700 space-y-2.5"
@@ -606,7 +612,7 @@ export function InterviewSessionPage() {
                     Recommended Syllabus Revision Topics
                   </h3>
                   <div className="flex gap-2 flex-wrap">
-                    {session.evaluation.recommendedTopics.map((top) => (
+                    {session.evaluation.recommendedTopics.map(top => (
                       <Badge key={top} variant="brand" size="sm">
                         #{top}
                       </Badge>
@@ -631,8 +637,8 @@ export function InterviewSessionPage() {
             Synthesizing Comprehensive Evaluation
           </h2>
           <p className="text-xs sm:text-sm text-surface-400 max-w-md leading-relaxed">
-            The AI Hiring Committee is analyzing your full technical transcript, evaluating systems reasoning,
-            communication clarity, and rubric competency scores...
+            The AI Hiring Committee is analyzing your full technical transcript, evaluating systems
+            reasoning, communication clarity, and rubric competency scores...
           </p>
         </Card>
       ) : (
@@ -648,7 +654,9 @@ export function InterviewSessionPage() {
                 <Terminal className="w-3.5 h-3.5 text-brand-500 shrink-0" />
                 <span>Live Technical Session</span>
                 <span className="text-surface-500">·</span>
-                <span>{turns.length} {turns.length === 1 ? 'Exchange' : 'Exchanges'}</span>
+                <span>
+                  {turns.length} {turns.length === 1 ? 'Exchange' : 'Exchanges'}
+                </span>
                 <span className="lg:hidden inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-card border border-surface-700 text-[10px] uppercase">
                   Host: {speech.isSpeaking ? 'Speaking' : speech.isPaused ? 'Paused' : 'Standby'}
                 </span>
@@ -753,7 +761,9 @@ export function InterviewSessionPage() {
                         }`}
                       >
                         {!isCandidate && <Sparkles className="w-3.5 h-3.5 text-brand-500" />}
-                        <span>{isCandidate ? 'You (Candidate)' : 'Lead Technical Interviewer'}</span>
+                        <span>
+                          {isCandidate ? 'You (Candidate)' : 'Lead Technical Interviewer'}
+                        </span>
                       </span>
                       {!isCandidate && (
                         <InterviewerAudioControls
@@ -798,8 +808,8 @@ export function InterviewSessionPage() {
                       {isListening
                         ? 'Candidate Voice Streaming...'
                         : speech.isPaused
-                        ? 'Interviewer Audio Paused'
-                        : 'Interviewer Audio Synthesis...'}
+                          ? 'Interviewer Audio Paused'
+                          : 'Interviewer Audio Synthesis...'}
                     </span>
                   </div>
                   <div className="flex items-center gap-1 h-3.5" aria-hidden="true">
@@ -818,8 +828,8 @@ export function InterviewSessionPage() {
                   aria-label="Your interview response"
                   placeholder="Articulate your structured engineering answer... (Press Enter to send, Shift+Enter for new line)"
                   value={candidateMessage}
-                  onChange={(e) => setCandidateMessage(e.target.value)}
-                  onKeyDown={(e) => {
+                  onChange={e => setCandidateMessage(e.target.value)}
+                  onKeyDown={e => {
                     if (e.key === 'Enter' && !e.shiftKey) {
                       e.preventDefault();
                       handleSendTurn();
@@ -902,9 +912,7 @@ export function InterviewSessionPage() {
                   {session.mode}
                 </Badge>
               </div>
-              <h2 className="font-display text-sm font-semibold text-surface-100">
-                {guide.label}
-              </h2>
+              <h2 className="font-display text-sm font-semibold text-surface-100">{guide.label}</h2>
               <ul className="space-y-2">
                 {guide.cues.map((cue, i) => (
                   <li
@@ -943,7 +951,8 @@ export function InterviewSessionPage() {
                 </div>
               </div>
               <p className="text-[11px] text-surface-400 leading-relaxed pt-1">
-                When ready, click <strong className="text-surface-200">Finish & Evaluate</strong> in the header to trigger your full rubric scorecard.
+                When ready, click <strong className="text-surface-200">Finish & Evaluate</strong> in
+                the header to trigger your full rubric scorecard.
               </p>
             </Card>
           </aside>
@@ -969,8 +978,8 @@ export function InterviewSessionPage() {
           }
         >
           <p className="text-xs sm:text-sm text-surface-400 leading-relaxed">
-            Are you ready to conclude this interview session? Your full dialogue will be reviewed
-            by the AI Hiring Committee to generate your comprehensive technical rubric scorecard.
+            Are you ready to conclude this interview session? Your full dialogue will be reviewed by
+            the AI Hiring Committee to generate your comprehensive technical rubric scorecard.
           </p>
         </Modal>
       )}

@@ -28,7 +28,12 @@ describe('Profile Foundations & Avatar Pipeline (Phase 7)', () => {
   describe('Magic Bytes Sniffing & Image Validation', () => {
     it('validates authentic PNG buffer', async () => {
       const pngBuffer = await sharp({
-        create: { width: 64, height: 64, channels: 4, background: { r: 37, g: 99, b: 235, alpha: 1 } },
+        create: {
+          width: 64,
+          height: 64,
+          channels: 4,
+          background: { r: 37, g: 99, b: 235, alpha: 1 },
+        },
       })
         .png()
         .toBuffer();
@@ -52,7 +57,12 @@ describe('Profile Foundations & Avatar Pipeline (Phase 7)', () => {
 
     it('validates authentic WebP buffer', async () => {
       const webpBuffer = await sharp({
-        create: { width: 64, height: 64, channels: 4, background: { r: 245, g: 158, b: 11, alpha: 1 } },
+        create: {
+          width: 64,
+          height: 64,
+          channels: 4,
+          background: { r: 245, g: 158, b: 11, alpha: 1 },
+        },
       })
         .webp()
         .toBuffer();
@@ -73,7 +83,12 @@ describe('Profile Foundations & Avatar Pipeline (Phase 7)', () => {
   describe('Avatar Ingestion Pipeline', () => {
     it('uploads, strips EXIF, resizes to 512x512 WebP, and updates user avatarKey and version', async () => {
       const samplePng = await sharp({
-        create: { width: 800, height: 600, channels: 4, background: { r: 139, g: 92, b: 246, alpha: 1 } },
+        create: {
+          width: 800,
+          height: 600,
+          channels: 4,
+          background: { r: 139, g: 92, b: 246, alpha: 1 },
+        },
       })
         .png()
         .toBuffer();
@@ -102,7 +117,12 @@ describe('Profile Foundations & Avatar Pipeline (Phase 7)', () => {
 
     it('deletes avatar and clears user references', async () => {
       const samplePng = await sharp({
-        create: { width: 100, height: 100, channels: 4, background: { r: 239, g: 68, b: 68, alpha: 1 } },
+        create: {
+          width: 100,
+          height: 100,
+          channels: 4,
+          background: { r: 239, g: 68, b: 68, alpha: 1 },
+        },
       })
         .png()
         .toBuffer();
@@ -174,7 +194,7 @@ describe('Profile Foundations & Avatar Pipeline (Phase 7)', () => {
       expect(awarded.length).toBeGreaterThan(0);
 
       const badges = await UserBadge.find({ userId: testUser._id });
-      const badgeIds = badges.map((b) => b.badgeId);
+      const badgeIds = badges.map(b => b.badgeId);
       expect(badgeIds).toContain('streak_7');
       expect(badgeIds).toContain('coding_first');
       expect(badgeIds).toContain('coding_25');
@@ -197,9 +217,9 @@ describe('Profile Foundations & Avatar Pipeline (Phase 7)', () => {
 
   describe('Username & Profile Settings Validation', () => {
     it('rejects reserved username update', async () => {
-      await expect(
-        UserService.updateProfile(testUser._id, { username: 'admin' })
-      ).rejects.toThrow(/reserved/i);
+      await expect(UserService.updateProfile(testUser._id, { username: 'admin' })).rejects.toThrow(
+        /reserved/i
+      );
     });
 
     it('updates custom headline, bio, and profile settings', async () => {

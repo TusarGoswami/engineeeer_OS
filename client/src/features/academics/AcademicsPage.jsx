@@ -49,8 +49,11 @@ const BRANCH_SHORT_CODES = {
 function getBranchShortCode(branch = '') {
   if (!branch) return 'CSE';
   if (BRANCH_SHORT_CODES[branch]) return BRANCH_SHORT_CODES[branch];
-  const words = branch.trim().split(/\s+/).filter((w) => w.length > 2 && w.toLowerCase() !== 'and');
-  return words.length > 1 ? words.map((w) => w[0].toUpperCase()).join('') : branch.split(' ')[0];
+  const words = branch
+    .trim()
+    .split(/\s+/)
+    .filter(w => w.length > 2 && w.toLowerCase() !== 'and');
+  return words.length > 1 ? words.map(w => w[0].toUpperCase()).join('') : branch.split(' ')[0];
 }
 
 /**
@@ -60,7 +63,7 @@ function extractPreviewUnits(outline = '') {
   if (!outline || typeof outline !== 'string') return [];
   return outline
     .split(/[•|\n]+/)
-    .map((u) => u.trim())
+    .map(u => u.trim())
     .filter(Boolean)
     .slice(0, 2);
 }
@@ -90,7 +93,7 @@ export const AcademicsPage = () => {
     if (user?.branch && !base.includes(user.branch)) {
       base.unshift(user.branch);
     }
-    return base.map((b) => ({ value: b, label: b }));
+    return base.map(b => ({ value: b, label: b }));
   }, [user?.branch]);
 
   // Query: Fetch subjects for semester, branch & search
@@ -140,7 +143,7 @@ export const AcademicsPage = () => {
     onSuccess: (updatedProgress, variables) => {
       queryClient.setQueryData(
         ['academics-subject-details', variables.subjectId, authUserId],
-        (prev) =>
+        prev =>
           prev
             ? {
                 ...prev,
@@ -155,7 +158,7 @@ export const AcademicsPage = () => {
       });
       queryClient.invalidateQueries({ queryKey: ['dashboard-summary', authUserId] });
     },
-    onError: (err) => {
+    onError: err => {
       showToast(err?.response?.data?.message || 'Failed to update topic progress', 'error');
     },
     onSettled: () => {
@@ -169,14 +172,13 @@ export const AcademicsPage = () => {
     const totalCredits = subjects.reduce((sum, s) => sum + (s.credits || 4), 0);
     const totalTopics = subjects.reduce((sum, s) => sum + (s.topics?.length || 0), 0);
     const totalHours = subjects.reduce(
-      (sum, s) =>
-        sum + (s.topics || []).reduce((tSum, t) => tSum + (t.estimatedHours || 2), 0),
+      (sum, s) => sum + (s.topics || []).reduce((tSum, t) => tSum + (t.estimatedHours || 2), 0),
       0
     );
     return { totalCredits, totalTopics, totalHours };
   }, [subjects]);
 
-  const openSubjectWorkspace = (subject) => {
+  const openSubjectWorkspace = subject => {
     setActiveSubject(subject);
     setActiveTab('topics');
   };
@@ -198,7 +200,7 @@ export const AcademicsPage = () => {
           selectedSemester={selectedSemester}
           onSelectSubject={openSubjectWorkspace}
           onBack={() => setActiveSubject(null)}
-          onToggleTopic={(topicId) =>
+          onToggleTopic={topicId =>
             toggleMutation.mutate({
               subjectId: activeSubject._id,
               topicId,
@@ -206,7 +208,7 @@ export const AcademicsPage = () => {
           }
           isToggling={toggleMutation.isPending}
           togglingTopicId={togglingTopicId}
-          onPreviewResource={(res) => setPreviewResource(res)}
+          onPreviewResource={res => setPreviewResource(res)}
         />
       ) : (
         <div className="space-y-6 max-w-7xl mx-auto pb-12">
@@ -232,7 +234,7 @@ export const AcademicsPage = () => {
                     id="academics-branch-select"
                     aria-label="Engineering branch"
                     value={selectedBranch}
-                    onChange={(e) => setSelectedBranch(e.target.value)}
+                    onChange={e => setSelectedBranch(e.target.value)}
                     leftIcon={Layers}
                     options={branchOptions}
                   />
@@ -293,7 +295,7 @@ export const AcademicsPage = () => {
             </div>
 
             <div className="flex flex-wrap sm:flex-nowrap items-center gap-1.5 sm:overflow-x-auto pb-1 scrollbar-none">
-              {[1, 2, 3, 4, 5, 6, 7, 8].map((sem) => {
+              {[1, 2, 3, 4, 5, 6, 7, 8].map(sem => {
                 const isSelected = selectedSemester === sem;
                 const isCurrentUserSem = sem === user?.semester;
 
@@ -313,9 +315,7 @@ export const AcademicsPage = () => {
                     {isCurrentUserSem && (
                       <span
                         className={`px-1.5 py-0.2 rounded-full text-[10px] font-mono ${
-                          isSelected
-                            ? 'bg-white/20 text-white'
-                            : 'bg-brand-500/15 text-brand-700'
+                          isSelected ? 'bg-white/20 text-white' : 'bg-brand-500/15 text-brand-700'
                         }`}
                       >
                         Current
@@ -333,17 +333,12 @@ export const AcademicsPage = () => {
                   type="text"
                   placeholder="Search subjects or syllabus topics..."
                   value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
+                  onChange={e => setSearchQuery(e.target.value)}
                   leftIcon={Search}
                 />
               </div>
               {searchQuery && (
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="md"
-                  onClick={() => setSearchQuery('')}
-                >
+                <Button type="button" variant="ghost" size="md" onClick={() => setSearchQuery('')}>
                   Clear Search
                 </Button>
               )}
@@ -353,7 +348,7 @@ export const AcademicsPage = () => {
           {/* Subjects Directory Grid */}
           {isLoading ? (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-              {[1, 2, 3, 4, 5, 6].map((i) => (
+              {[1, 2, 3, 4, 5, 6].map(i => (
                 <Skeleton key={i} className="h-52 w-full rounded-xl" />
               ))}
             </div>
@@ -367,7 +362,7 @@ export const AcademicsPage = () => {
             />
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-              {subjects.map((subject) => {
+              {subjects.map(subject => {
                 const topicCount = subject.topics?.length || 0;
                 const estHours = (subject.topics || []).reduce(
                   (sum, t) => sum + (t.estimatedHours || 2),
@@ -379,8 +374,7 @@ export const AcademicsPage = () => {
                 ]);
                 const completionPct =
                   cachedSubject?.completionPercentage ?? subject.completionPercentage;
-                const hasCompletion =
-                  completionPct !== undefined && completionPct !== null;
+                const hasCompletion = completionPct !== undefined && completionPct !== null;
                 const unitPreviews = extractPreviewUnits(subject.syllabusOutline);
 
                 return (
@@ -391,7 +385,7 @@ export const AcademicsPage = () => {
                     tabIndex={0}
                     className="flex flex-col justify-between gap-4 cursor-pointer group focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/50"
                     onClick={() => openSubjectWorkspace(subject)}
-                    onKeyDown={(e) => {
+                    onKeyDown={e => {
                       if (e.key === 'Enter' || e.key === ' ') {
                         e.preventDefault();
                         openSubjectWorkspace(subject);

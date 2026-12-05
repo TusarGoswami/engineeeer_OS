@@ -621,7 +621,12 @@ export const runSeed = async () => {
                 academic: academicCount,
                 interview: i === 2 ? 1 : 0,
                 community: i % 4 === 0 ? 1 : 0,
-                total: codingCount + gateCount + academicCount + (i === 2 ? 1 : 0) + (i % 4 === 0 ? 1 : 0),
+                total:
+                  codingCount +
+                  gateCount +
+                  academicCount +
+                  (i === 2 ? 1 : 0) +
+                  (i % 4 === 0 ? 1 : 0),
               },
             },
           },

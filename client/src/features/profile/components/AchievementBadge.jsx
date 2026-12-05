@@ -54,7 +54,7 @@ const HexExtrudedWalls = ({ depth, palette }) => {
       aria-hidden="true"
     >
       {/* Solid metallic internal hex core layers prevent hairline seam gaps at edge-on angles */}
-      {CORE_SLICE_OFFSETS.map((ratio) => (
+      {CORE_SLICE_OFFSETS.map(ratio => (
         <div
           key={ratio}
           className="absolute inset-0 pointer-events-none"
@@ -72,7 +72,7 @@ const HexExtrudedWalls = ({ depth, palette }) => {
       ))}
 
       {/* Six perimeter metal walls aligned along each hexagonal edge */}
-      {HEX_SIDE_WALLS.map((wall) => {
+      {HEX_SIDE_WALLS.map(wall => {
         const isLitFacet = wall.idx === 0 || wall.idx === 1 || wall.idx === 5;
         const background = isLitFacet
           ? `linear-gradient(180deg, ${palette.wallDark} 0%, ${palette.wallBright} 48%, ${palette.wallMid} 76%, ${palette.wallDark} 100%)`
@@ -120,9 +120,7 @@ export const AchievementBadge = ({
   const resolvedId = badge?.badgeId || badgeId || 'achievement';
   const meta = getBadgeMeta(resolvedId);
   const resolvedUnlocked =
-    typeof isUnlockedProp === 'boolean'
-      ? isUnlockedProp
-      : Boolean(badge?.unlocked ?? true);
+    typeof isUnlockedProp === 'boolean' ? isUnlockedProp : Boolean(badge?.unlocked ?? true);
   const resolvedMetal = metalTheme || badge?.metalTheme || meta.metalTheme;
 
   const palette = resolveMetalPalette(resolvedId, resolvedMetal, resolvedUnlocked);
@@ -213,4 +211,3 @@ export const AchievementBadge = ({
 };
 
 export default AchievementBadge;
-
