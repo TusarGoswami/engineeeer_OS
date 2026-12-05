@@ -9,12 +9,7 @@ export const SCATTERED_TOOLS = [
   { label: 'Static resume bullet lists', tag: 'PROFILE' },
 ];
 
-export const QUIET_CAPABILITY_CUES = [
-  'DSA Sandbox',
-  'GATE CBT',
-  'Proctored Exams',
-  'AI Mentor',
-];
+export const QUIET_CAPABILITY_CUES = ['DSA Sandbox', 'GATE CBT', 'Proctored Exams', 'AI Mentor'];
 
 export const EXPERIENCE_SCENES = [
   {
