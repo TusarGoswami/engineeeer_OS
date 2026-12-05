@@ -4,3 +4,6 @@ build
 coverage
 *.min.js
 package-lock.json
+.agents
+design-system
+skills-lock.json
