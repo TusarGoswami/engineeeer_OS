@@ -41,7 +41,7 @@ playwright-report/
 test-results/
 
 # MongoDB / Redis local persistence data
-data/
+/data/
 mongo_data/
 redis_data/
 
